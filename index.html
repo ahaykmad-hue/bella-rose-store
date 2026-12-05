@@ -254,6 +254,7 @@ let currentCustomerName="";
 window.bellaIsAdmin=false;
 window.updateBellaAdminUI=function(){
   ["adminHeaderButton","adminMenuButton"].forEach(id=>{const el=document.getElementById(id);if(el)el.remove();});
+  document.querySelectorAll('button[onclick="openAdmin()"],a[onclick="openAdmin()"]').forEach(el=>el.remove());
 };
 window.setBellaSessionUser=function(user){
   currentCustomerEmail=(user?.email||"").trim().toLowerCase();
@@ -430,25 +431,18 @@ window.bellaCheckAdminAccess = async function(user) {
   window.updateBellaAdminUI?.();
   if(!user?.id) return false;
   try {
-    const tokenResult=await auth.token();
-    if(tokenResult?.error) throw tokenResult.error;
-    const token=tokenResult?.data?.token;
-    if(!token) throw new Error("No se pudo obtener el token seguro de sesión.");
+    // Neon Auth's JWT endpoint returns the short-lived JWT used by the Data API.
+    const tokenResponse=await fetch(AUTH_URL.replace(/\\/$/,"")+"/token",{method:"GET",credentials:"include",headers:{Accept:"application/json"}});
+    if(!tokenResponse.ok) throw new Error("No se pudo obtener el token de Neon Auth ("+tokenResponse.status+").");
+    const tokenPayload=await tokenResponse.json();
+    const token=tokenPayload?.data?.token||tokenPayload?.token;
+    if(!token) throw new Error("Neon Auth no devolvió un token JWT.");
     const headers={Authorization:"Bearer "+token,Accept:"application/json"};
     const url=BELLA_DATA_API+"/profiles?select=role&user_id=eq."+encodeURIComponent(user.id)+"&limit=1";
-    let response=await fetch(url,{headers});
+    const response=await fetch(url,{method:"GET",credentials:"omit",headers,cache:"no-store"});
     if(!response.ok) throw new Error("No se pudo comprobar el rol de la cuenta ("+response.status+").");
-    let profiles=await response.json();
-    if(!Array.isArray(profiles)||profiles.length===0) {
-      const created=await fetch(BELLA_DATA_API+"/profiles",{
-        method:"POST",
-        headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},
-        body:JSON.stringify({user_id:user.id,display_name:user.name||user.email.split("@")[0],role:"customer"})
-      });
-      if(!created.ok) throw new Error("No se pudo crear el perfil de cliente ("+created.status+").");
-      profiles=await created.json();
-    }
-    window.bellaIsAdmin=profiles?.[0]?.role==="admin";
+    const profiles=await response.json();
+    window.bellaIsAdmin=Array.isArray(profiles)&&profiles.some(p=>p.role==="admin");
   } catch(error) {
     console.warn("BELLA ROSÉ: no se pudo verificar el rol administrativo:",error);
     window.bellaIsAdmin=false;
