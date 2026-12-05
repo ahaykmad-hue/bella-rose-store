@@ -74,7 +74,7 @@ body.rtl{font-family:Arial,sans-serif}body.rtl .hero-copy,body.rtl .section-titl
 .admin-content{background:white;border:1px solid var(--line);padding:18px;overflow:auto}
 .admin-table{width:100%;border-collapse:collapse;font-size:13px}.admin-table th,.admin-table td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);vertical-align:top}.admin-table th{color:var(--muted);font-weight:normal}
 .status{display:inline-block;padding:5px 8px;background:#f2e6e2;font-size:11px}
-.admin-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:15px}
+.admin-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:15px}.admin-logout-bar{display:flex;justify-content:flex-end;margin:24px 0 4px;padding-top:16px;border-top:1px solid var(--line)}.admin-logout-bar button{width:100%;max-width:260px;padding:14px 20px;border:1px solid #382b31;background:#382b31;color:#fff;font-size:14px;font-weight:600;cursor:pointer;border-radius:3px}
 .admin-action{border:1px solid var(--rose);background:white;color:#895b67;padding:6px 9px;cursor:pointer;margin:2px}
 .admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 22px}.admin-form label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.admin-form input,.admin-form select,.admin-form textarea{width:100%;padding:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:14px Arial}.admin-form textarea{min-height:70px;resize:vertical}.admin-form .wide{grid-column:1/-1}.admin-form button{padding:12px 16px;border:0;background:#382b31;color:#fff;cursor:pointer}.product-thumb{width:48px;height:48px;object-fit:cover;background:#f2e6e2}.admin-preview{width:90px;height:90px;object-fit:contain;background:#f2e6e2;border:1px solid var(--line)}
 @media(max-width:600px){.admin-form{grid-template-columns:1fr}.admin-form .wide{grid-column:auto}}
@@ -207,6 +207,7 @@ body.rtl .menu-panel a,body.rtl .account-link{text-align:right}
  <div class="admin-tabs"><button class="active" onclick="adminTab('orders',this)" id="ordersTab">Pedidos</button><button onclick="adminTab('products',this)" id="productsTab">Productos</button><button onclick="adminTab('customers',this)" id="customersTab">Clientes</button><button onclick="adminTab('promotions',this)" id="promotionsTab">Promociones</button><button onclick="adminTab('reports',this)" id="reportsTab">Informes</button></div>
  <div class="admin-content" id="adminContent"></div>
  <p class="admin-note" id="adminNote"></p>
+ <div class="admin-logout-bar"><button type="button" id="adminLogoutBottom" onclick="customerLogout()">Cerrar sesión</button></div>
 </div></div>
 <button class="back-top" id="backTopBtn" onclick="scrollToTopSmart()" aria-label="Volver arriba" title="Volver arriba">↑</button>
 
@@ -414,7 +415,7 @@ function openAdmin(){if(window.bellaIsAdmin!==true){alert(lang==="fr"?"Accès r�
 function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open");updateBackTopVisibility()}
 function updateAdminLabels(){
  const labels={adminSubtitle:"adminSubtitle",adminTitle:"adminTitle",adminBackText:"adminBack",ordersStatLabel:"ordersStat",pendingStatLabel:"pendingStat",salesStatLabel:"salesStat",productsStatLabel:"productsStat",ordersTab:"ordersTab",productsTab:"productsTab",customersTab:"customersTab",reportsTab:"reportsTab",adminNote:"adminNote"};
- Object.entries(labels).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=at(key)});const logout=document.getElementById("adminLogoutBtn");if(logout)logout.textContent=ct("logout");
+ Object.entries(labels).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=at(key)});const logout=document.getElementById("adminLogoutBtn");if(logout)logout.textContent=ct("logout");const logoutBottom=document.getElementById("adminLogoutBottom");if(logoutBottom)logoutBottom.textContent=ct("logout");
 }
 function adminTab(tab,btn){activeAdminTab=tab;document.querySelectorAll(".admin-tabs button").forEach(b=>b.classList.remove("active"));const target=document.getElementById(tab+"Tab");if(target)target.classList.add("active");renderAdmin(tab)}
 function renderAdmin(tab){
