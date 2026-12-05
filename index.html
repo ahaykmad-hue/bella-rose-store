@@ -313,12 +313,25 @@ async function openAccount(){
   renderAccount();
 }
 function closeAccount(){document.getElementById('accountOverlay').classList.remove('open')}
-function submitCustomerEmail(){
+async function submitCustomerEmail(){
  const button=document.querySelector(".bella-auth-form button[type=submit]");
  const message=document.getElementById("authFeedback");
- if(window.bellaAuthSubmit){window.bellaAuthSubmit();return;}
- if(message){message.textContent="El servicio de acceso todavía se está cargando. Espera unos segundos y vuelve a pulsar Entrar.";message.className="auth-feedback error";}
- if(button){button.disabled=false;button.textContent=accountAuthMode==="register"?ct("registerButton"):ct("loginButton");}
+ const setMessage=(value,kind="")=>{if(message){message.textContent=value;message.className="auth-feedback"+(kind?" "+kind:"");}};
+ if(button){button.disabled=true;button.textContent="Conectando…";}
+ try{
+  if(!window.bellaAuthSubmit && window.bellaAuthInit){
+   setMessage("Conectando con el servicio seguro de acceso…");
+   await Promise.race([
+    window.bellaAuthInit,
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error("No se pudo cargar el módulo de acceso. Comprueba la conexión y recarga la tienda.")),20000))
+   ]);
+  }
+  if(typeof window.bellaAuthSubmit!=="function") throw new Error("El servicio de acceso no se ha podido iniciar. Recarga la tienda e inténtalo de nuevo.");
+  await window.bellaAuthSubmit();
+ }catch(error){setMessage(error?.message||"No se pudo iniciar el servicio de acceso.","error");}
+ finally{
+  if(button){button.disabled=false;button.textContent=accountAuthMode==="register"?ct("registerButton"):ct("loginButton");}
+ }
 }
 function renderAccount(detail=''){
  const root=document.getElementById('accountContent');
@@ -454,7 +467,8 @@ function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 
 setLang("es");
 </script>
-<script type="module">
+<script>
+window.bellaAuthInit=(async()=>{
 const AUTH_URL = "https://ep-jolly-mud-bh2yjuu8.neonauth.c-10.eu-central-1.aws.neon.tech/bella_rose/auth";
 let auth = null;
 try {
@@ -639,7 +653,8 @@ window.bellaAuthReady = (async () => {
   }
   return true;
 })();
-}
+ }
+})(); 
 </script>
 
 </body></html>
