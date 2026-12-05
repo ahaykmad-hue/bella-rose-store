@@ -277,6 +277,7 @@ window.updateBellaAdminUI=function(){
   document.querySelectorAll('button[onclick="openAdmin()"],a[onclick="openAdmin()"]').forEach(el=>el.remove());
 };
 window.setBellaSessionUser=function(user){
+  window.bellaCurrentUser=user||null;
   currentCustomerEmail=(user?.email||"").trim().toLowerCase();
   currentCustomerName=user?.name||user?.displayName||"";
   window.bellaIsAdmin=false;
@@ -389,7 +390,7 @@ let items=[
 ];
 try{const savedProducts=JSON.parse(localStorage.getItem("bellaRoseProducts")||"null");if(Array.isArray(savedProducts))items=savedProducts}catch(e){}
 items=items.map(x=>({...x,stock:x.stock===undefined?10:Number(x.stock)||0,cost:Number(x.cost)||0,salePrice:Number(x.salePrice)||0}));
-let bag=[],lang="es",activeCat="Todos",activeAdminTab="orders",editingProductId=null,productImageData="";
+let bag=[],lang="es",activeCat="Todos",activeAdminTab="orders",editingProductId=null,productImageData="",ordersCache=[];
 function t(k){return translations[lang][k]||translations.es[k]||k}
 function scrollAdminTop(){const overlay=document.getElementById("adminOverlay");if(overlay)overlay.scrollTo({top:0,behavior:"smooth"});}
 function scrollToTopSmart(){const overlay=document.getElementById("adminOverlay");if(overlay&&overlay.classList.contains("open")){scrollAdminTop();return}window.scrollTo({top:0,behavior:"smooth"});}
@@ -446,10 +447,31 @@ function toggleCart(){document.getElementById("overlay").classList.toggle("open"
 function openCheckout(){if(!bag.length){alert(t("emptyAlert"));return}document.getElementById("overlay").classList.remove("open");const labels={es:["Datos de entrega","Nombre completo","Teléfono","Ciudad","Dirección completa","El coste de entrega se confirmará por WhatsApp según la ciudad y la dirección.","Enviar pedido por WhatsApp"],fr:["Coordonnées de livraison","Nom complet","Téléphone","Ville","Adresse complète","Les frais de livraison seront confirmés sur WhatsApp selon la ville et l’adresse.","Envoyer la commande sur WhatsApp"],ar:["بيانات التوصيل","الاسم الكامل","رقم الهاتف","المدينة","العنوان الكامل","سيتم تأكيد تكلفة التوصيل عبر واتساب حسب المدينة والعنوان.","إرسال الطلب عبر واتساب"]}[lang];["checkoutTitle","checkoutNameLabel","checkoutPhoneLabel","checkoutCityLabel","checkoutAddressLabel","deliveryNotice","sendOrderButton"].forEach((id,i)=>document.getElementById(id).textContent=labels[i]);document.getElementById("checkoutOverlay").classList.add("open")}
 function closeCheckout(){document.getElementById("checkoutOverlay").classList.remove("open")}
 function checkout(){openCheckout()}
-function submitCheckout(event){event.preventDefault();if(!bag.length)return;const customer=document.getElementById("checkoutName").value.trim(),phone=document.getElementById("checkoutPhone").value.trim(),city=document.getElementById("checkoutCity").value.trim(),address=document.getElementById("checkoutAddress").value.trim();if(!customer||!phone||!city||!address)return;const total=bag.reduce((sum,x)=>sum+x.q*x.p,0);const copy={es:{hello:"Hola BELLA ROSÉ, quiero realizar este pedido:",total:"Subtotal de productos",customer:"Nombre",phone:"Teléfono",city:"Ciudad",address:"Dirección",delivery:"Coste de entrega: por confirmar"},fr:{hello:"Bonjour BELLA ROSÉ, je souhaite passer cette commande :",total:"Sous-total des produits",customer:"Nom",phone:"Téléphone",city:"Ville",address:"Adresse",delivery:"Frais de livraison : à confirmer"},ar:{hello:"مرحباً BELLA ROSÉ، أود تقديم هذا الطلب:",total:"المجموع الفرعي للمنتجات",customer:"الاسم",phone:"الهاتف",city:"المدينة",address:"العنوان",delivery:"تكلفة التوصيل: سيتم تأكيدها"}}[lang];const lines=bag.map(x=>`• ${lang==="ar"?x.ar||x.n:lang==="fr"?x.fr||x.n:x.n} — ${x.q} × ${x.p} MAD = ${x.q*x.p} MAD`).join("\n");const message=`${copy.hello}\n\n${lines}\n\n${copy.total}: ${total} MAD\n${copy.delivery}\n${copy.customer}: ${customer}\n${copy.phone}: ${phone}\n${copy.city}: ${city}\n${copy.address}: ${address}`;const order={id:"BR-"+Date.now().toString().slice(-7),customer,email:currentCustomerEmail||"",phone,city,address,total,status:"pending",date:new Date().toISOString(),lang,items:bag.map(x=>({id:x.id,name:lang==="ar"?x.ar||x.n:lang==="fr"?x.fr||x.n:x.n,qty:x.q,price:x.p,cost:Number(x.cost)||0}))};const orders=getOrders();orders.unshift(order);localStorage.setItem("bellaRoseOrders",JSON.stringify(orders));items=items.map(p=>{const line=bag.find(x=>x.id===p.id);return line?{...p,stock:Math.max(0,Number(p.stock||0)-line.q)}:p});saveProducts();const url="https://wa.me/212664156201?text="+encodeURIComponent(message);bag=[];updateCart();renderProducts();closeCheckout();document.getElementById("checkoutForm").reset();window.open(url,"_blank","noopener");if(document.getElementById("adminOverlay").classList.contains("open"))renderAdmin(activeAdminTab)}
-function getOrders(){return JSON.parse(localStorage.getItem("bellaRoseOrders")||"[]")}
+async function submitCheckout(event){
+ event.preventDefault();if(!bag.length)return;
+ if(!window.bellaCurrentUser?.id){alert(lang==="fr"?"Connectez-vous ou créez un compte pour enregistrer votre commande.":lang==="ar"?"يرجى تسجيل الدخول أو إنشاء حساب لحفظ طلبك.":"Inicia sesión o crea una cuenta para registrar tu pedido.");openAccount();return}
+ const customer=document.getElementById("checkoutName").value.trim(),phone=document.getElementById("checkoutPhone").value.trim(),city=document.getElementById("checkoutCity").value.trim(),address=document.getElementById("checkoutAddress").value.trim();
+ if(!customer||!phone||!city||!address)return;
+ const total=bag.reduce((sum,x)=>sum+x.q*x.p,0);
+ const copy={es:{hello:"Hola BELLA ROSÉ, quiero realizar este pedido:",total:"Subtotal de productos",customer:"Nombre",phone:"Teléfono",city:"Ciudad",address:"Dirección",delivery:"Coste de entrega: por confirmar"},fr:{hello:"Bonjour BELLA ROSÉ, je souhaite passer cette commande :",total:"Sous-total des produits",customer:"Nom",phone:"Téléphone",city:"Ville",address:"Adresse",delivery:"Frais de livraison : à confirmer"},ar:{hello:"مرحباً BELLA ROSÉ، أود تقديم هذا الطلب:",total:"المجموع الفرعي للمنتجات",customer:"الاسم",phone:"الهاتف",city:"المدينة",address:"العنوان",delivery:"تكلفة التوصيل: سيتم تأكيدها"}}[lang];
+ const lines=bag.map(x=>`• ${lang==="ar"?x.ar||x.n:lang==="fr"?x.fr||x.n:x.n} — ${x.q} × ${x.p} MAD = ${x.q*x.p} MAD`).join("\n");
+ const message=`${copy.hello}\n\n${lines}\n\n${copy.total}: ${total} MAD\n${copy.delivery}\n${copy.customer}: ${customer}\n${copy.phone}: ${phone}\n${copy.city}: ${city}\n${copy.address}: ${address}`;
+ try{
+  const orderItems=bag.map(x=>{const product=items.find(p=>p.id===x.id);if(!product?.dbId)throw new Error("CATALOG_PRODUCT_NOT_SYNCED");return {product_id:product.dbId,quantity:x.q}});
+  const result=await window.bellaDataRequest("/rpc/bella_rose_create_order",{method:"POST",body:{p_customer_name:customer,p_customer_phone:phone,p_delivery_address:address,p_city:city,p_language:lang,p_notes:null,p_items:orderItems}});
+  const orderNumber=result?.order_number||result?.data?.order_number||"";
+  const whatsappMessage=message+(orderNumber?"\n\nPedido BELLA ROSÉ #"+orderNumber:"");
+  const url="https://wa.me/212664156201?text="+encodeURIComponent(whatsappMessage);
+  bag=[];updateCart();await window.bellaLoadCatalog();closeCheckout();document.getElementById("checkoutForm").reset();window.open(url,"_blank","noopener");
+  if(document.getElementById("adminOverlay").classList.contains("open")){await window.bellaLoadOrders();renderAdmin(activeAdminTab)}
+ }catch(error){
+  const msg=String(error.message||error);
+  alert(lang==="fr"?"Commande non enregistrée : "+msg:lang==="ar"?"لم يتم تسجيل الطلب: "+msg:"No se pudo registrar el pedido: "+msg);
+ }
+}
+function getOrders(){return ordersCache.length?ordersCache:JSON.parse(localStorage.getItem("bellaRoseOrders")||"[]")}
 function saveProducts(){localStorage.setItem("bellaRoseProducts",JSON.stringify(items))}
-function openAdmin(){if(window.bellaIsAdmin!==true){alert(lang==="fr"?"Accès réservé à l’administrateur.":lang==="ar"?"هذا القسم مخصص للمسؤول فقط.":"Acceso reservado al administrador.");return}const overlay=document.getElementById("adminOverlay");overlay.classList.add("open");overlay.scrollTop=0;updateBackTopVisibility();updateAdminLabels();renderAdmin(activeAdminTab)}
+async function openAdmin(){if(window.bellaIsAdmin!==true){alert(lang==="fr"?"Accès réservé à l’administrateur.":lang==="ar"?"هذا القسم مخصص للمسؤول فقط.":"Acceso reservado al administrador.");return}const overlay=document.getElementById("adminOverlay");overlay.classList.add("open");overlay.scrollTop=0;updateBackTopVisibility();updateAdminLabels();try{await window.bellaLoadOrders()}catch(error){alert(error.message)}renderAdmin(activeAdminTab)}
 function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open");updateBackTopVisibility()}
 function updateAdminLabels(){
  const labels={adminSubtitle:"adminSubtitle",adminTitle:"adminTitle",adminBackText:"adminBack",ordersStatLabel:"ordersStat",pendingStatLabel:"pendingStat",salesStatLabel:"salesStat",productsStatLabel:"productsStat",ordersTab:"ordersTab",productsTab:"productsTab",customersTab:"customersTab",reportsTab:"reportsTab",adminNote:"adminNote"};
@@ -495,11 +517,11 @@ function renderAdmin(tab){
  }
 }
 function loadProductPhoto(event){const file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){alert(lang==="ar"?"يرجى اختيار ملف صورة.":lang==="fr"?"Veuillez sélectionner un fichier image.":"Selecciona un archivo de imagen.");return}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=1000,scale=Math.min(1,max/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);productImageData=canvas.toDataURL("image/jpeg",0.82);const old=document.getElementById("productPreview");if(old)old.src=productImageData;else{const input=document.getElementById("pPhoto");input.insertAdjacentHTML("afterend",`<img class="admin-preview" id="productPreview" src="${productImageData}" alt="preview">`)}};img.src=reader.result};reader.readAsDataURL(file)}
-function saveProduct(event){event.preventDefault();const id=editingProductId||Math.max(0,...items.map(x=>Number(x.id)||0))+1;const old=items.find(x=>x.id===id)||{};const obj={id,n:document.getElementById("pName").value.trim(),fr:document.getElementById("pNameFr").value.trim(),ar:document.getElementById("pNameAr").value.trim(),c:document.getElementById("pCategory").value,d:document.getElementById("pDesc").value.trim(),df:document.getElementById("pDescFr").value.trim(),da:document.getElementById("pDescAr").value.trim(),cost:Number(document.getElementById("pCost").value)||0,p:Number(document.getElementById("pPrice").value)||0,salePrice:Number(document.getElementById("pSalePrice").value)||0,stock:Number(document.getElementById("pStock").value)||0,e:old.e||"🌸",image:productImageData||old.image||""};if(editingProductId){items=items.map(x=>x.id===id?obj:x)}else{items.push(obj)}saveProducts();editingProductId=null;productImageData="";renderFilters();renderProducts();renderAdmin("products");alert(at("saved"))}
+async function saveProduct(event){event.preventDefault();const id=editingProductId||Math.max(0,...items.map(x=>Number(x.id)||0))+1;const old=items.find(x=>x.id===id)||{};const obj={id,dbId:old.dbId,n:document.getElementById("pName").value.trim(),fr:document.getElementById("pNameFr").value.trim(),ar:document.getElementById("pNameAr").value.trim(),c:document.getElementById("pCategory").value,d:document.getElementById("pDesc").value.trim(),df:document.getElementById("pDescFr").value.trim(),da:document.getElementById("pDescAr").value.trim(),cost:Number(document.getElementById("pCost").value)||0,p:Number(document.getElementById("pPrice").value)||0,salePrice:Number(document.getElementById("pSalePrice").value)||0,stock:Number(document.getElementById("pStock").value)||0,e:old.e||"🌸",image:productImageData||old.image||""};try{const saved=await window.bellaPersistProduct(obj);if(Array.isArray(saved)&&saved[0])obj.dbId=saved[0].id;if(editingProductId){items=items.map(x=>x.id===id?obj:x)}else{items.push(obj)}saveProducts();editingProductId=null;productImageData="";renderFilters();renderProducts();renderAdmin("products");alert(at("saved"))}catch(error){alert((lang==="fr"?"Échec de l’enregistrement dans la base de données : ":lang==="ar"?"تعذر الحفظ في قاعدة البيانات: ":"No se pudo guardar en la base de datos: ")+error.message)}}
 function editProduct(id){editingProductId=id;productImageData="";renderAdmin("products")}
 function resetProductForm(){editingProductId=null;productImageData="";renderAdmin("products")}
-function deleteProduct(id){if(!confirm(at("confirmDelete")))return;items=items.filter(x=>x.id!==id);saveProducts();renderFilters();renderProducts();renderAdmin("products");alert(at("deleted"))}
-function setOrderStatus(id,status){let orders=getOrders();let o=orders.find(x=>x.id===id);if(o){o.status=status;localStorage.setItem("bellaRoseOrders",JSON.stringify(orders));renderAdmin("orders")}}
+async function deleteProduct(id){if(!confirm(at("confirmDelete")))return;const product=items.find(x=>x.id===id);try{if(product?.dbId)await window.bellaDeleteProduct(product.dbId);items=items.filter(x=>x.id!==id);saveProducts();renderFilters();renderProducts();renderAdmin("products");alert(at("deleted"))}catch(error){alert(error.message)}}
+async function setOrderStatus(id,status){let o=getOrders().find(x=>String(x.id)===String(id));if(!o)return;try{await window.bellaUpdateOrderStatus(o,status);await window.bellaLoadOrders();renderAdmin("orders")}catch(error){alert(error.message)}}
 function orderStatusLabel(status){const dict={pending:{es:"Pendiente",fr:"En attente",ar:"قيد الانتظار"},confirmed:{es:"Confirmado",fr:"Confirmée",ar:"تم التأكيد"},preparing:{es:"Preparando",fr:"En préparation",ar:"قيد التحضير"},shipped:{es:"Enviado",fr:"Expédiée",ar:"تم الشحن"},completed:{es:"Entregado",fr:"Livrée",ar:"تم التسليم"},cancelled:{es:"Cancelado",fr:"Annulée",ar:"ملغى"}};return dict[status]?.[lang]||status}
 function exportOrdersCsv(){const orders=getOrders();const rows=[["Pedido","Fecha","Cliente","Teléfono","Ciudad","Dirección","Total MAD","Estado"],...orders.map(o=>[o.id,o.date,o.customer,o.phone,o.city,o.address,o.total,orderStatusLabel(o.status)])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bella-rose-pedidos.csv";a.click();URL.revokeObjectURL(a.href)}
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -554,6 +576,41 @@ try {
 if (auth) {
 
 const BELLA_DATA_API = "https://ep-jolly-mud-bh2yjuu8.apirest.c-10.eu-central-1.aws.neon.tech/bella_rose/rest/v1";
+async function bellaToken(){
+  const r=await fetch((AUTH_URL.endsWith("/")?AUTH_URL.slice(0,-1):AUTH_URL)+"/token",{method:"GET",credentials:"include",headers:{Accept:"application/json"},cache:"no-store"});
+  if(!r.ok) throw new Error("No se pudo validar la sesión ("+r.status+").");
+  const j=await r.json();const token=j?.data?.token||j?.token;
+  if(!token) throw new Error("No hay una sesión válida.");
+  return token;
+}
+window.bellaDataRequest=async function(path,options={}){
+  const headers={Accept:"application/json",...(options.headers||{})};
+  if(options.auth!==false) headers.Authorization="Bearer "+await bellaToken();
+  if(options.body!==undefined) headers["Content-Type"]="application/json";
+  const response=await fetch(BELLA_DATA_API+path,{method:options.method||"GET",credentials:"omit",cache:"no-store",headers,body:options.body===undefined?undefined:JSON.stringify(options.body)});
+  const raw=await response.text();
+  if(!response.ok) throw new Error(raw||("Error de base de datos ("+response.status+")."));
+  if(!raw)return null;try{return JSON.parse(raw)}catch(e){return raw}
+};
+window.bellaLoadCatalog=async function(){
+  try{
+    const rows=await window.bellaDataRequest("/products?select=*&is_active=eq.true&order=sku.asc",{auth:false});
+    if(!Array.isArray(rows)||!rows.length)return false;
+    items=rows.map((p,index)=>({id:Number(String(p.sku||"").replace("BR-",""))||index+1,dbId:p.id,sku:p.sku||"",n:p.name_es||p.name||"",fr:p.name_fr||p.name_es||p.name||"",ar:p.name_ar||p.name_es||p.name||"",c:p.category_es||p.category||"",d:p.description_es||p.description||"",df:p.description_fr||p.description_es||p.description||"",da:p.description_ar||p.description_es||p.description||"",p:Number(p.price_mad)||0,cost:Number(p.cost_mad)||0,salePrice:Number(p.compare_at_price_mad)||0,stock:Number(p.stock_quantity)||0,image:p.image_url||"",e:"🌸"}));
+    renderFilters();renderProducts();return true;
+  }catch(error){console.error("BELLA ROSÉ: no se pudo cargar el catálogo de Neon:",error);return false}
+};
+window.bellaLoadOrders=async function(){
+  const rows=await window.bellaDataRequest("/orders?select=*,order_items(*)&order=created_at.desc");
+  ordersCache=Array.isArray(rows)?rows.map(o=>({id:String(o.order_number),dbId:o.id,customer:o.customer_name,email:o.customer_email||"",phone:o.customer_phone,city:o.city,address:o.delivery_address,total:Number(o.total_mad)||0,status:o.status==="delivered"?"completed":o.status,date:o.created_at,lang:o.preferred_language,items:(o.order_items||[]).map(x=>({id:x.product_id,name:x.product_name,qty:x.quantity,price:Number(x.unit_price_mad)||0}))})):[];return ordersCache;
+};
+window.bellaPersistProduct=async function(p){
+  const id=Number(p.id);const payload={name:p.n,slug:(p.n||("producto-"+id)).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+id,description:p.d||"",category:p.c,sku:"BR-"+id,price_mad:Number(p.p)||0,cost_mad:Number(p.cost)||0,compare_at_price_mad:Number(p.salePrice)>0?Number(p.salePrice):null,stock_quantity:Number(p.stock)||0,image_url:p.image||null,is_active:true,is_featured:true,name_es:p.n,name_fr:p.fr,name_ar:p.ar,description_es:p.d,description_fr:p.df,description_ar:p.da,category_es:p.c,category_fr:p.c,category_ar:p.c};
+  return window.bellaDataRequest("/products?on_conflict=sku",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:payload});
+};
+window.bellaUpdateProduct=async function(id,payload){return window.bellaDataRequest("/products?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=representation"},body:payload})};
+window.bellaDeleteProduct=async function(id){return window.bellaUpdateProduct(id,{is_active:false})};
+window.bellaUpdateOrderStatus=async function(order,status){return window.bellaDataRequest("/orders?id=eq."+encodeURIComponent(order.dbId),{method:"PATCH",headers:{Prefer:"return=representation"},body:{status:status==="completed"?"delivered":status,updated_at:new Date().toISOString()}})};
 window.bellaCheckAdminAccess = async function(user) {
   window.bellaIsAdmin=false;
   window.updateBellaAdminUI?.();
@@ -658,6 +715,7 @@ async function activateUser(user, showWelcome = false) {
     ]);
   }
   window.renderAccount?.();
+  if(window.bellaLoadCatalog) await window.bellaLoadCatalog();
   if (showWelcome) {
     window.closeAccount?.();
     showBellaWelcome(user);
