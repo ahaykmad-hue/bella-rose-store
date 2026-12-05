@@ -424,25 +424,48 @@ function authErrorMessage(error) {
   return error?.message || error?.statusText || (window.ct ? ct("authError") : "No se pudo completar la operación.");
 }
 function showBellaWelcome(user) {
-  const lang = (document.documentElement.lang || "es").toLowerCase();
   const name = user?.name || user?.email?.split("@")[0] || "";
-  const message = lang.startsWith("ar")
-    ? `مرحباً ${name}، أهلاً بك في BELLA ROSÉ.`
-    : lang.startsWith("fr")
-      ? `Bonjour ${name} ! Bienvenue chez BELLA ROSÉ.`
-      : `¡Hola, ${name}! Bienvenido/a a BELLA ROSÉ.`;
   let toast = document.getElementById("bellaWelcomeToast");
   if (!toast) {
     toast = document.createElement("div");
     toast.id = "bellaWelcomeToast";
     toast.setAttribute("role", "status");
-    toast.style.cssText = "position:fixed;z-index:99999;top:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:14px 20px;border-radius:12px;background:#25201f;color:#fff;font:500 14px/1.5 inherit;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.2);";
+    toast.style.cssText = "position:fixed;z-index:99999;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(24,17,20,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity 1.8s ease;";
+    const card = document.createElement("div");
+    card.id = "bellaWelcomeCard";
+    card.style.cssText = "box-sizing:border-box;width:min(440px,100%);padding:34px 28px;border:1px solid rgba(198,164,111,.7);border-radius:22px;background:linear-gradient(145deg,#fffdf9,#f4ece5);color:#34252b;text-align:center;box-shadow:0 22px 70px rgba(25,12,18,.24);transform:scale(.94);opacity:0;transition:transform 3.2s cubic-bezier(.2,.75,.25,1),opacity 2.2s ease;";
+    const line = document.createElement("div");
+    line.textContent = "✦  BELLA ROSÉ  ✦";
+    line.style.cssText = "margin-bottom:18px;color:#a77d52;font:600 12px/1.4 Georgia,serif;letter-spacing:4px;";
+    const heading = document.createElement("div");
+    heading.textContent = "Bienvenue chez BELLA ROSÉ";
+    heading.style.cssText = "font:500 clamp(23px,5vw,30px)/1.25 Georgia,'Times New Roman',serif;letter-spacing:.2px;";
+    const sub = document.createElement("div");
+    sub.id = "bellaWelcomeSub";
+    sub.style.cssText = "margin-top:13px;color:#78666b;font:400 15px/1.7 Georgia,serif;";
+    const ornament = document.createElement("div");
+    ornament.textContent = "—  ♥  —";
+    ornament.style.cssText = "margin-top:21px;color:#b18a68;font-size:14px;letter-spacing:5px;";
+    card.append(line,heading,sub,ornament);
+    toast.appendChild(card);
     document.body.appendChild(toast);
   }
-  toast.textContent = message;
-  toast.style.display = "block";
+  const sub = document.getElementById("bellaWelcomeSub");
+  if (sub) sub.textContent = name ? `Nous sommes ravis de vous accueillir, ${name}.` : "Nous sommes ravis de vous accueillir.";
+  const card = document.getElementById("bellaWelcomeCard");
+  toast.style.display = "flex";
+  toast.style.opacity = "0";
+  if (card) { card.style.transition = "none"; card.style.transform = "scale(.94)"; card.style.opacity = "0"; }
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    toast.style.opacity = "1";
+    if (card) { card.style.transition = "transform 3.2s cubic-bezier(.2,.75,.25,1),opacity 2.2s ease"; card.style.transform = "scale(1.035)"; card.style.opacity = "1"; }
+  }));
   clearTimeout(window.bellaWelcomeTimer);
-  window.bellaWelcomeTimer = setTimeout(() => { toast.style.display = "none"; }, 6000);
+  window.bellaWelcomeTimer = setTimeout(() => {
+    toast.style.opacity = "0";
+    if (card) { card.style.transform = "scale(.97)"; card.style.opacity = "0"; }
+    setTimeout(() => { toast.style.display = "none"; }, 1900);
+  }, 10500);
 }
 function activateUser(user, showWelcome = false) {
   if (!user?.email) throw new Error("La autenticación no devolvió una cuenta válida.");
