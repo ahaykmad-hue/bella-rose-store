@@ -163,8 +163,8 @@ body.rtl .menu-panel a,body.rtl .account-link{text-align:right}
 
 </head>
 <body>
-<header><nav><div class="header-tools"><button class="icon-btn" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button><button class="icon-btn" onclick="focusShopSearch()" aria-label="Search" title="Search">⌕</button></div><div class="brand">BELLA <span>ROSÉ</span></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><select class="lang" id="language" aria-label="Language" onchange="setLang(this.value)"><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="ar">AR · العربية</option></select><button class="icon-btn" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta">♙</button><button class="bag" onclick="toggleCart()"><span data-i="bag">BOLSA</span> (<span id="count">0</span>)</button><button class="lang" onclick="openAdmin()">ADMIN</button></div></nav></header>
-<div class="menu-overlay" id="menuOverlay" onclick="if(event.target===this)toggleMenu()"><aside class="menu-panel"><div class="panel-heading"><div class="brand">BELLA <span>ROSÉ</span></div><button class="close" onclick="toggleMenu()" aria-label="Cerrar">×</button></div><a href="#home" onclick="toggleMenu()" data-customer-i="home">Inicio</a><a href="#shop" onclick="toggleMenu()" data-customer-i="shop">Tienda y categorías</a><a href="#story" onclick="toggleMenu()" data-customer-i="story">Nuestra marca</a><a href="#contact" onclick="toggleMenu()" data-customer-i="contact">Contacto</a><button class="account-link" onclick="showPromotions()" data-customer-i="promotions">Promociones y ofertas</button><button class="account-link" onclick="toggleMenu();openAccount()" data-customer-i="account">Mi cuenta / Iniciar sesión</button><button class="account-link" onclick="toggleMenu();focusShopSearch()" data-customer-i="search">Buscar productos</button><button class="account-link" onclick="toggleMenu();toggleCart()" data-customer-i="cart">Mi bolsa</button><button class="account-link" onclick="toggleMenu();openAdmin()" data-customer-i="admin">Panel administrativo</button></aside></div>
+<header><nav><div class="header-tools"><button class="icon-btn" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button><button class="icon-btn" onclick="focusShopSearch()" aria-label="Search" title="Search">⌕</button></div><div class="brand">BELLA <span>ROSÉ</span></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><select class="lang" id="language" aria-label="Language" onchange="setLang(this.value)"><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="ar">AR · العربية</option></select><button class="icon-btn" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta">♙</button><button class="bag" onclick="toggleCart()"><span data-i="bag">BOLSA</span> (<span id="count">0</span>)</button><button class="lang" id="adminHeaderButton" onclick="openAdmin()" hidden>ADMIN</button></div></nav></header>
+<div class="menu-overlay" id="menuOverlay" onclick="if(event.target===this)toggleMenu()"><aside class="menu-panel"><div class="panel-heading"><div class="brand">BELLA <span>ROSÉ</span></div><button class="close" onclick="toggleMenu()" aria-label="Cerrar">×</button></div><a href="#home" onclick="toggleMenu()" data-customer-i="home">Inicio</a><a href="#shop" onclick="toggleMenu()" data-customer-i="shop">Tienda y categorías</a><a href="#story" onclick="toggleMenu()" data-customer-i="story">Nuestra marca</a><a href="#contact" onclick="toggleMenu()" data-customer-i="contact">Contacto</a><button class="account-link" onclick="showPromotions()" data-customer-i="promotions">Promociones y ofertas</button><button class="account-link" onclick="toggleMenu();openAccount()" data-customer-i="account">Mi cuenta / Iniciar sesión</button><button class="account-link" onclick="toggleMenu();focusShopSearch()" data-customer-i="search">Buscar productos</button><button class="account-link" onclick="toggleMenu();toggleCart()" data-customer-i="cart">Mi bolsa</button><button class="account-link" id="adminMenuButton" onclick="toggleMenu();openAdmin()" data-customer-i="admin" hidden>Panel administrativo</button></aside></div>
 <div class="account-overlay" id="accountOverlay" onclick="if(event.target===this)closeAccount()"><aside class="account-panel"><div class="panel-heading"><h2 class="serif" id="accountTitle">Mi cuenta</h2><button class="close" onclick="closeAccount()" aria-label="Cerrar">×</button></div><div id="accountContent"></div></aside></div>
 
 <main>
@@ -251,9 +251,16 @@ Object.assign(customerText.ar,{
 let accountAuthMode="login";
 let currentCustomerEmail="";
 let currentCustomerName="";
+window.bellaIsAdmin=false;
+window.updateBellaAdminUI=function(){
+  const visible=window.bellaIsAdmin===true;
+  ["adminHeaderButton","adminMenuButton"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=!visible;});
+};
 window.setBellaSessionUser=function(user){
   currentCustomerEmail=(user?.email||"").trim().toLowerCase();
   currentCustomerName=user?.name||user?.displayName||"";
+  window.bellaIsAdmin=false;
+  window.updateBellaAdminUI();
 };
 window.getBellaAuthMode=()=>accountAuthMode;
 function setBellaAuthMode(mode){accountAuthMode=mode==="register"?"register":"login";renderAccount()}
@@ -342,7 +349,7 @@ function checkout(){openCheckout()}
 function submitCheckout(event){event.preventDefault();if(!bag.length)return;const customer=document.getElementById("checkoutName").value.trim(),phone=document.getElementById("checkoutPhone").value.trim(),city=document.getElementById("checkoutCity").value.trim(),address=document.getElementById("checkoutAddress").value.trim();if(!customer||!phone||!city||!address)return;const total=bag.reduce((sum,x)=>sum+x.q*x.p,0);const copy={es:{hello:"Hola BELLA ROSÉ, quiero realizar este pedido:",total:"Subtotal de productos",customer:"Nombre",phone:"Teléfono",city:"Ciudad",address:"Dirección",delivery:"Coste de entrega: por confirmar"},fr:{hello:"Bonjour BELLA ROSÉ, je souhaite passer cette commande :",total:"Sous-total des produits",customer:"Nom",phone:"Téléphone",city:"Ville",address:"Adresse",delivery:"Frais de livraison : à confirmer"},ar:{hello:"مرحباً BELLA ROSÉ، أود تقديم هذا الطلب:",total:"المجموع الفرعي للمنتجات",customer:"الاسم",phone:"الهاتف",city:"المدينة",address:"العنوان",delivery:"تكلفة التوصيل: سيتم تأكيدها"}}[lang];const lines=bag.map(x=>`• ${lang==="ar"?x.ar||x.n:lang==="fr"?x.fr||x.n:x.n} — ${x.q} × ${x.p} MAD = ${x.q*x.p} MAD`).join("\n");const message=`${copy.hello}\n\n${lines}\n\n${copy.total}: ${total} MAD\n${copy.delivery}\n${copy.customer}: ${customer}\n${copy.phone}: ${phone}\n${copy.city}: ${city}\n${copy.address}: ${address}`;const order={id:"BR-"+Date.now().toString().slice(-7),customer,email:currentCustomerEmail||"",phone,city,address,total,status:"pending",date:new Date().toISOString(),lang,items:bag.map(x=>({id:x.id,name:lang==="ar"?x.ar||x.n:lang==="fr"?x.fr||x.n:x.n,qty:x.q,price:x.p,cost:Number(x.cost)||0}))};const orders=getOrders();orders.unshift(order);localStorage.setItem("bellaRoseOrders",JSON.stringify(orders));items=items.map(p=>{const line=bag.find(x=>x.id===p.id);return line?{...p,stock:Math.max(0,Number(p.stock||0)-line.q)}:p});saveProducts();const url="https://wa.me/212664156201?text="+encodeURIComponent(message);bag=[];updateCart();renderProducts();closeCheckout();document.getElementById("checkoutForm").reset();window.open(url,"_blank","noopener");if(document.getElementById("adminOverlay").classList.contains("open"))renderAdmin(activeAdminTab)}
 function getOrders(){return JSON.parse(localStorage.getItem("bellaRoseOrders")||"[]")}
 function saveProducts(){localStorage.setItem("bellaRoseProducts",JSON.stringify(items))}
-function openAdmin(){const overlay=document.getElementById("adminOverlay");overlay.classList.add("open");overlay.scrollTop=0;updateBackTopVisibility();updateAdminLabels();renderAdmin(activeAdminTab)}
+function openAdmin(){if(window.bellaIsAdmin!==true){alert(lang==="fr"?"Accès réservé à l’administrateur.":lang==="ar"?"هذا القسم مخصص للمسؤول فقط.":"Acceso reservado al administrador.");return}const overlay=document.getElementById("adminOverlay");overlay.classList.add("open");overlay.scrollTop=0;updateBackTopVisibility();updateAdminLabels();renderAdmin(activeAdminTab)}
 function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open");updateBackTopVisibility()}
 function updateAdminLabels(){
  const labels={adminSubtitle:"adminSubtitle",adminTitle:"adminTitle",adminBackText:"adminBack",ordersStatLabel:"ordersStat",pendingStatLabel:"pendingStat",salesStatLabel:"salesStat",productsStatLabel:"productsStat",ordersTab:"ordersTab",productsTab:"productsTab",customersTab:"customersTab",reportsTab:"reportsTab",adminNote:"adminNote"};
@@ -414,6 +421,38 @@ try {
 }
 if (auth) {
 
+const BELLA_DATA_API = "https://ep-jolly-mud-bh2yjuu8.apirest.c-10.eu-central-1.aws.neon.tech/bella_rose/rest/v1";
+window.bellaCheckAdminAccess = async function(user) {
+  window.bellaIsAdmin=false;
+  window.updateBellaAdminUI?.();
+  if(!user?.id) return false;
+  try {
+    const tokenResult=await auth.token();
+    if(tokenResult?.error) throw tokenResult.error;
+    const token=tokenResult?.data?.token;
+    if(!token) throw new Error("No se pudo obtener el token seguro de sesión.");
+    const headers={Authorization:"Bearer "+token,Accept:"application/json"};
+    const url=BELLA_DATA_API+"/profiles?select=role&user_id=eq."+encodeURIComponent(user.id)+"&limit=1";
+    let response=await fetch(url,{headers});
+    if(!response.ok) throw new Error("No se pudo comprobar el rol de la cuenta ("+response.status+").");
+    let profiles=await response.json();
+    if(!Array.isArray(profiles)||profiles.length===0) {
+      const created=await fetch(BELLA_DATA_API+"/profiles",{
+        method:"POST",
+        headers:{...headers,"Content-Type":"application/json",Prefer:"return=representation"},
+        body:JSON.stringify({user_id:user.id,display_name:user.name||user.email.split("@")[0],role:"customer"})
+      });
+      if(!created.ok) throw new Error("No se pudo crear el perfil de cliente ("+created.status+").");
+      profiles=await created.json();
+    }
+    window.bellaIsAdmin=profiles?.[0]?.role==="admin";
+  } catch(error) {
+    console.warn("BELLA ROSÉ: no se pudo verificar el rol administrativo:",error);
+    window.bellaIsAdmin=false;
+  }
+  window.updateBellaAdminUI?.();
+  return window.bellaIsAdmin;
+};
 function feedback(message, kind="") {
   const el = document.getElementById("authFeedback");
   if (!el) return;
@@ -467,9 +506,10 @@ function showBellaWelcome(user) {
     setTimeout(() => { toast.style.display = "none"; }, 1900);
   }, 10500);
 }
-function activateUser(user, showWelcome = false) {
+async function activateUser(user, showWelcome = false) {
   if (!user?.email) throw new Error("La autenticación no devolvió una cuenta válida.");
   window.setBellaSessionUser(user);
+  await window.bellaCheckAdminAccess?.(user);
   window.renderAccount?.();
   if (showWelcome) {
     window.closeAccount?.();
