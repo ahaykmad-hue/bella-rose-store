@@ -313,7 +313,13 @@ async function openAccount(){
   renderAccount();
 }
 function closeAccount(){document.getElementById('accountOverlay').classList.remove('open')}
-function submitCustomerEmail(){if(window.bellaAuthSubmit)window.bellaAuthSubmit();else{const m=document.getElementById('authFeedback');if(m)m.textContent=ct('authLoading')}}
+function submitCustomerEmail(){
+ const button=document.querySelector(".bella-auth-form button[type=submit]");
+ const message=document.getElementById("authFeedback");
+ if(window.bellaAuthSubmit){window.bellaAuthSubmit();return;}
+ if(message){message.textContent="El servicio de acceso todavía se está cargando. Espera unos segundos y vuelve a pulsar Entrar.";message.className="auth-feedback error";}
+ if(button){button.disabled=false;button.textContent=accountAuthMode==="register"?ct("registerButton"):ct("loginButton");}
+}
 function renderAccount(detail=''){
  const root=document.getElementById('accountContent');
  if(!currentCustomerEmail){
@@ -560,7 +566,13 @@ function showBellaWelcome(user) {
 async function activateUser(user, showWelcome = false) {
   if (!user?.email) throw new Error("La autenticación no devolvió una cuenta válida.");
   window.setBellaSessionUser(user);
-  await window.bellaCheckAdminAccess?.(user);
+  // La comprobación de permisos nunca debe dejar bloqueado el inicio de sesión.
+  if(window.bellaCheckAdminAccess){
+    await Promise.race([
+      window.bellaCheckAdminAccess(user),
+      new Promise(resolve=>setTimeout(resolve,7000))
+    ]);
+  }
   window.renderAccount?.();
   if (showWelcome) {
     window.closeAccount?.();
@@ -580,18 +592,29 @@ window.bellaAuthSubmit = async function() {
   if (submit) submit.disabled = true;
   feedback(t("authLoading"));
   try {
-    const result = mode === "register"
-      ? await auth.signUp.email({ name, email, password })
-      : await auth.signIn.email({ email, password });
+    const authRequest = mode === "register"
+      ? auth.signUp.email({ name, email, password })
+      : auth.signIn.email({ email, password });
+    const result = await Promise.race([
+      authRequest,
+      new Promise((_, reject)=>setTimeout(()=>reject(new Error("La conexión con el servicio de acceso está tardando demasiado. Comprueba tu conexión e inténtalo otra vez.")),15000))
+    ]);
     if (result?.error) throw result.error;
-    const sessionResult = await auth.getSession();
+    const sessionResult = await Promise.race([
+      auth.getSession(),
+      new Promise((_, reject)=>setTimeout(()=>reject(new Error("Se inició la solicitud, pero no se pudo recuperar la sesión a tiempo. Vuelve a intentarlo.")),10000))
+    ]);
     if (sessionResult?.error) throw sessionResult.error;
     const user = sessionResult?.data?.user || result?.data?.user;
     if (!user?.email) throw new Error(t("authError"));
     await activateUser(user, true);
   } catch (error) {
     feedback(authErrorMessage(error), "error");
-    if (submit) submit.disabled = false;
+  } finally {
+    if (submit) {
+      submit.disabled = false;
+      submit.textContent = mode === "register" ? t("registerButton") : t("loginButton");
+    }
   }
 };
 window.bellaAuthSignOut = async function() {
