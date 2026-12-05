@@ -270,9 +270,29 @@ function toggleMenu(){document.getElementById('menuOverlay').classList.toggle('o
 function showPromotions(){toggleMenu();const section=document.getElementById('promotions');section.classList.add('promo-open');history.replaceState(null,'','#promotions');section.scrollIntoView({behavior:'smooth',block:'start'});renderPromotions()}
 function focusShopSearch(){const el=document.getElementById('productSearch');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus(),250)}}
 async function openAccount(){
-  if(window.bellaAuthReady) await window.bellaAuthReady;
-  if(currentCustomerEmail && window.bellaIsAdmin===true){closeAccount();openAdmin();return;}
-  document.getElementById('accountOverlay').classList.add('open');renderAccount();
+  const overlay=document.getElementById('accountOverlay');
+  if(!overlay) return;
+  overlay.classList.add('open');
+  if(currentCustomerEmail){
+    const root=document.getElementById('accountContent');
+    if(root) root.innerHTML='<div class="auth-feedback" role="status">Verificando tu cuenta…</div>';
+  } else {
+    renderAccount();
+  }
+  try {
+    if(window.bellaAuthReady) await Promise.race([
+      window.bellaAuthReady,
+      new Promise(resolve=>setTimeout(resolve,8000))
+    ]);
+  } catch(error) {
+    console.warn("BELLA ROSÉ: no se pudo restaurar la sesión al abrir el perfil:",error);
+  }
+  if(currentCustomerEmail && window.bellaIsAdmin===true){
+    closeAccount();
+    openAdmin();
+    return;
+  }
+  renderAccount();
 }
 function closeAccount(){document.getElementById('accountOverlay').classList.remove('open')}
 function submitCustomerEmail(){if(window.bellaAuthSubmit)window.bellaAuthSubmit();else{const m=document.getElementById('authFeedback');if(m)m.textContent=ct('authLoading')}}
