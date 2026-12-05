@@ -472,12 +472,43 @@ window.bellaAuthInit=(async()=>{
 const AUTH_URL = "https://ep-jolly-mud-bh2yjuu8.neonauth.c-10.eu-central-1.aws.neon.tech/bella_rose/auth";
 let auth = null;
 try {
-  const { createAuthClient } = await import("https://esm.sh/@neon/auth@latest");
-  auth = createAuthClient(AUTH_URL);
+  // Cliente ligero compatible con los endpoints REST de Neon Managed Better Auth.
+  // Evita depender de descargar un SDK externo desde esm.sh.
+  async function neonRequest(path, method="GET", body) {
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),15000);
+    try {
+      const response = await fetch(AUTH_URL.replace(/\\/$/,"") + path, {
+        method,
+        credentials:"include",
+        cache:"no-store",
+        signal:controller.signal,
+        headers: body === undefined ? {Accept:"application/json"} : {Accept:"application/json","Content-Type":"application/json"},
+        ...(body === undefined ? {} : {body:JSON.stringify(body)})
+      });
+      const raw = await response.text();
+      let payload = {};
+      try { payload = raw ? JSON.parse(raw) : {}; } catch { payload = {message:raw}; }
+      if (!response.ok) {
+        const detail = payload?.message || payload?.error?.message || payload?.error || ("Error HTTP "+response.status);
+        throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+      }
+      return payload;
+    } catch(error) {
+      if(error?.name==="AbortError") throw new Error("Neon Auth no respondió en 15 segundos. Comprueba la conexión e inténtalo otra vez.");
+      throw error;
+    } finally { clearTimeout(timer); }
+  }
+  auth = {
+    signIn:{email:async credentials=>({data:await neonRequest("/sign-in/email","POST",credentials),error:null})},
+    signUp:{email:async credentials=>({data:await neonRequest("/sign-up/email","POST",credentials),error:null})},
+    getSession:async()=>({data:await neonRequest("/get-session"),error:null}),
+    signOut:async()=>({data:await neonRequest("/sign-out","POST",{}),error:null})
+  };
   window.bellaAuthClient = auth;
 } catch (loadError) {
-  console.error("BELLA ROSÉ auth SDK failed to load:", loadError);
-  const message = "No se pudo cargar el servicio seguro de acceso. Comprueba tu conexión e inténtalo de nuevo.";
+  console.error("BELLA ROSÉ auth client initialization failed:", loadError);
+  const message = "No se pudo preparar el acceso seguro. Recarga la tienda e inténtalo de nuevo.";
   window.bellaAuthSubmit = () => { const el=document.getElementById("authFeedback"); if(el){el.textContent=message;el.className="auth-feedback error";} };
   window.bellaAuthSignOut = () => { window.setBellaSessionUser(null); window.renderAccount?.(); };
 }
