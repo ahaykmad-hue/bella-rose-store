@@ -163,8 +163,8 @@ body.rtl .menu-panel a,body.rtl .account-link{text-align:right}
 
 </head>
 <body>
-<header><nav><div class="header-tools"><button class="icon-btn" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button><button class="icon-btn" onclick="focusShopSearch()" aria-label="Search" title="Search">⌕</button></div><div class="brand">BELLA <span>ROSÉ</span></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><select class="lang" id="language" aria-label="Language" onchange="setLang(this.value)"><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="ar">AR · العربية</option></select><button class="icon-btn" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta">♙</button><button class="bag" onclick="toggleCart()"><span data-i="bag">BOLSA</span> (<span id="count">0</span>)</button><button class="lang" id="adminHeaderButton" onclick="openAdmin()" hidden>ADMIN</button></div></nav></header>
-<div class="menu-overlay" id="menuOverlay" onclick="if(event.target===this)toggleMenu()"><aside class="menu-panel"><div class="panel-heading"><div class="brand">BELLA <span>ROSÉ</span></div><button class="close" onclick="toggleMenu()" aria-label="Cerrar">×</button></div><a href="#home" onclick="toggleMenu()" data-customer-i="home">Inicio</a><a href="#shop" onclick="toggleMenu()" data-customer-i="shop">Tienda y categorías</a><a href="#story" onclick="toggleMenu()" data-customer-i="story">Nuestra marca</a><a href="#contact" onclick="toggleMenu()" data-customer-i="contact">Contacto</a><button class="account-link" onclick="showPromotions()" data-customer-i="promotions">Promociones y ofertas</button><button class="account-link" onclick="toggleMenu();openAccount()" data-customer-i="account">Mi cuenta / Iniciar sesión</button><button class="account-link" onclick="toggleMenu();focusShopSearch()" data-customer-i="search">Buscar productos</button><button class="account-link" onclick="toggleMenu();toggleCart()" data-customer-i="cart">Mi bolsa</button><button class="account-link" id="adminMenuButton" onclick="toggleMenu();openAdmin()" data-customer-i="admin" hidden>Panel administrativo</button></aside></div>
+<header><nav><div class="header-tools"><button class="icon-btn" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button><button class="icon-btn" onclick="focusShopSearch()" aria-label="Search" title="Search">⌕</button></div><div class="brand">BELLA <span>ROSÉ</span></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><select class="lang" id="language" aria-label="Language" onchange="setLang(this.value)"><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="ar">AR · العربية</option></select><button class="icon-btn" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta">♙</button><button class="bag" onclick="toggleCart()"><span data-i="bag">BOLSA</span> (<span id="count">0</span>)</button></div></nav></header>
+<div class="menu-overlay" id="menuOverlay" onclick="if(event.target===this)toggleMenu()"><aside class="menu-panel"><div class="panel-heading"><div class="brand">BELLA <span>ROSÉ</span></div><button class="close" onclick="toggleMenu()" aria-label="Cerrar">×</button></div><a href="#home" onclick="toggleMenu()" data-customer-i="home">Inicio</a><a href="#shop" onclick="toggleMenu()" data-customer-i="shop">Tienda y categorías</a><a href="#story" onclick="toggleMenu()" data-customer-i="story">Nuestra marca</a><a href="#contact" onclick="toggleMenu()" data-customer-i="contact">Contacto</a><button class="account-link" onclick="showPromotions()" data-customer-i="promotions">Promociones y ofertas</button><button class="account-link" onclick="toggleMenu();openAccount()" data-customer-i="account">Mi cuenta / Iniciar sesión</button><button class="account-link" onclick="toggleMenu();focusShopSearch()" data-customer-i="search">Buscar productos</button><button class="account-link" onclick="toggleMenu();toggleCart()" data-customer-i="cart">Mi bolsa</button></aside></div>
 <div class="account-overlay" id="accountOverlay" onclick="if(event.target===this)closeAccount()"><aside class="account-panel"><div class="panel-heading"><h2 class="serif" id="accountTitle">Mi cuenta</h2><button class="close" onclick="closeAccount()" aria-label="Cerrar">×</button></div><div id="accountContent"></div></aside></div>
 
 <main>
@@ -253,8 +253,7 @@ let currentCustomerEmail="";
 let currentCustomerName="";
 window.bellaIsAdmin=false;
 window.updateBellaAdminUI=function(){
-  const visible=window.bellaIsAdmin===true;
-  ["adminHeaderButton","adminMenuButton"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=!visible;});
+  ["adminHeaderButton","adminMenuButton"].forEach(id=>{const el=document.getElementById(id);if(el)el.remove();});
 };
 window.setBellaSessionUser=function(user){
   currentCustomerEmail=(user?.email||"").trim().toLowerCase();
@@ -269,7 +268,11 @@ function ct(k){return (customerText[lang]||customerText.es)[k]||customerText.es[
 function toggleMenu(){document.getElementById('menuOverlay').classList.toggle('open')}
 function showPromotions(){toggleMenu();const section=document.getElementById('promotions');section.classList.add('promo-open');history.replaceState(null,'','#promotions');section.scrollIntoView({behavior:'smooth',block:'start'});renderPromotions()}
 function focusShopSearch(){const el=document.getElementById('productSearch');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus(),250)}}
-function openAccount(){document.getElementById('accountOverlay').classList.add('open');renderAccount()}
+async function openAccount(){
+  if(window.bellaAuthReady) await window.bellaAuthReady;
+  if(currentCustomerEmail && window.bellaIsAdmin===true){closeAccount();openAdmin();return;}
+  document.getElementById('accountOverlay').classList.add('open');renderAccount();
+}
 function closeAccount(){document.getElementById('accountOverlay').classList.remove('open')}
 function submitCustomerEmail(){if(window.bellaAuthSubmit)window.bellaAuthSubmit();else{const m=document.getElementById('authFeedback');if(m)m.textContent=ct('authLoading')}}
 function renderAccount(detail=''){
@@ -445,7 +448,7 @@ window.bellaCheckAdminAccess = async function(user) {
       if(!created.ok) throw new Error("No se pudo crear el perfil de cliente ("+created.status+").");
       profiles=await created.json();
     }
-    window.bellaIsAdmin=profiles?.[0]?.role==="admin" || user.email?.trim().toLowerCase()==="ahaikmouad@gmail.com";
+    window.bellaIsAdmin=profiles?.[0]?.role==="admin";
   } catch(error) {
     console.warn("BELLA ROSÉ: no se pudo verificar el rol administrativo:",error);
     window.bellaIsAdmin=false;
