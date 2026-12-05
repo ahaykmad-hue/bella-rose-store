@@ -423,10 +423,35 @@ function feedback(message, kind="") {
 function authErrorMessage(error) {
   return error?.message || error?.statusText || (window.ct ? ct("authError") : "No se pudo completar la operación.");
 }
-function activateUser(user) {
+function showBellaWelcome(user) {
+  const lang = (document.documentElement.lang || "es").toLowerCase();
+  const name = user?.name || user?.email?.split("@")[0] || "";
+  const message = lang.startsWith("ar")
+    ? `مرحباً ${name}، أهلاً بك في BELLA ROSÉ.`
+    : lang.startsWith("fr")
+      ? `Bonjour ${name} ! Bienvenue chez BELLA ROSÉ.`
+      : `¡Hola, ${name}! Bienvenido/a a BELLA ROSÉ.`;
+  let toast = document.getElementById("bellaWelcomeToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "bellaWelcomeToast";
+    toast.setAttribute("role", "status");
+    toast.style.cssText = "position:fixed;z-index:99999;top:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:14px 20px;border-radius:12px;background:#25201f;color:#fff;font:500 14px/1.5 inherit;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.2);";
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.style.display = "block";
+  clearTimeout(window.bellaWelcomeTimer);
+  window.bellaWelcomeTimer = setTimeout(() => { toast.style.display = "none"; }, 6000);
+}
+function activateUser(user, showWelcome = false) {
   if (!user?.email) throw new Error("La autenticación no devolvió una cuenta válida.");
   window.setBellaSessionUser(user);
   window.renderAccount?.();
+  if (showWelcome) {
+    window.closeAccount?.();
+    showBellaWelcome(user);
+  }
 }
 window.bellaAuthSubmit = async function() {
   const mode = window.getBellaAuthMode?.() || "login";
@@ -449,7 +474,7 @@ window.bellaAuthSubmit = async function() {
     if (sessionResult?.error) throw sessionResult.error;
     const user = sessionResult?.data?.user || result?.data?.user;
     if (!user?.email) throw new Error(t("authError"));
-    activateUser(user);
+    activateUser(user, true);
   } catch (error) {
     feedback(authErrorMessage(error), "error");
     if (submit) submit.disabled = false;
