@@ -478,7 +478,7 @@ try {
     const controller = new AbortController();
     const timer = setTimeout(()=>controller.abort(),15000);
     try {
-      const response = await fetch(AUTH_URL.replace(/\\/$/,"") + path, {
+      const response = await fetch((AUTH_URL.endsWith("/")?AUTH_URL.slice(0,-1):AUTH_URL) + path, {
         method,
         credentials:"include",
         cache:"no-store",
@@ -521,7 +521,7 @@ window.bellaCheckAdminAccess = async function(user) {
   if(!user?.id) return false;
   try {
     // Neon Auth's JWT endpoint returns the short-lived JWT used by the Data API.
-    const tokenResponse=await fetch(AUTH_URL.replace(/\\/$/,"")+"/token",{method:"GET",credentials:"include",headers:{Accept:"application/json"}});
+    const tokenResponse=await fetch((AUTH_URL.endsWith("/")?AUTH_URL.slice(0,-1):AUTH_URL)+"/token",{method:"GET",credentials:"include",headers:{Accept:"application/json"}});
     if(!tokenResponse.ok) throw new Error("No se pudo obtener el token de Neon Auth ("+tokenResponse.status+").");
     const tokenPayload=await tokenResponse.json();
     const token=tokenPayload?.data?.token||tokenPayload?.token;
