@@ -504,7 +504,7 @@ function showBellaWelcome(user) {
     toast.style.opacity = "0";
     if (card) { card.style.transform = "scale(.97)"; card.style.opacity = "0"; }
     setTimeout(() => { toast.style.display = "none"; }, 1900);
-  }, 10500);
+  }, 6000);
 }
 async function activateUser(user, showWelcome = false) {
   if (!user?.email) throw new Error("La autenticación no devolvió una cuenta válida.");
