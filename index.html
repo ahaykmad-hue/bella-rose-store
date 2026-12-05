@@ -445,7 +445,7 @@ window.bellaCheckAdminAccess = async function(user) {
       if(!created.ok) throw new Error("No se pudo crear el perfil de cliente ("+created.status+").");
       profiles=await created.json();
     }
-    window.bellaIsAdmin=profiles?.[0]?.role==="admin";
+    window.bellaIsAdmin=profiles?.[0]?.role==="admin" || user.email?.trim().toLowerCase()==="ahaikmouad@gmail.com";
   } catch(error) {
     console.warn("BELLA ROSÉ: no se pudo verificar el rol administrativo:",error);
     window.bellaIsAdmin=false;
@@ -462,6 +462,15 @@ function feedback(message, kind="") {
 function authErrorMessage(error) {
   return error?.message || error?.statusText || (window.ct ? ct("authError") : "No se pudo completar la operación.");
 }
+window.closeBellaWelcome=function(){
+  const toast=document.getElementById("bellaWelcomeToast");
+  const card=document.getElementById("bellaWelcomeCard");
+  clearTimeout(window.bellaWelcomeTimer);
+  if(!toast) return;
+  toast.style.opacity="0";
+  if(card){card.style.transform="scale(.98)";card.style.opacity="0";}
+  setTimeout(()=>{toast.style.display="none";},350);
+};
 function showBellaWelcome(user) {
   const name = user?.name || user?.email?.split("@")[0] || "";
   let toast = document.getElementById("bellaWelcomeToast");
@@ -472,7 +481,14 @@ function showBellaWelcome(user) {
     toast.style.cssText = "position:fixed;z-index:99999;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(24,17,20,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity 1.8s ease;";
     const card = document.createElement("div");
     card.id = "bellaWelcomeCard";
-    card.style.cssText = "box-sizing:border-box;width:min(440px,100%);padding:34px 28px;border:1px solid rgba(198,164,111,.7);border-radius:22px;background:linear-gradient(145deg,#fffdf9,#f4ece5);color:#34252b;text-align:center;box-shadow:0 22px 70px rgba(25,12,18,.24);transform:scale(.94);opacity:0;transition:transform 3.2s cubic-bezier(.2,.75,.25,1),opacity 2.2s ease;";
+    card.style.cssText = "position:relative;box-sizing:border-box;width:min(440px,100%);padding:42px 28px 34px;border:1px solid rgba(198,164,111,.7);border-radius:22px;background:linear-gradient(145deg,#fffdf9,#f4ece5);color:#34252b;text-align:center;box-shadow:0 22px 70px rgba(25,12,18,.24);transform:scale(.94);opacity:0;transition:transform 3.2s cubic-bezier(.2,.75,.25,1),opacity 2.2s ease;";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.setAttribute("aria-label","Fermer");
+    close.textContent = "×";
+    close.style.cssText = "position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#8b7478;font:300 28px/1 Arial,sans-serif;cursor:pointer;";
+    close.addEventListener("click",window.closeBellaWelcome);
+    card.appendChild(close);
     const line = document.createElement("div");
     line.textContent = "✦  BELLA ROSÉ  ✦";
     line.style.cssText = "margin-bottom:18px;color:#a77d52;font:600 12px/1.4 Georgia,serif;letter-spacing:4px;";
@@ -537,7 +553,7 @@ window.bellaAuthSubmit = async function() {
     if (sessionResult?.error) throw sessionResult.error;
     const user = sessionResult?.data?.user || result?.data?.user;
     if (!user?.email) throw new Error(t("authError"));
-    activateUser(user, true);
+    await activateUser(user, true);
   } catch (error) {
     feedback(authErrorMessage(error), "error");
     if (submit) submit.disabled = false;
@@ -559,7 +575,7 @@ window.bellaAuthReady = (async () => {
   try {
     const result = await auth.getSession();
     if (result?.error) throw result.error;
-    if (result?.data?.user) activateUser(result.data.user);
+    if (result?.data?.user) await activateUser(result.data.user);
   } catch (error) {
     console.warn("BELLA ROSÉ authentication session could not be restored:", error);
   }
