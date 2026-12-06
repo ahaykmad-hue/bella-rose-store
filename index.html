@@ -192,6 +192,16 @@ body.rtl .menu-panel a,body.rtl .account-link{text-align:right}
 body.rtl #cart .cartline-actions{flex-direction:row-reverse}
 body.rtl #cart .cartline-price{margin-left:0;margin-right:auto}
 @media(max-width:380px){#cart .cartline-actions{gap:6px}#cart .cart-remove{gap:4px;font-size:12px!important}#cart .cart-remove-icon{width:22px;height:22px}#cart .qty{gap:6px}#cart .qty button{width:34px;height:36px;min-width:34px}}
+
+/* Acciones superiores y espacio para valoraciones */
+.product{position:relative}
+.product-top-actions{position:absolute;top:9px;left:9px;right:9px;z-index:3;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.product-top-actions button{pointer-events:auto}
+.product-top-actions .favorite-btn{position:static;flex:0 0 36px}
+.product-top-actions .product-card-add{width:36px;height:36px;min-width:36px;margin:0;border-radius:50%;font-size:27px;box-shadow:0 2px 8px #0002}
+.product-rating{display:flex;align-items:center;gap:6px;margin-top:9px;min-height:18px;color:#a18b68;font-size:11px}
+.product-rating-stars{font-size:17px;letter-spacing:1px;color:#e3b64d;line-height:1}
+.product-rating-label{color:var(--muted)}
 </style>
 <style>
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 24px;padding:5px;background:#f7f0f1;border:1px solid #eadadd;border-radius:14px}
@@ -500,7 +510,10 @@ function renderProductCard(x,insideCollection=false){
  const photo=x.image?'<img src="'+x.image+'" alt="'+escapeText(name)+'" style="width:100%;height:100%;object-fit:cover">':(x.e||"🌸");
  const art=insideCollection?'<div class="product-art">'+photo+'<small>BELLA ROSÉ</small></div>':'<button type="button" class="product-art product-image-link" onclick="openCollection('+Number(x.id)+')" aria-label="'+escapeText(t("openCollection")+" "+name)+'">'+photo+'<small>'+escapeText(t("openCollection"))+'</small></button>';
  const isFav=!!currentCustomerEmail&&(x.dbId?window.bellaFavoriteIds.includes(String(x.dbId)):JSON.parse(localStorage.getItem('bellaRoseFavorites_'+currentCustomerEmail)||'[]').some(id=>String(id)===String(x.id)));
- return '<article class="product">'+(insideCollection?'':'<button type="button" class="favorite-btn '+(isFav?'is-favorite':'')+'" onclick="toggleFavorite('+Number(x.id)+')" aria-label="Favorite" aria-pressed="'+(isFav?'true':'false')+'">'+(isFav?'♥':'♡')+'</button>')+art+'<div class="product-info"><div class="category">'+escapeText(t(catKeys[x.c]||"all"))+'</div><h3>'+escapeText(name)+'</h3><div class="desc">'+escapeText(desc||"")+'</div><div class="price">'+price+' MAD '+(price<Number(x.p)?'<del style="color:#9b858b;font-size:12px">'+x.p+' MAD</del>':'')+'</div>'+(Number(x.stock)===0?'<div class="stock-alert">'+at("outStock")+'</div>':'')+'<button type="button" class="add add-icon" onclick="add('+Number(x.id)+')" '+(Number(x.stock)===0?'disabled':'')+' aria-label="'+(lang==="fr"?"Ajouter au panier":lang==="ar"?"أضيفي إلى السلة":"Añadir al carrito")+'" title="'+(lang==="fr"?"Ajouter au panier":lang==="ar"?"أضيفي إلى السلة":"Añadir al carrito")+'">+</button></div></article>';
+ const cartLabel=lang==="fr"?"Ajouter au panier":lang==="ar"?"أضيفي إلى السلة":"Añadir al carrito";
+ const ratingLabel=lang==="fr"?"Aucun avis":lang==="ar"?"لا توجد تقييمات":"Aún sin valoraciones";
+ const topActions=insideCollection?'':'<div class="product-top-actions"><button type="button" class="add add-icon product-card-add" onclick="add('+Number(x.id)+')" '+(Number(x.stock)===0?'disabled':'')+' aria-label="'+cartLabel+'" title="'+cartLabel+'">+</button><button type="button" class="favorite-btn '+(isFav?'is-favorite':'')+'" onclick="toggleFavorite('+Number(x.id)+')" aria-label="Favorite" aria-pressed="'+(isFav?'true':'false')+'">'+(isFav?'♥':'♡')+'</button></div>';
+ return '<article class="product">'+topActions+art+'<div class="product-info"><div class="category">'+escapeText(t(catKeys[x.c]||"all"))+'</div><h3>'+escapeText(name)+'</h3><div class="desc">'+escapeText(desc||"")+'</div><div class="price">'+price+' MAD '+(price<Number(x.p)?'<del style="color:#9b858b;font-size:12px">'+x.p+' MAD</del>':'')+'</div><div class="product-rating" aria-label="'+ratingLabel+'"><span class="product-rating-stars" aria-hidden="true">☆☆☆☆☆</span><span class="product-rating-label">'+ratingLabel+'</span></div>'+(Number(x.stock)===0?'<div class="stock-alert">'+at("outStock")+'</div>':'')+'</div></article>';
 }
 
 let promoCarouselIndex=0,promoCarouselTimer=null;
