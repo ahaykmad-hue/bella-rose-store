@@ -184,9 +184,40 @@ body.rtl .bella-password-toggle{right:auto;left:8px}
 .auth-secure-note{margin:18px 0 0;text-align:center;color:#967d83;font-size:12px}
 </style>
 
+<style>
+.icon-btn.account-icon{width:46px;height:46px;border:0;background:transparent;border-radius:0;color:var(--ink);padding:3px}
+.icon-btn.account-icon:hover{background:transparent;border:0;color:var(--rose)}
+.icon-btn.account-icon svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bag{position:relative;display:grid;place-items:center;width:48px;height:46px;padding:3px 5px;border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink);font-size:0}
+.bag:hover{color:var(--rose)}
+.bag svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cart-count{position:absolute;top:0;right:0;min-width:17px;height:17px;padding:0 3px;display:grid;place-items:center;border-radius:20px;background:var(--rose);color:#fff;font:11px Arial,sans-serif}
+.promo-carousel{display:none;width:min(1180px,calc(100% - 32px));margin:16px auto 0;overflow:hidden;border-radius:13px;background:#f8e9e8}
+.promo-carousel.has-items{display:block}
+.promo-carousel-track{display:flex;transition:transform .65s ease;will-change:transform}
+.promo-carousel-slide{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:36% 1fr;align-items:center;gap:18px;box-sizing:border-box;padding:14px 22px}
+.promo-carousel-photo{height:150px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#fff}
+.promo-carousel-photo img{width:100%;height:100%;object-fit:cover}
+.promo-carousel-photo .promo-emoji{font-size:62px}
+.promo-carousel-copy{min-width:0}
+.promo-carousel-tag{display:inline-block;margin-bottom:6px;color:#a34f68;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.promo-carousel-copy h3{margin:3px 0 6px;color:#392b31;font:20px Georgia,serif}
+.promo-carousel-copy p{margin:0 0 7px;color:#77666c;font-size:12px;line-height:1.45}
+.promo-carousel-prices{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.promo-carousel-prices strong{color:#9d3155;font-size:19px}
+.promo-carousel-prices del{color:#907d83;font-size:13px}
+.promo-carousel-discount{display:inline-block;padding:4px 8px;border-radius:20px;background:#b51f4b;color:#fff;font-size:11px;font-weight:bold}
+.promo-carousel-add{border:0;border-radius:20px;background:#382b31;color:#fff;padding:9px 17px;font-size:12px;cursor:pointer}
+.promo-carousel-dots{display:flex;justify-content:center;gap:6px;padding:0 0 10px}
+.promo-carousel-dots button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:#d5b9c0;cursor:pointer}
+.promo-carousel-dots button.active{width:20px;border-radius:8px;background:#9b596b}
+@media(max-width:600px){.promo-carousel{width:calc(100% - 24px);margin-top:12px}.promo-carousel-slide{grid-template-columns:39% 1fr;gap:11px;padding:11px}.promo-carousel-photo{height:125px}.promo-carousel-copy h3{font-size:16px}.promo-carousel-copy p{font-size:11px}.promo-carousel-prices strong{font-size:16px}.promo-carousel-add{padding:8px 12px}.icon-btn.account-icon{width:39px;height:40px}.icon-btn.account-icon svg{width:29px;height:29px}.bag{width:40px;height:40px}.bag svg{width:29px;height:29px}}
+@media(max-width:390px){.promo-carousel-slide{grid-template-columns:36% 1fr}.promo-carousel-photo{height:112px}.promo-carousel-copy h3{font-size:14px}}
+</style>
 </head>
 <body>
-<header><nav><div class="header-tools"><button class="icon-btn" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button><button class="icon-btn" onclick="focusShopSearch()" aria-label="Search" title="Search">⌕</button></div><div class="brand">BELLA <span>ROSÉ</span></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><select class="lang" id="language" aria-label="Language" onchange="setLang(this.value)"><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="ar">AR · العربية</option></select><button class="icon-btn" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta">♙</button><button class="bag" onclick="toggleCart()"><span data-i="bag">BOLSA</span> (<span id="count">0</span>)</button></div></nav></header>
+<header><nav><div class="header-tools"><button class="icon-btn" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button><button class="icon-btn" onclick="focusShopSearch()" aria-label="Search" title="Search">⌕</button></div><div class="brand">BELLA <span>ROSÉ</span></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><select class="lang" id="language" aria-label="Language" onchange="setLang(this.value)"><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="ar">AR · العربية</option></select><button class="icon-btn account-icon" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"></circle><path d="M4.5 21c.4-4.2 3.2-6.5 7.5-6.5s7.1 2.3 7.5 6.5"></path></svg></button><button class="bag" onclick="toggleCart()" aria-label="Abrir carrito" title="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3h2l2.2 12.1a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.5L22 7H5.2"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span id="count" class="cart-count">0</span></button></div></nav></header>
+<div id="promoCarousel" class="promo-carousel" aria-label="Productos en promoción" aria-live="polite"></div>
 <div class="menu-overlay" id="menuOverlay" onclick="if(event.target===this)toggleMenu()"><aside class="menu-panel"><div class="panel-heading"><div class="brand">BELLA <span>ROSÉ</span></div><button class="close" onclick="toggleMenu()" aria-label="Cerrar">×</button></div><div class="menu-section-title" data-customer-i="menuShop">TIENDA</div><a href="#home" onclick="toggleMenu()" data-customer-i="home">Inicio</a><a href="#shop" onclick="toggleMenu()" data-customer-i="catalog">Catálogo</a><button class="account-link" onclick="showPromotions()" data-customer-i="promotions">Promociones y ofertas</button><button class="account-link" onclick="toggleMenu();focusShopSearch()" data-customer-i="search">Buscar productos</button><div class="menu-section-title" data-customer-i="menuAccount">MI CUENTA</div><button class="account-link" onclick="openCustomerSection('profile')" data-customer-i="profile">Mi perfil</button><button class="account-link" onclick="openCustomerSection('orders')" data-customer-i="orders">Mis pedidos</button><button class="account-link" onclick="openCustomerSection('favorites')" data-customer-i="favorites">Mis favoritos</button><button class="account-link" onclick="openCustomerSection('help')" data-customer-i="help">Ayuda y contacto</button><button class="account-link" onclick="toggleMenu();toggleCart()" data-customer-i="cart">Mi bolsa</button><a href="#story" onclick="toggleMenu()" data-customer-i="story">Nuestra marca</a><a href="#contact" onclick="toggleMenu()" data-customer-i="contact">Contacto</a></aside></div>
 <div class="account-overlay" id="accountOverlay" onclick="if(event.target===this)closeAccount()"><aside class="account-panel"><div class="panel-heading"><button class="account-back" type="button" onclick="closeAccount()" aria-label="Volver a la tienda" title="Volver">←</button><h2 class="serif" id="accountTitle">Mi cuenta</h2></div><div id="accountContent"></div></aside></div>
 
@@ -442,11 +473,36 @@ function renderProductCard(x,insideCollection=false){
  const isFav=!!currentCustomerEmail&&(x.dbId?window.bellaFavoriteIds.includes(String(x.dbId)):JSON.parse(localStorage.getItem('bellaRoseFavorites_'+currentCustomerEmail)||'[]').some(id=>String(id)===String(x.id)));
  return '<article class="product">'+(insideCollection?'':'<button type="button" class="favorite-btn '+(isFav?'is-favorite':'')+'" onclick="toggleFavorite('+Number(x.id)+')" aria-label="Favorite" aria-pressed="'+(isFav?'true':'false')+'">'+(isFav?'♥':'♡')+'</button>')+art+'<div class="product-info"><div class="category">'+escapeText(t(catKeys[x.c]||"all"))+'</div><h3>'+escapeText(name)+'</h3><div class="desc">'+escapeText(desc||"")+'</div><div class="price">'+price+' MAD '+(price<Number(x.p)?'<del style="color:#9b858b;font-size:12px">'+x.p+' MAD</del>':'')+'</div>'+(Number(x.stock)===0?'<div class="stock-alert">'+at("outStock")+'</div>':'')+'<button class="add" onclick="add('+Number(x.id)+')" '+(Number(x.stock)===0?'disabled':'')+'>'+t("add")+'</button></div></article>';
 }
+
+let promoCarouselIndex=0,promoCarouselTimer=null;
+function getDiscountedProducts(){return items.filter(x=>Number(x.salePrice)>0&&Number(x.salePrice)<Number(x.p)&&Number(x.stock)!==0)}
+function renderPromoCarousel(){
+ const root=document.getElementById("promoCarousel");if(!root)return;
+ const promos=getDiscountedProducts();
+ if(promoCarouselTimer){clearInterval(promoCarouselTimer);promoCarouselTimer=null}
+ if(!promos.length){root.classList.remove("has-items");root.innerHTML="";promoCarouselIndex=0;return}
+ promoCarouselIndex=promoCarouselIndex%promos.length;
+ const slides=promos.map(x=>{
+  const name=productDisplayName(x),desc=productDisplayDesc(x),discount=Math.round((1-Number(x.salePrice)/Number(x.p))*100);
+  const photo=x.image?'<img src="'+escapeText(x.image)+'" alt="'+escapeText(name)+'">':'<span class="promo-emoji">'+escapeText(x.e||"🌸")+'</span>';
+  return '<article class="promo-carousel-slide"><div class="promo-carousel-photo">'+photo+'</div><div class="promo-carousel-copy"><div class="promo-carousel-tag">'+(lang==="fr"?"OFFRE SPÉCIALE":lang==="ar"?"عرض خاص":"OFERTA ESPECIAL")+'</div><h3>'+escapeText(name)+'</h3><p>'+escapeText(desc||"")+'</p><div class="promo-carousel-prices"><strong>'+Number(x.salePrice)+' MAD</strong><del>'+Number(x.p)+' MAD</del><span class="promo-carousel-discount">-'+discount+'%</span></div><button type="button" class="promo-carousel-add" onclick="add('+Number(x.id)+')">'+(lang==="fr"?"Ajouter au panier":lang==="ar"?"أضيفي إلى السلة":"Añadir al carrito")+'</button></div></article>';
+ }).join("");
+ root.innerHTML='<div class="promo-carousel-track" id="promoCarouselTrack">'+slides+'</div>'+(promos.length>1?'<div class="promo-carousel-dots">'+promos.map((x,i)=>'<button type="button" class="'+(i===promoCarouselIndex?'active':'')+'" onclick="goPromoSlide('+i+')" aria-label="Promoción '+(i+1)+'"></button>').join("")+'</div>':'');
+ root.classList.add("has-items");updatePromoCarouselPosition(false);
+ if(promos.length>1)promoCarouselTimer=setInterval(()=>goPromoSlide((promoCarouselIndex+1)%promos.length),5000);
+}
+function updatePromoCarouselPosition(animate=true){
+ const track=document.getElementById("promoCarouselTrack");if(!track)return;
+ track.style.transition=animate?"transform .65s ease":"none";
+ track.style.transform="translateX("+(document.documentElement.dir==="rtl"?1:-1)*promoCarouselIndex*100+"%)";
+ document.querySelectorAll("#promoCarousel .promo-carousel-dots button").forEach((dot,i)=>dot.classList.toggle("active",i===promoCarouselIndex));
+}
+function goPromoSlide(index){const promos=getDiscountedProducts();if(!promos.length)return;promoCarouselIndex=(index+promos.length)%promos.length;updatePromoCarouselPosition(true)}
 function renderProducts(){
  if(!window.bellaCatalogStarted){window.bellaCatalogStarted=true;window.bellaLoadCatalog?.()}
  let list=activeCat==="Todos"?items:items.filter(x=>x.c===activeCat);
  if(productQuery)list=list.filter(x=>[x.n,x.fr,x.ar,x.d,x.df,x.da,x.c].join(" ").toLocaleLowerCase().includes(productQuery));
- document.getElementById("products").innerHTML=list.length?list.map(x=>renderProductCard(x,false)).join(""):'<p class="fine">'+(lang==="fr"?"Aucun produit trouvé.":lang==="ar"?"لم يتم العثور على منتجات.":"No se encontraron productos.")+'</p>';
+ document.getElementById("products").innerHTML=list.length?list.map(x=>renderProductCard(x,false)).join(""):'<p class="fine">'+(lang==="fr"?"Aucun produit trouvé.":lang==="ar"?"لم يتم العثور على منتجات.":"No se encontraron productos.")+'</p>';renderPromoCarousel();
 }
 let activeCollectionCategory="";
 function openCollection(id){
