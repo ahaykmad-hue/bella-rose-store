@@ -412,6 +412,7 @@ function renderProductCard(x,insideCollection=false){
  return '<article class="product">'+(insideCollection?'':'<button class="favorite-btn" onclick="toggleFavorite('+Number(x.id)+')" aria-label="Favorite">♡</button>')+art+'<div class="product-info"><div class="category">'+escapeText(t(catKeys[x.c]||"all"))+'</div><h3>'+escapeText(name)+'</h3><div class="desc">'+escapeText(desc||"")+'</div><div class="price">'+price+' MAD '+(price<Number(x.p)?'<del style="color:#9b858b;font-size:12px">'+x.p+' MAD</del>':'')+'</div>'+(Number(x.stock)===0?'<div class="stock-alert">'+at("outStock")+'</div>':'')+'<button class="add" onclick="add('+Number(x.id)+')" '+(Number(x.stock)===0?'disabled':'')+'>'+t("add")+'</button></div></article>';
 }
 function renderProducts(){
+ if(!window.bellaCatalogStarted){window.bellaCatalogStarted=true;window.bellaLoadCatalog?.()}
  let list=activeCat==="Todos"?items:items.filter(x=>x.c===activeCat);
  if(productQuery)list=list.filter(x=>[x.n,x.fr,x.ar,x.d,x.df,x.da,x.c].join(" ").toLocaleLowerCase().includes(productQuery));
  document.getElementById("products").innerHTML=list.length?list.map(x=>renderProductCard(x,false)).join(""):'<p class="fine">'+(lang==="fr"?"Aucun produit trouvé.":lang==="ar"?"لم يتم العثور على منتجات.":"No se encontraron productos.")+'</p>';
@@ -469,7 +470,7 @@ async function submitCheckout(event){
   alert(lang==="fr"?"Commande non enregistrée : "+msg:lang==="ar"?"لم يتم تسجيل الطلب: "+msg:"No se pudo registrar el pedido: "+msg);
  }
 }
-function getOrders(){return ordersCache.length?ordersCache:JSON.parse(localStorage.getItem("bellaRoseOrders")||"[]")}
+function getOrders(){return ordersCache}
 function saveProducts(){localStorage.setItem("bellaRoseProducts",JSON.stringify(items))}
 async function openAdmin(){if(window.bellaIsAdmin!==true){alert(lang==="fr"?"Accès réservé à l’administrateur.":lang==="ar"?"هذا القسم مخصص للمسؤول فقط.":"Acceso reservado al administrador.");return}const overlay=document.getElementById("adminOverlay");overlay.classList.add("open");overlay.scrollTop=0;updateBackTopVisibility();updateAdminLabels();try{await window.bellaLoadOrders()}catch(error){alert(error.message)}renderAdmin(activeAdminTab)}
 function closeAdmin(){document.getElementById("adminOverlay").classList.remove("open");updateBackTopVisibility()}
@@ -477,7 +478,7 @@ function updateAdminLabels(){
  const labels={adminSubtitle:"adminSubtitle",adminTitle:"adminTitle",adminBackText:"adminBack",ordersStatLabel:"ordersStat",pendingStatLabel:"pendingStat",salesStatLabel:"salesStat",productsStatLabel:"productsStat",ordersTab:"ordersTab",productsTab:"productsTab",customersTab:"customersTab",reportsTab:"reportsTab",adminNote:"adminNote"};
  Object.entries(labels).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=at(key)});const logout=document.getElementById("adminLogoutBtn");if(logout)logout.textContent=ct("logout");const logoutBottom=document.getElementById("adminLogoutBottom");if(logoutBottom)logoutBottom.textContent=ct("logout");
 }
-function adminTab(tab,btn){activeAdminTab=tab;document.querySelectorAll(".admin-tabs button").forEach(b=>b.classList.remove("active"));const target=document.getElementById(tab+"Tab");if(target)target.classList.add("active");renderAdmin(tab)}
+async function adminTab(tab,btn){activeAdminTab=tab;document.querySelectorAll(".admin-tabs button").forEach(b=>b.classList.remove("active"));const target=document.getElementById(tab+"Tab");if(target)target.classList.add("active");if(tab==="orders"){try{await window.bellaLoadOrders()}catch(error){alert(error.message)}}renderAdmin(tab)}
 function renderAdmin(tab){
  activeAdminTab=tab;
  const orders=getOrders();
