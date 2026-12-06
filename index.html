@@ -202,6 +202,23 @@ body.rtl #cart .cartline-price{margin-left:0;margin-right:auto}
 .product-rating{display:flex;align-items:center;gap:6px;margin-top:9px;min-height:18px;color:#a18b68;font-size:11px}
 .product-rating-stars{font-size:17px;letter-spacing:1px;color:#e3b64d;line-height:1}
 .product-rating-label{color:var(--muted)}
+
+/* Ficha completa de producto dentro del carrito */
+#cart .cartline{gap:12px}
+#cart .cart-thumb{flex:0 0 88px;width:88px;height:104px;display:grid;place-items:center;overflow:hidden;background:#fff8f5;border-radius:8px}
+#cart .cart-thumb img{width:100%;height:100%;object-fit:contain}
+#cart .cartline-info{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+#cart .cartline-category{font-size:11px;color:var(--rose);text-transform:uppercase;letter-spacing:.5px}
+#cart .cartline-description{margin:0;color:var(--muted);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#cart .cartline-rating{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#cart .cartline-rating span{color:#e3b64d;font-size:16px;letter-spacing:1px}
+#cart .cartline-rating small{color:var(--muted);font-size:10px}
+#cart .cartline-unit-price{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14px}
+#cart .cartline-unit-price del{color:#9b858b;font-size:12px}
+#cart .cartline-discount{padding:2px 5px;border-radius:4px;background:#fff0e5;color:#c46b24;font-size:11px;font-weight:700}
+#cart .cartline-price{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#cart .cartline-price small{color:var(--muted);font-size:10px}
+@media(max-width:380px){#cart .cart-thumb{flex-basis:72px;width:72px;height:90px}#cart .cartline-description{font-size:11px}}
 </style>
 <style>
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 24px;padding:5px;background:#f7f0f1;border:1px solid #eadadd;border-radius:14px}
@@ -576,7 +593,21 @@ function showCartAddedToast(message){let toast=document.getElementById("bellaCar
 function add(id){const product=items.find(y=>y.id===id);if(!product||Number(product.stock)===0)return;let x=bag.find(y=>y.id===id);if(x){if(Number(product.stock)>0&&x.q>=Number(product.stock))return;x.q++}else bag.push({...product,p:Number(product.salePrice)>0&&Number(product.salePrice)<Number(product.p)?Number(product.salePrice):Number(product.p),q:1});updateCart();showCartAddedToast(lang==="fr"?"Produit ajouté au panier":lang==="ar"?"تمت إضافة المنتج إلى السلة":"¡Producto añadido al carrito!")}
 function change(id,n){let x=bag.find(y=>y.id===id);if(x){x.q+=n;const prod=items.find(p=>p.id===id);if(prod&&Number(prod.stock)>0)x.q=Math.min(x.q,Number(prod.stock));if(x.q<=0){bag=bag.filter(y=>y.id!==id);showCartAddedToast(lang==="fr"?"Article supprimé du panier":lang==="ar"?"تم حذف المنتج من السلة":"Artículo eliminado del carrito")}}updateCart()}
 function removeCartItem(id){const exists=bag.some(x=>x.id===id);if(!exists)return;bag=bag.filter(x=>x.id!==id);updateCart();showCartAddedToast(lang==="fr"?"Article supprimé du panier":lang==="ar"?"تم حذف المنتج من السلة":"Artículo eliminado del carrito")}
-function updateCart(){document.getElementById("count").textContent=bag.reduce((s,x)=>s+x.q,0);document.getElementById("cart").innerHTML=bag.length?bag.map(x=>'<div class="cartline"><div class="cartline-product"><div class="cart-thumb">' + (x.image?'<img src="' + escapeText(x.image) + '" alt="' + escapeText(lang==="ar"?x.ar||x.n:lang==="fr"?x.fr||x.n:x.n) + '">':'<span>' + escapeText(x.e||"🌸") + '</span>') + '</div><div class="cartline-info"><b>' + escapeText(lang==="ar"?x.ar||x.n:lang==="fr"?x.fr||x.n:x.n) + '</b><small>' + x.q + ' × ' + x.p + ' MAD</small></div></div><div class="cartline-actions"><button type="button" class="cart-remove" onclick="removeCartItem(' + x.id + ')"><svg class="cart-remove-icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"/></svg><span>' + (lang==="fr"?"Supprimer":lang==="ar"?"حذف":"Eliminar") + '</span></button><div class="qty"><button type="button" onclick="change(' + x.id + ',-1)" aria-label="−">−</button><span class="qty-number">' + x.q + '</span><button type="button" onclick="change(' + x.id + ',1)" aria-label="+">+</button></div><div class="cartline-price"><b>' + (x.q*x.p) + ' MAD</b></div></div></div>').join(""):'<p style="color:#83757b">' + t("empty") + '</p>';document.getElementById("total").textContent=t("total")+": "+bag.reduce((s,x)=>s+x.q*x.p,0)+" MAD";document.querySelector(".checkout").textContent=t("checkout")}
+function updateCart(){
+ const count=document.getElementById("count");
+ if(count)count.textContent=bag.reduce((sum,x)=>sum+x.q,0);
+ const cart=document.getElementById("cart");
+ if(!cart)return;
+ cart.innerHTML=bag.length?bag.map(x=>{
+  const name=productDisplayName(x),desc=productDisplayDesc(x),price=Number(x.p)||0,oldPrice=Number(x.p)||0,sale=Number(x.salePrice)>0&&Number(x.salePrice)<Number(x.p),category=t(catKeys[x.c]||"all");
+  const photo=x.image?'<img src="'+escapeText(x.image)+'" alt="'+escapeText(name)+'">':'<span>'+escapeText(x.e||"🌸")+'</span>';
+  const noReviews=lang==="fr"?"Aucun avis client pour le moment":lang==="ar"?"لا توجد تقييمات من العملاء حتى الآن":"Aún no hay valoraciones de clientes";
+  return '<div class="cartline"><div class="cartline-product"><div class="cart-thumb">'+photo+'</div><div class="cartline-info"><div class="cartline-category">'+escapeText(category)+'</div><b>'+escapeText(name)+'</b><p class="cartline-description">'+escapeText(desc||"")+'</p><div class="cartline-rating" aria-label="'+noReviews+'"><span aria-hidden="true">☆☆☆☆☆</span><small>'+noReviews+'</small></div><div class="cartline-unit-price"><strong>'+price+' MAD</strong>'+(sale?'<del>'+oldPrice+' MAD</del><span class="cartline-discount">-'+Math.round((1-price/oldPrice)*100)+'%</span>':'')+'</div></div></div><div class="cartline-actions"><button type="button" class="cart-remove" onclick="removeCartItem('+x.id+')"><svg class="cart-remove-icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"/></svg><span>'+(lang==="fr"?"Supprimer":lang==="ar"?"حذف":"Eliminar")+'</span></button><div class="qty"><button type="button" onclick="change('+x.id+',-1)" aria-label="−">−</button><span class="qty-number">'+x.q+'</span><button type="button" onclick="change('+x.id+',1)" aria-label="+">+</button></div><div class="cartline-price"><small>'+(lang==="fr"?"Sous-total":lang==="ar"?"المجموع الفرعي":"Subtotal")+'</small><b>'+(x.q*price)+' MAD</b></div></div></div>';
+ }).join(""):'<p style="color:#83757b">'+t("empty")+'</p>';
+ const total=bag.reduce((sum,x)=>sum+x.q*x.p,0);
+ document.getElementById("total").textContent=t("total")+": "+total+" MAD";
+ document.querySelector(".checkout").textContent=t("checkout");
+}
 function toggleCart(){document.getElementById("overlay").classList.toggle("open")}
 function openCheckout(){if(!bag.length){alert(t("emptyAlert"));return}document.getElementById("overlay").classList.remove("open");const labels={es:["Datos de entrega","Nombre completo","Teléfono","Ciudad","Dirección completa","El coste de entrega se confirmará por WhatsApp según la ciudad y la dirección.","Enviar pedido por WhatsApp"],fr:["Coordonnées de livraison","Nom complet","Téléphone","Ville","Adresse complète","Les frais de livraison seront confirmés sur WhatsApp selon la ville et l’adresse.","Envoyer la commande sur WhatsApp"],ar:["بيانات التوصيل","الاسم الكامل","رقم الهاتف","المدينة","العنوان الكامل","سيتم تأكيد تكلفة التوصيل عبر واتساب حسب المدينة والعنوان.","إرسال الطلب عبر واتساب"]}[lang];["checkoutTitle","checkoutNameLabel","checkoutPhoneLabel","checkoutCityLabel","checkoutAddressLabel","deliveryNotice","sendOrderButton"].forEach((id,i)=>document.getElementById(id).textContent=labels[i]);document.getElementById("checkoutOverlay").classList.add("open")}
 function closeCheckout(){document.getElementById("checkoutOverlay").classList.remove("open")}
