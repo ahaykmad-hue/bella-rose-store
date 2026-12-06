@@ -601,6 +601,7 @@ window.bellaLoadCatalog=async function(){
     renderFilters();renderProducts();return true;
   }catch(error){console.error("BELLA ROSÉ: no se pudo cargar el catálogo de Neon:",error);return false}
 };
+window.bellaLoadCatalog();
 window.bellaLoadOrders=async function(){
   const rows=await window.bellaDataRequest("/orders?select=*,order_items(*)&order=created_at.desc");
   ordersCache=Array.isArray(rows)?rows.map(o=>({id:String(o.order_number),dbId:o.id,customer:o.customer_name,email:o.customer_email||"",phone:o.customer_phone,city:o.city,address:o.delivery_address,total:Number(o.total_mad)||0,status:o.status==="delivered"?"completed":o.status,date:o.created_at,lang:o.preferred_language,items:(o.order_items||[]).map(x=>({id:x.product_id,name:x.product_name,qty:x.quantity,price:Number(x.unit_price_mad)||0}))})):[];return ordersCache;
