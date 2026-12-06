@@ -172,6 +172,11 @@ body.rtl .menu-panel a,body.rtl .account-link{text-align:right}
 .bella-auth-form label{margin-top:8px;color:#6d555b;font-size:13px}
 .bella-auth-form input{width:100%;box-sizing:border-box;border:1px solid #e3d4d7;border-radius:10px;background:#fff;padding:14px 13px;color:#45373b;font:inherit;outline:none}
 .bella-auth-form input:focus{border-color:#b98795;box-shadow:0 0 0 3px rgba(185,135,149,.13)}
+.bella-password-wrap{position:relative;display:flex;align-items:center;width:100%}
+.bella-password-wrap input{padding-right:52px}
+.bella-password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#8b6b74;font-size:21px;line-height:1;padding:8px;cursor:pointer}
+body.rtl .bella-password-wrap input{padding-right:13px;padding-left:52px}
+body.rtl .bella-password-toggle{right:auto;left:8px}
 .bella-auth-form .account-primary{margin-top:12px}
 .auth-feedback{min-height:22px;color:#80666d;font-size:12px;line-height:1.5;text-align:center;padding:5px 2px}
 .auth-feedback.error{color:#a33d4c}
@@ -317,6 +322,15 @@ async function openAccount(){
 }
 function closeAccount(){document.getElementById('accountOverlay').classList.remove('open')}
 async function submitCustomerEmail(){
+ const isRegister=accountAuthMode==="register";
+ const password=document.getElementById("customerPassword");
+ const confirmPassword=document.getElementById("customerPasswordConfirm");
+ if(isRegister && password && confirmPassword && password.value!==confirmPassword.value){
+  const feedback=document.getElementById("authFeedback");
+  if(feedback){feedback.textContent=lang==="fr"?"Les mots de passe ne correspondent pas.":lang==="ar"?"كلمتا المرور غير متطابقتين.":"Las contraseñas no coinciden.";feedback.className="auth-feedback error";}
+  confirmPassword.focus();
+  return;
+ }
  const button=document.querySelector(".bella-auth-form button[type=submit]");
  const message=document.getElementById("authFeedback");
  const setMessage=(value,kind="")=>{if(message){message.textContent=value;message.className="auth-feedback"+(kind?" "+kind:"");}};
@@ -336,6 +350,13 @@ async function submitCustomerEmail(){
   if(button){button.disabled=false;button.textContent=accountAuthMode==="register"?ct("registerButton"):ct("loginButton");}
  }
 }
+function toggleBellaPassword(inputId,button){
+ const input=document.getElementById(inputId);
+ if(!input)return;
+ const reveal=input.type==="password";
+ input.type=reveal?"text":"password";
+ if(button){button.setAttribute("aria-label",reveal?"Ocultar contraseña":"Mostrar contraseña");button.title=reveal?"Ocultar contraseña":"Mostrar contraseña";}
+}
 function renderAccount(detail=''){
  const root=document.getElementById('accountContent');
  if(!currentCustomerEmail){
@@ -349,7 +370,8 @@ function renderAccount(detail=''){
    <label for="customerEmail">${ct('email')}</label>
    <input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
    <label for="customerPassword">${ct('password')}</label>
-   <input id="customerPassword" type="password" autocomplete="${isRegister?'new-password':'current-password'}" minlength="8" placeholder="${ct('passwordHint')}" required>
+   <div class="bella-password-wrap"><input id="customerPassword" type="password" autocomplete="${isRegister?'new-password':'current-password'}" minlength="8" placeholder="${ct('passwordHint')}" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña" onclick="toggleBellaPassword('customerPassword',this)">&#128065;</button></div>
+   ${isRegister?'<label for="customerPasswordConfirm">'+(lang==="fr"?"Confirmer le mot de passe":lang==="ar"?"تأكيد كلمة المرور":"Confirmar contraseña")+'</label><div class="bella-password-wrap"><input id="customerPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="'+(lang==="fr"?"Confirmer le mot de passe":lang==="ar"?"تأكيد كلمة المرور":"Confirmar contraseña")+'" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña" onclick="toggleBellaPassword(\'customerPasswordConfirm\',this)">&#128065;</button></div>':''}
    <button class="account-primary" type="submit">${isRegister?ct('registerButton'):ct('loginButton')}</button>
    <div id="authFeedback" class="auth-feedback" role="status" aria-live="polite">${ct('authReady')}</div>
   </form>
