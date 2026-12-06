@@ -636,15 +636,15 @@ async function openProductDetail(id,fromFavorites=false){
  try{
   if(!product.dbId&&window.bellaLoadCatalog){await window.bellaLoadCatalog();return openProductDetail(id,fromFavorites)}
   if(!product.dbId){document.getElementById("bellaReviewList").textContent=productDetailText("noReviews");return}
-  const reviews=await window.bellaDataRequest("/product_reviews?select=id,user_id,rating,comment,created_at&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
+  const reviews=await window.bellaDataRequest("/product_reviews?select=id,rating,comment,created_at&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
   const list=Array.isArray(reviews)?reviews:[],avg=list.length?list.reduce((sum,r)=>sum+Number(r.rating||0),0)/list.length:0;
   document.getElementById("bellaReviewSummary").innerHTML=list.length?'<strong>'+avg.toFixed(1)+'/5</strong> <span>'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</span> <small>('+list.length+')</small>':'☆☆☆☆☆';
   document.getElementById("bellaReviewList").innerHTML=list.length?list.map(r=>'<article class="bella-review"><div class="bella-review-stars" aria-label="'+Number(r.rating)+' '+productDetailText("stars")+'">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</div><p>'+escapeText(r.comment)+'</p><small>'+productDetailText("verified")+' · '+new Date(r.created_at).toLocaleDateString(lang==="ar"?"ar":lang==="fr"?"fr":"es")+'</small></article>').join(""):productDetailText("noReviews");
   const formArea=document.getElementById("bellaReviewFormArea");
   if(!window.bellaCurrentUser?.id)formArea.innerHTML='<p class="bella-review-note">'+productDetailText("login")+'</p>';
   else{
-   const myReview=list.find(r=>String(r.user_id)===String(window.bellaCurrentUser.id));
-   if(myReview)formArea.innerHTML='<p class="bella-review-note">'+productDetailText("already")+'</p>';
+   const myReviews=await window.bellaDataRequest("/product_reviews?select=id&product_id=eq."+encodeURIComponent(product.dbId)+"&user_id=eq."+encodeURIComponent(window.bellaCurrentUser.id));
+   if(Array.isArray(myReviews)&&myReviews.length)formArea.innerHTML='<p class="bella-review-note">'+productDetailText("already")+'</p>';
    else{
     const orders=await window.bellaDataRequest("/orders?select=status,order_items(product_id)&customer_id=eq."+encodeURIComponent(window.bellaCurrentUser.id)+"&status=eq.delivered");
     const eligible=Array.isArray(orders)&&orders.some(o=>(o.order_items||[]).some(oi=>String(oi.product_id)===String(product.dbId)));
