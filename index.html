@@ -383,7 +383,7 @@ function renderAccount(detail=''){
   return;
  }
  const orders=getOrders().filter(o=>(o.email||'').toLowerCase()===currentCustomerEmail);
- const favs=JSON.parse(localStorage.getItem('bellaRoseFavorites_'+currentCustomerEmail)||'[]');
+ const favs=items.filter(x=>x.dbId&&window.bellaFavoriteIds.includes(String(x.dbId)));
  root.innerHTML=`<p>${ct('welcome')} · <b>${escapeText(currentCustomerName||currentCustomerEmail)}</b></p>
  <div class="account-message">${ct('secureAccount')}<br>${escapeText(currentCustomerEmail)}</div>
  <div class="account-grid">
@@ -395,9 +395,9 @@ function renderAccount(detail=''){
  <button class="account-primary" onclick="customerLogout()">${ct('logout')}</button>`;
  showAccountDetail(detail||'profile');
 }
-function showAccountDetail(which){const el=document.getElementById('accountDetail');if(!el)return;let out='';if(which==='orders'){const list=getOrders().filter(o=>(o.email||'').toLowerCase()===currentCustomerEmail);out=list.length?list.map(o=>`<p><b>${escapeText(o.id)}</b> · ${Number(o.total)||0} MAD<br>${escapeText(orderStatusLabel(o.status))} · ${new Date(o.date).toLocaleDateString()}</p>`).join(''):ct('noOrders')}else if(which==='favorites'){const ids=JSON.parse(localStorage.getItem('bellaRoseFavorites_'+currentCustomerEmail)||'[]');const list=items.filter(x=>ids.includes(x.id));out=list.length?list.map(x=>`<p>${escapeText(lang==='ar'?x.ar:lang==='fr'?x.fr:x.n)} <button class="admin-action" onclick="toggleFavorite(${x.id})">${ct('remove')}</button></p>`).join(''):ct('noFavorites')}else if(which==='help'){out=`<a href="https://wa.me/212664156201" target="_blank" rel="noopener">WhatsApp BELLA ROSÉ · +212 664-156201</a>`}else{out=`<b>${ct('profile')}</b><p>${escapeText(currentCustomerName||'')}</p><p>${escapeText(currentCustomerEmail)}</p>`}el.innerHTML=out}
+function showAccountDetail(which){const el=document.getElementById('accountDetail');if(!el)return;let out='';if(which==='orders'){const list=getOrders().filter(o=>(o.email||'').toLowerCase()===currentCustomerEmail);out=list.length?list.map(o=>`<div class="account-order"><b>${escapeText(o.id)}</b> · ${Number(o.total)||0} MAD<br><span>${escapeText(orderStatusLabel(o.status))} · ${new Date(o.date).toLocaleDateString()}</span></div>`).join(''):ct('noOrders')}else if(which==='favorites'){const list=items.filter(x=>window.bellaFavoriteIds.includes(String(x.dbId)));out=list.length?list.map(x=>`<div class="account-favorite"><div class="cart-thumb">${x.image?`<img src="${escapeText(x.image)}" alt="${escapeText(x.n)}">`:`<span>${escapeText(x.e||'🌸')}</span>`}</div><div class="account-favorite-info"><b>${escapeText(lang==='ar'?x.ar:lang==='fr'?x.fr:x.n)}</b><span>${Number(x.salePrice)>0&&Number(x.salePrice)<Number(x.p)?Number(x.salePrice):Number(x.p)} MAD</span></div><button class="admin-action" type="button" onclick="toggleFavorite(${x.id})">${ct('remove')}</button></div>`).join(''):ct('noFavorites')}else if(which==='help'){out=`<a href="https://wa.me/212664156201" target="_blank" rel="noopener">WhatsApp BELLA ROSÉ · +212 664-156201</a>`}else{out=`<b>${ct('profile')}</b><p>${escapeText(currentCustomerName||'')}</p><p>${escapeText(currentCustomerEmail)}</p>`}el.innerHTML=out}
 function customerLogout(){if(window.bellaAuthSignOut)window.bellaAuthSignOut();else{currentCustomerEmail='';currentCustomerName='';renderAccount()}}
-function toggleFavorite(id){if(!currentCustomerEmail){openAccount();return}const key='bellaRoseFavorites_'+currentCustomerEmail;let arr=JSON.parse(localStorage.getItem(key)||'[]');const exists=arr.some(x=>String(x)===String(id));arr=exists?arr.filter(x=>String(x)!==String(id)):arr.concat(id);localStorage.setItem(key,JSON.stringify(arr));renderProducts();if(document.getElementById('accountOverlay').classList.contains('open'))renderAccount('favorites')}
+async function toggleFavorite(id){if(!currentCustomerEmail||!window.bellaCurrentUser?.id){openAccount();return}const product=items.find(x=>String(x.id)===String(id));if(!product?.dbId){alert(lang==='fr'?'Ce produit ne peut pas être enregistré pour le moment.':lang==='ar'?'لا يمكن حفظ هذا المنتج حالياً.':'No se puede guardar este producto ahora mismo.');return}const productId=String(product.dbId);const exists=window.bellaFavoriteIds.includes(productId);try{if(exists){await window.bellaDataRequest('/favorites?product_id=eq.'+encodeURIComponent(productId),{method:'DELETE',headers:{Prefer:'return=minimal'}});window.bellaFavoriteIds=window.bellaFavoriteIds.filter(x=>x!==productId)}else{await window.bellaDataRequest('/favorites?on_conflict=user_id,product_id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:{user_id:window.bellaCurrentUser.id,product_id:productId}});if(!window.bellaFavoriteIds.includes(productId))window.bellaFavoriteIds.push(productId)}const key='bellaRoseFavorites_'+currentCustomerEmail;localStorage.setItem(key,JSON.stringify(items.filter(x=>window.bellaFavoriteIds.includes(String(x.dbId))).map(x=>x.id)));renderProducts();if(document.getElementById('accountOverlay').classList.contains('open'))renderAccount('favorites')}catch(error){alert((lang==='fr'?'Impossible d’enregistrer le favori : ':lang==='ar'?'تعذر حفظ المفضلة: ':'No se pudo guardar el favorito: ')+error.message)}}
 
 const catKeys={ "Maquillaje":"makeup","Cuidado facial":"face","Cabello":"hair","Perfumes":"perfume","Higiene bucal":"oral","Desodorantes":"deodorant"};
 let items=[
@@ -417,6 +417,7 @@ let items=[
 try{const savedProducts=JSON.parse(localStorage.getItem("bellaRoseProducts")||"null");if(Array.isArray(savedProducts))items=savedProducts}catch(e){}
 items=items.map(x=>({...x,stock:x.stock===undefined?10:Number(x.stock)||0,cost:Number(x.cost)||0,salePrice:Number(x.salePrice)||0}));
 let bag=[],lang="es",activeCat="Todos",activeAdminTab="orders",editingProductId=null,productImageData="",ordersCache=[];
+window.bellaFavoriteIds=window.bellaFavoriteIds||[];
 function t(k){return translations[lang][k]||translations.es[k]||k}
 function scrollAdminTop(){const overlay=document.getElementById("adminOverlay");if(overlay)overlay.scrollTo({top:0,behavior:"smooth"});}
 function scrollToTopSmart(){const overlay=document.getElementById("adminOverlay");if(overlay&&overlay.classList.contains("open")){scrollAdminTop();return}window.scrollTo({top:0,behavior:"smooth"});}
@@ -435,7 +436,7 @@ function renderProductCard(x,insideCollection=false){
  const name=productDisplayName(x),desc=productDisplayDesc(x),price=productDisplayPrice(x);
  const photo=x.image?'<img src="'+x.image+'" alt="'+escapeText(name)+'" style="width:100%;height:100%;object-fit:cover">':(x.e||"🌸");
  const art=insideCollection?'<div class="product-art">'+photo+'<small>BELLA ROSÉ</small></div>':'<button type="button" class="product-art product-image-link" onclick="openCollection('+Number(x.id)+')" aria-label="'+escapeText(t("openCollection")+" "+name)+'">'+photo+'<small>'+escapeText(t("openCollection"))+'</small></button>';
- const isFav=!!currentCustomerEmail&&JSON.parse(localStorage.getItem('bellaRoseFavorites_'+currentCustomerEmail)||'[]').some(id=>String(id)===String(x.id));
+ const isFav=!!currentCustomerEmail&&(x.dbId?window.bellaFavoriteIds.includes(String(x.dbId)):JSON.parse(localStorage.getItem('bellaRoseFavorites_'+currentCustomerEmail)||'[]').some(id=>String(id)===String(x.id)));
  return '<article class="product">'+(insideCollection?'':'<button type="button" class="favorite-btn '+(isFav?'is-favorite':'')+'" onclick="toggleFavorite('+Number(x.id)+')" aria-label="Favorite" aria-pressed="'+(isFav?'true':'false')+'">'+(isFav?'♥':'♡')+'</button>')+art+'<div class="product-info"><div class="category">'+escapeText(t(catKeys[x.c]||"all"))+'</div><h3>'+escapeText(name)+'</h3><div class="desc">'+escapeText(desc||"")+'</div><div class="price">'+price+' MAD '+(price<Number(x.p)?'<del style="color:#9b858b;font-size:12px">'+x.p+' MAD</del>':'')+'</div>'+(Number(x.stock)===0?'<div class="stock-alert">'+at("outStock")+'</div>':'')+'<button class="add" onclick="add('+Number(x.id)+')" '+(Number(x.stock)===0?'disabled':'')+'>'+t("add")+'</button></div></article>';
 }
 function renderProducts(){
@@ -490,7 +491,7 @@ async function submitCheckout(event){
   const orderNumber=result?.order_number||result?.data?.order_number||"";
   const whatsappMessage=message+(orderNumber?"\n\nPedido BELLA ROSÉ #"+orderNumber:"");
   const url="https://wa.me/212664156201?text="+encodeURIComponent(whatsappMessage);
-  bag=[];updateCart();await window.bellaLoadCatalog();closeCheckout();document.getElementById("checkoutForm").reset();window.open(url,"_blank","noopener");
+  bag=[];updateCart();await window.bellaLoadCatalog();if(window.bellaLoadCustomerData)await window.bellaLoadCustomerData();closeCheckout();document.getElementById("checkoutForm").reset();window.open(url,"_blank","noopener");
   if(document.getElementById("adminOverlay").classList.contains("open")){await window.bellaLoadOrders();renderAdmin(activeAdminTab)}
  }catch(error){
   const msg=String(error.message||error);
@@ -633,6 +634,23 @@ window.bellaLoadOrders=async function(){
   const rows=await window.bellaDataRequest("/orders?select=*,order_items(*)&order=created_at.desc");
   ordersCache=Array.isArray(rows)?rows.map(o=>({id:String(o.order_number),dbId:o.id,customer:o.customer_name,email:o.customer_email||"",phone:o.customer_phone,city:o.city,address:o.delivery_address,total:Number(o.total_mad)||0,status:o.status==="delivered"?"completed":o.status,date:o.created_at,lang:o.preferred_language,items:(o.order_items||[]).map(x=>({id:x.product_id,name:x.product_name,qty:x.quantity,price:Number(x.unit_price_mad)||0}))})):[];return ordersCache;
 };
+window.bellaLoadCustomerData=async function(){
+  const user=window.bellaCurrentUser;if(!user?.id)return false;
+  const legacyKey='bellaRoseFavorites_'+(user.email||'').trim().toLowerCase();
+  try{
+    const legacyIds=JSON.parse(localStorage.getItem(legacyKey)||'[]');
+    const legacyRows=items.filter(x=>legacyIds.some(id=>String(id)===String(x.id))&&x.dbId).map(x=>({user_id:user.id,product_id:x.dbId}));
+    if(legacyRows.length)await window.bellaDataRequest('/favorites?on_conflict=user_id,product_id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:legacyRows});
+  }catch(error){console.warn('BELLA ROSÉ: no se pudieron migrar favoritos locales:',error)}
+  const [favoriteRows,orderRows]=await Promise.all([
+    window.bellaDataRequest('/favorites?select=product_id&user_id=eq.'+encodeURIComponent(user.id)),
+    window.bellaDataRequest('/orders?select=*,order_items(*)&customer_id=eq.'+encodeURIComponent(user.id)+'&order=created_at.desc')
+  ]);
+  window.bellaFavoriteIds=Array.isArray(favoriteRows)?favoriteRows.map(x=>String(x.product_id)):[];
+  localStorage.setItem(legacyKey,JSON.stringify(items.filter(x=>window.bellaFavoriteIds.includes(String(x.dbId))).map(x=>x.id)));
+  ordersCache=Array.isArray(orderRows)?orderRows.map(o=>({id:String(o.order_number),dbId:o.id,customer:o.customer_name,email:o.customer_email||'',phone:o.customer_phone,city:o.city,address:o.delivery_address,total:Number(o.total_mad)||0,status:o.status==='delivered'?'completed':o.status,date:o.created_at,lang:o.preferred_language,items:(o.order_items||[]).map(x=>({id:x.product_id,name:x.product_name,qty:x.quantity,price:Number(x.unit_price_mad)||0}))})):[];
+  return true;
+};
 window.bellaPersistProduct=async function(p){
   const id=Number(p.id);const payload={name:p.n,slug:(p.n||("producto-"+id)).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+id,description:p.d||"",category:p.c,sku:"BR-"+id,price_mad:Number(p.p)||0,cost_mad:Number(p.cost)||0,compare_at_price_mad:Number(p.salePrice)>0?Number(p.salePrice):null,stock_quantity:Number(p.stock)||0,image_url:p.image||null,is_active:true,is_featured:true,name_es:p.n,name_fr:p.fr,name_ar:p.ar,description_es:p.d,description_fr:p.df,description_ar:p.da,category_es:p.c,category_fr:p.c,category_ar:p.c};
   if(p.dbId) return window.bellaUpdateProduct(p.dbId,payload);
@@ -744,8 +762,10 @@ async function activateUser(user, showWelcome = false) {
       new Promise(resolve=>setTimeout(resolve,7000))
     ]);
   }
-  window.renderAccount?.();
   if(window.bellaLoadCatalog) await window.bellaLoadCatalog();
+  if(window.bellaLoadCustomerData){try{await window.bellaLoadCustomerData()}catch(error){console.error('BELLA ROSÉ: no se pudieron cargar pedidos y favoritos del cliente:',error)}}
+  window.renderAccount?.();
+  window.renderProducts?.();
   if (showWelcome) {
     window.closeAccount?.();
     showBellaWelcome(user);
