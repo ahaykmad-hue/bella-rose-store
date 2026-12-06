@@ -636,29 +636,25 @@ async function openProductDetail(id,fromFavorites=false){
  try{
   if(!product.dbId&&window.bellaLoadCatalog){await window.bellaLoadCatalog();return openProductDetail(id,fromFavorites)}
   if(!product.dbId){document.getElementById("bellaReviewList").textContent=productDetailText("noReviews");return}
-  const reviews=await window.bellaDataRequest("/product_reviews?select=id,rating,comment,created_at&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
+  const reviews=await window.bellaDataRequest("/product_reviews_public?select=id,rating,comment,created_at&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
   const list=Array.isArray(reviews)?reviews:[],avg=list.length?list.reduce((sum,r)=>sum+Number(r.rating||0),0)/list.length:0;
   document.getElementById("bellaReviewSummary").innerHTML=list.length?'<strong>'+avg.toFixed(1)+'/5</strong> <span>'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</span> <small>('+list.length+')</small>':'☆☆☆☆☆';
-  document.getElementById("bellaReviewList").innerHTML=list.length?list.map(r=>'<article class="bella-review"><div class="bella-review-stars" aria-label="'+Number(r.rating)+' '+productDetailText("stars")+'">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</div><p>'+escapeText(r.comment)+'</p><small>'+productDetailText("verified")+' · '+new Date(r.created_at).toLocaleDateString(lang==="ar"?"ar":lang==="fr"?"fr":"es")+'</small></article>').join(""):productDetailText("noReviews");
+  const publicComments=list.filter(r=>r.comment);
+  document.getElementById("bellaReviewList").innerHTML=publicComments.length?publicComments.map(r=>'<article class="bella-review"><div class="bella-review-stars">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</div><p>'+escapeText(r.comment)+'</p><small>'+productDetailText("verified")+' · '+new Date(r.created_at).toLocaleDateString(lang==="ar"?"ar":lang==="fr"?"fr":"es")+'</small></article>').join(""):productDetailText("noReviews");
   const formArea=document.getElementById("bellaReviewFormArea");
-  if(!window.bellaCurrentUser?.id)formArea.innerHTML='<p class="bella-review-note">'+productDetailText("login")+'</p>';
-  else{
-   const myReviews=await window.bellaDataRequest("/product_reviews?select=id&product_id=eq."+encodeURIComponent(product.dbId)+"&user_id=eq."+encodeURIComponent(window.bellaCurrentUser.id));
-   if(Array.isArray(myReviews)&&myReviews.length)formArea.innerHTML='<p class="bella-review-note">'+productDetailText("already")+'</p>';
-   else{
-    const orders=await window.bellaDataRequest("/orders?select=status,order_items(product_id)&customer_id=eq."+encodeURIComponent(window.bellaCurrentUser.id)+"&status=eq.delivered");
-    const eligible=Array.isArray(orders)&&orders.some(o=>(o.order_items||[]).some(oi=>String(oi.product_id)===String(product.dbId)));
-    formArea.innerHTML=eligible?'<form class="bella-review-form" onsubmit="submitProductReview(event,\''+escapeText(product.dbId)+'\')"><strong>'+productDetailText("eligible")+'</strong><label>'+productDetailText("rating")+'</label><select id="bellaReviewRating" required><option value="">—</option><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select><label>'+productDetailText("comment")+'</label><textarea id="bellaReviewComment" minlength="3" maxlength="2000" required placeholder="'+productDetailText("commentHint")+'"></textarea><button type="submit">'+productDetailText("send")+'</button></form>':'<p class="bella-review-note">'+productDetailText("mustBuy")+'</p>';
-   }
-  }
+  formArea.innerHTML='<form class="bella-review-form" onsubmit="submitProductReview(event,\''+escapeText(product.dbId)+'\')"><label>'+productDetailText("rating")+'</label><select id="bellaReviewRating" required><option value="">—</option><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select><label>'+productDetailText("comment")+' (opcional)</label><textarea id="bellaReviewComment" minlength="3" maxlength="2000" placeholder="'+productDetailText("commentHint")+'"></textarea><small class="bella-review-note">La puntuación se publica al instante. El comentario aparecerá cuando lo apruebe la administración.</small><button type="submit">'+productDetailText("send")+'</button></form>';
  }catch(error){console.error("BELLA ROSÉ reviews:",error);const list=document.getElementById("bellaReviewList");if(list)list.textContent=productDetailText("error");const area=document.getElementById("bellaReviewFormArea");if(area)area.textContent=productDetailText("error")}
 }
 async function submitProductReview(event,productId){
- event.preventDefault();if(!window.bellaCurrentUser?.id)return;
- const rating=Number(document.getElementById("bellaReviewRating")?.value),comment=(document.getElementById("bellaReviewComment")?.value||"").trim();if(!rating||rating<1||rating>5||comment.length<3)return;
+ event.preventDefault();
+ const rating=Number(document.getElementById("bellaReviewRating")?.value),comment=(document.getElementById("bellaReviewComment")?.value||"").trim();
+ if(!rating||rating<1||rating>5||(comment&&comment.length<3)){alert("Elige una puntuación y revisa el comentario.");return}
  const button=event.submitter;if(button){button.disabled=true;button.textContent="…"}
- try{await window.bellaDataRequest("/product_reviews",{method:"POST",headers:{Prefer:"return=representation"},body:{product_id:productId,user_id:window.bellaCurrentUser.id,rating,comment}});
-  const product=items.find(x=>String(x.dbId)===String(productId));if(product)await openProductDetail(product.id);showCartAddedToast(productDetailText("sent"));
+ try{
+  const userId=window.bellaCurrentUser?.id||null;
+  await window.bellaDataRequest("/product_reviews",{method:"POST",auth:!!userId,headers:{Prefer:"return=representation"},body:{product_id:productId,user_id:userId,rating,comment:comment||null,moderation_status:comment?"pending":"approved"}});
+  const product=items.find(x=>String(x.dbId)===String(productId));if(product)await openProductDetail(product.id);
+  showCartAddedToast(comment?"Puntuación enviada. Comentario pendiente de aprobación.":"¡Gracias por tu puntuación!");
  }catch(error){console.error("BELLA ROSÉ review submit:",error);alert(productDetailText("error"));if(button)button.disabled=false}
 }
 function openFavoriteProduct(id){openProductDetail(id,true)}
