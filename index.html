@@ -851,7 +851,7 @@ window.bellaDataRequest=async function(path,options={}){
 };
 window.bellaLoadCatalog=async function(){
   try{
-    const rows=await window.bellaDataRequest("/products?select=*&is_active=eq.true&order=sku.asc",{auth:false});
+    const rows=await window.bellaDataRequest("/products?select=*&is_active=eq.true&order=sku.asc",{auth:!!window.bellaCurrentUser?.id});
     if(!Array.isArray(rows)||!rows.length)return false;
     items=rows.map((p,index)=>({id:Number(String(p.sku||"").replace("BR-",""))||index+1,dbId:p.id,sku:p.sku||"",n:p.name_es||p.name||"",fr:p.name_fr||p.name_es||p.name||"",ar:p.name_ar||p.name_es||p.name||"",c:p.category_es||p.category||"",d:p.description_es||p.description||"",df:p.description_fr||p.description_es||p.description||"",da:p.description_ar||p.description_es||p.description||"",brand:p.brand||"",p:Number(p.price_mad)||0,cost:Number(p.cost_mad)||0,salePrice:Number(p.compare_at_price_mad)||0,stock:Number(p.stock_quantity)||0,image:p.image_url||"",gallery:Array.isArray(p.gallery_urls)?p.gallery_urls:[],e:"🌸"}));
     renderFilters();renderProducts();return true;
