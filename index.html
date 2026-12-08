@@ -300,6 +300,43 @@ header{background:#080808f5;border-bottom:1px solid #30291c}
 .brand-menu-stack .menu-toggle{width:38px;height:34px;border:1px solid var(--gold);color:var(--gold);background:transparent;font-size:20px}
 @media(max-width:700px){nav{align-items:center}.header-mark{width:70px;height:70px}.admin-mark{width:72px;height:72px}}
 </style>
+<style>
+/* Colores de contraste para el panel administrativo y el menú lateral */
+.admin-shell{
+  --ink:#080808;--muted:#292316;--gold:#d6b66f;--line:#9a7a38;
+  background:#d6b66f!important;color:#080808!important;
+}
+.admin-shell h1,.admin-shell h2,.admin-shell h3,.admin-shell h4,
+.admin-shell p,.admin-shell small,.admin-shell label,.admin-shell strong,
+.admin-shell span,.admin-shell th,.admin-shell td,.admin-shell .admin-note{
+  color:#080808;
+}
+.admin-shell .admin-stat{background:#e2c985;color:#080808}
+.admin-shell .admin-content{background:#f0dfb0;color:#080808;border-color:#9a7a38}
+.admin-shell .admin-tabs button,
+.admin-shell .admin-nav-btn{background:#e8d39a;color:#080808;border-color:#9a7a38}
+.admin-shell .admin-tabs button.active,
+.admin-shell .admin-nav-btn.primary-nav,
+.admin-shell .admin-logout-bar button{background:#080808;color:#d6b66f;border-color:#080808}
+.admin-shell input,.admin-shell select,.admin-shell textarea{
+  background:#fff8e7;color:#080808;border-color:#9a7a38;
+}
+.admin-shell input::placeholder,.admin-shell textarea::placeholder{color:#51472f}
+.admin-shell .admin-action{background:#fff8e7;color:#080808;border-color:#9a7a38}
+.menu-panel{
+  --ink:#080808;--muted:#292316;--gold:#d6b66f;--line:#9a7a38;
+  background:#d6b66f!important;color:#080808!important;
+}
+.menu-panel a,.menu-panel .account-link,.menu-panel .menu-section-title,
+.menu-panel .close,.menu-panel .panel-heading{color:#080808!important}
+.menu-panel a{border-bottom-color:#9a7a38}
+.menu-panel .menu-section-title{border-bottom-color:#080808}
+.menu-panel .close{background:transparent}
+.menu-panel .menu-category-list{border-left-color:#9a7a38}
+.brand-menu-stack .menu-toggle{
+  background:#d6b66f!important;color:#080808!important;border-color:#d6b66f!important;
+}
+</style>
 </head>
 <body>
 <header><nav><div class="brand-menu-stack"><img class="zenorium-mark header-mark" src="zenorium-mark.svg" alt="ZENORIUM"><button class="icon-btn menu-toggle" type="button" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><select class="lang" id="language" aria-label="Language" onchange="setLang(this.value)"><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="ar">AR · العربية</option></select><button class="icon-btn account-icon" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"></circle><path d="M4.5 21c.4-4.2 3.2-6.5 7.5-6.5s7.1 2.3 7.5 6.5"></path></svg></button><button class="bag" onclick="toggleCart()" aria-label="Abrir carrito" title="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3h2l2.2 12.1a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.5L22 7H5.2"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span id="count" class="cart-count">0</span></button></div></nav></header>
