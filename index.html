@@ -397,6 +397,84 @@ header{border-bottom-color:#C69AA8}
 :focus-visible{outline-color:#C69AA8}
 </style>
 
+
+<style id="zenorium-clean-controls">
+/* Selector de idioma limpio, sin caja visible */
+.actions select.lang,
+.admin-nav-actions select.lang{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline-offset:3px;
+  background:transparent!important;
+  color:#F3DDE4!important;
+  font:600 12px Arial,sans-serif!important;
+  letter-spacing:.5px;
+  padding:9px 5px!important;
+  min-width:72px;
+  cursor:pointer;
+}
+.actions select.lang option,
+.admin-nav-actions select.lang option{
+  background:#fffafc;
+  color:#171217;
+}
+.actions select.lang:focus-visible,
+.admin-nav-actions select.lang:focus-visible{
+  outline:2px solid #C69AA8!important;
+}
+@media(max-width:390px){
+  .actions select.lang,.admin-nav-actions select.lang{
+    min-width:58px;
+    padding:7px 2px!important;
+    font-size:11px!important;
+  }
+}
+/* En el menú lateral, los elementos son texto y no botones enmarcados */
+.menu-panel .account-link,
+.menu-panel a{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  display:block!important;
+  width:100%!important;
+  border:0!important;
+  border-bottom:1px solid #ead8dd!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  color:#171217!important;
+  padding:14px 5px!important;
+  text-align:left;
+  font:14px Arial,sans-serif!important;
+}
+.menu-panel .account-link:hover,
+.menu-panel a:hover{
+  background:rgba(255,255,255,.22)!important;
+  color:#171217!important;
+}
+body.rtl .menu-panel .account-link,
+body.rtl .menu-panel a{text-align:right!important}
+/* Volver a la tienda: icono y texto siempre legibles */
+.admin-shell .admin-nav-actions .admin-nav-btn.primary-nav,
+.admin-shell .admin-nav-actions .admin-nav-btn.primary-nav span,
+.admin-shell #adminBackBtn{
+  background:#171217!important;
+  color:#fff!important;
+  border:1px solid #171217!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.admin-shell #adminBackBtn{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:38px;
+}
+</style>
+
 </head>
 <body>
 <header><nav><div class="brand-menu-stack"><img class="zenorium-mark header-mark" src="zenorium-mark.svg" alt="ZENORIUM"><button class="icon-btn menu-toggle" type="button" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><select class="lang" id="language" aria-label="Language" onchange="setLang(this.value)"><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="ar">AR · العربية</option></select><button class="icon-btn account-icon" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"></circle><path d="M4.5 21c.4-4.2 3.2-6.5 7.5-6.5s7.1 2.3 7.5 6.5"></path></svg></button><button class="bag" onclick="toggleCart()" aria-label="Abrir carrito" title="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3h2l2.2 12.1a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.5L22 7H5.2"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span id="count" class="cart-count">0</span></button></div></nav></header>
