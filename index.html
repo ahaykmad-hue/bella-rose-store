@@ -337,6 +337,66 @@ header{background:#080808f5;border-bottom:1px solid #30291c}
   background:#d6b66f!important;color:#080808!important;border-color:#d6b66f!important;
 }
 </style>
+
+<style id="zenorium-rose-theme">
+:root{
+  --gold:#C69AA8;
+  --rose:#C69AA8;
+  --line:#ead8dd;
+}
+header{border-bottom-color:#C69AA8}
+.icon-btn:hover,.bag,.shop-search button,.product-image-link:focus-visible{
+  border-color:#C69AA8;
+}
+.kicker,.category,.menu-section-title,.collection-kicker{
+  color:#A66F80;
+}
+.menu-section-title{border-bottom-color:#C69AA8}
+.menu-panel{
+  --ink:#171217;--muted:#51454a;--gold:#C69AA8;--line:#ead8dd;
+  background:#C69AA8!important;color:#171217!important;
+}
+.menu-panel a,.menu-panel .account-link,.menu-panel .menu-section-title,
+.menu-panel .close,.menu-panel .panel-heading{color:#171217!important}
+.menu-panel a{border-bottom-color:#ead8dd}
+.menu-panel .menu-section-title{border-bottom-color:#171217}
+.menu-panel .menu-category-list{border-left-color:#ead8dd}
+.brand-menu-stack .menu-toggle{
+  background:#C69AA8!important;color:#171217!important;border-color:#C69AA8!important;
+}
+.admin-shell{
+  --ink:#171217;--muted:#51454a;--gold:#C69AA8;--line:#ead8dd;
+  background:#C69AA8!important;color:#171217!important;border-color:#C69AA8;
+}
+.admin-shell h1,.admin-shell h2,.admin-shell h3,.admin-shell h4,
+.admin-shell p,.admin-shell small,.admin-shell label,.admin-shell strong,
+.admin-shell span,.admin-shell th,.admin-shell td,.admin-shell .admin-note{
+  color:#171217;
+}
+.admin-shell .admin-stat{background:#D8B8C1;color:#171217}
+.admin-shell .admin-content{background:#fffafc;color:#171217;border-color:#ead8dd}
+.admin-shell .admin-tabs button,
+.admin-shell .admin-nav-btn{background:#F3E7EB;color:#171217;border-color:#C69AA8}
+.admin-shell .admin-tabs button.active,
+.admin-shell .admin-nav-btn.primary-nav,
+.admin-shell .admin-logout-bar button{background:#171217;color:#F3DDE4;border-color:#171217}
+.admin-shell input,.admin-shell select,.admin-shell textarea{
+  background:#fff;color:#171217;border-color:#C69AA8;
+}
+.admin-shell input::placeholder,.admin-shell textarea::placeholder{color:#78636b}
+.admin-shell .admin-action{background:#fff;color:#171217;border-color:#C69AA8}
+.admin-shell .admin-top{border-bottom-color:#ead8dd}
+.admin-shell .admin-stat strong{color:#171217}
+.admin-shell .admin-tabs button.active{background:#171217;color:#fff}
+.admin-shell .admin-nav-btn.primary-nav{background:#171217;color:#fff}
+.admin-shell .admin-logout-bar button{background:#171217;color:#fff}
+.promo-section{border-color:#C69AA8}
+.promo-card{border-color:#ead8dd}
+.promo-card strong,.promo-tag{color:#A66F80}
+.product-info .category,.kicker{color:#A66F80}
+:focus-visible{outline-color:#C69AA8}
+</style>
+
 </head>
 <body>
 <header><nav><div class="brand-menu-stack"><img class="zenorium-mark header-mark" src="zenorium-mark.svg" alt="ZENORIUM"><button class="icon-btn menu-toggle" type="button" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><select class="lang" id="language" aria-label="Language" onchange="setLang(this.value)"><option value="es">ES · Español</option><option value="fr">FR · Français</option><option value="ar">AR · العربية</option></select><button class="icon-btn account-icon" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"></circle><path d="M4.5 21c.4-4.2 3.2-6.5 7.5-6.5s7.1 2.3 7.5 6.5"></path></svg></button><button class="bag" onclick="toggleCart()" aria-label="Abrir carrito" title="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3h2l2.2 12.1a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.5L22 7H5.2"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span id="count" class="cart-count">0</span></button></div></nav></header>
