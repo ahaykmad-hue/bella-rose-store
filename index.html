@@ -868,6 +868,7 @@ ar:{available:"متوفر",unavailable:"نفد المخزون",reviews:"تقيي
 function productDetailText(key){return (productDetailCopy[lang]||productDetailCopy.es)[key]||productDetailCopy.es[key]||key}
 function bellaSetDetailImage(src){const image=document.getElementById("bellaDetailMainImage");if(image)image.src=src}
 async function openProductDetail(id,fromFavorites=false){
+ const detailRequestId=window.__zenoriumDetailRequestId=(window.__zenoriumDetailRequestId||0)+1;
  const product=items.find(x=>String(x.id)===String(id));if(!product)return;
  const overlay=document.getElementById("favoriteProductOverlay"),target=document.getElementById("favoriteProductContent");if(!overlay||!target)return;
  const name=productDisplayName(product),desc=productDisplayDesc(product),price=productDisplayPrice(product),category=t(catKeys[product.c]||"all");
@@ -890,7 +891,7 @@ async function openProductDetail(id,fromFavorites=false){
  (suggestions.length?'<section class="bella-related"><h3>'+productDetailText("related")+'</h3><div class="products bella-related-grid">'+suggestions.map(x=>renderProductCard(x,true)).join("")+'</div></section>':'')+'</div>';
  overlay.classList.add("open");document.body.style.overflow="hidden";
  try{
-  if(!product.dbId&&window.bellaLoadCatalog){await window.bellaLoadCatalog();return openProductDetail(id,fromFavorites)}
+  if(!product.dbId&&window.bellaLoadCatalog){await window.bellaLoadCatalog();if(window.__zenoriumDetailRequestId!==detailRequestId)return;return openProductDetail(id,fromFavorites)}
   if(!product.dbId){document.getElementById("bellaReviewList").textContent=productDetailText("noReviews");return}
   const reviews=await window.bellaDataRequest("/product_reviews_public?select=id,rating,comment,created_at&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
   const list=Array.isArray(reviews)?reviews:[],avg=list.length?list.reduce((sum,r)=>sum+Number(r.rating||0),0)/list.length:0;
@@ -914,7 +915,7 @@ async function submitProductReview(event,productId){
  }catch(error){console.error("ZENORIUM review submit:",error);alert(productDetailText("error"));if(button)button.disabled=false}
 }
 function openFavoriteProduct(id){openProductDetail(id,true)}
-function closeFavoriteProduct(){const overlay=document.getElementById('favoriteProductOverlay');if(overlay)overlay.classList.remove('open');document.body.style.overflow=document.getElementById('accountOverlay')?.classList.contains('open')?'hidden':''}
+function closeFavoriteProduct(){window.__zenoriumDetailRequestId=(window.__zenoriumDetailRequestId||0)+1;const overlay=document.getElementById('favoriteProductOverlay');if(overlay)overlay.classList.remove('open');document.body.style.overflow=document.getElementById('accountOverlay')?.classList.contains('open')?'hidden':''}
 function showCartAddedToast(message){let toast=document.getElementById("bellaCartAddedToast");if(!toast){toast=document.createElement("div");toast.id="bellaCartAddedToast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");toast.style.cssText="position:fixed;top:14px;left:50%;transform:translate(-50%,-14px);z-index:100000;max-width:calc(100vw - 28px);padding:13px 20px;border-radius:8px;background:#23864b;color:#fff;box-shadow:0 8px 26px #174d2d40;font:600 14px Arial,sans-serif;text-align:center;opacity:0;transition:opacity .22s ease,transform .22s ease;pointer-events:none";document.body.appendChild(toast)}toast.textContent="✓ "+message;toast.style.opacity="1";toast.style.transform="translate(-50%,0)";clearTimeout(window.bellaCartAddedTimer);window.bellaCartAddedTimer=setTimeout(()=>{toast.style.opacity="0";toast.style.transform="translate(-50%,-14px)"},2600)}
 function add(id){const product=items.find(y=>y.id===id);if(!product||Number(product.stock)===0)return;let x=bag.find(y=>y.id===id);if(x){if(Number(product.stock)>0&&x.q>=Number(product.stock))return;x.q++}else bag.push({...product,p:Number(product.salePrice)>0&&Number(product.salePrice)<Number(product.p)?Number(product.salePrice):Number(product.p),q:1});updateCart();showCartAddedToast(lang==="fr"?"Produit ajouté au panier":lang==="ar"?"تمت إضافة المنتج إلى السلة":"¡Producto añadido al carrito!")}
 function change(id,n){let x=bag.find(y=>y.id===id);if(x){x.q+=n;const prod=items.find(p=>p.id===id);if(prod&&Number(prod.stock)>0)x.q=Math.min(x.q,Number(prod.stock));if(x.q<=0){bag=bag.filter(y=>y.id!==id);showCartAddedToast(lang==="fr"?"Article supprimé du panier":lang==="ar"?"تم حذف المنتج من السلة":"Artículo eliminado del carrito")}}updateCart()}
