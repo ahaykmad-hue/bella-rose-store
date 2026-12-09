@@ -984,8 +984,8 @@ function renderAdmin(tab){
  activeAdminTab=tab;
  const orders=getOrders();
  document.getElementById("statOrders").textContent=orders.length;
- document.getElementById("statPending").textContent=orders.filter(o=>["pending","Pendiente","Pending","En attente","قيد الانتظار","confirmed","preparing","shipped"].includes(o.status)).length;
- document.getElementById("statSales").textContent=orders.filter(o=>["completed","Completado","Completed","Terminé","تم التسليم"].includes(o.status)).reduce((s,o)=>s+o.total,0)+" MAD";
+ document.getElementById("statPending").textContent=orders.filter(o=>["pending","Pendiente","Pending","En attente","قيد الانتظار","confirmed","preparing","ready_to_ship","with_rider","on_the_way","nearby","in_area","shipped","arrived"].includes(o.status)).length;
+ document.getElementById("statSales").textContent=orders.filter(o=>["completed","delivered","Completado","Completed","Terminé","تم التسليم"].includes(o.status)).reduce((s,o)=>s+o.total,0)+" MAD";
  document.getElementById("statProducts").textContent=items.length;
  const area=document.getElementById("adminContent");
  if(tab==="orders"){
