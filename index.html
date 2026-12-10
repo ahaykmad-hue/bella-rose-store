@@ -692,8 +692,10 @@ async function bellaCompletePasswordReset(){
  const show=(message,kind="")=>{const el=document.getElementById("authFeedback");if(el){el.textContent=message;el.className="auth-feedback"+(kind?" "+kind:"");}};
  const otp=document.getElementById("passwordResetOtp")?.value.trim()||"";
  const password=document.getElementById("newCustomerPassword")?.value||"";
+ const confirmPassword=document.getElementById("confirmNewCustomerPassword")?.value||"";
  if(!/^\d{6}$/.test(otp)){show(ct("codeRequired"),"error");return;}
  if(password.length<8){show(ct("passwordRequired"),"error");return;}
+ if(password!==confirmPassword){show(lang==="fr"?"Les mots de passe ne correspondent pas.":lang==="ar"?"كلمتا المرور غير متطابقتين.":"Las contraseñas no coinciden.","error");document.getElementById("confirmNewCustomerPassword")?.focus();return;}
  if(!passwordResetEmail){show(ct("authError"),"error");return;}
  const btn=document.getElementById("completePasswordResetButton");
  if(btn){btn.disabled=true;btn.textContent=ct("authLoading");}
@@ -796,7 +798,8 @@ function renderAccount(detail=''){
   return;
  }
  if(!currentCustomerEmail && accountAuthMode==="reset"){
-  root.innerHTML='<h3>'+ct('resetPassword')+'</h3><p class="fine">'+ct('codeSentTo')+' <strong>'+passwordResetEmail+'</strong></p><form class="bella-auth-form" onsubmit="event.preventDefault();bellaCompletePasswordReset()"><label for="passwordResetOtp">'+ct('verificationCode')+'</label><input id="passwordResetOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required><label for="newCustomerPassword">'+ct('newPassword')+'</label><input id="newCustomerPassword" type="password" autocomplete="new-password" minlength="8" required><button class="account-primary" id="completePasswordResetButton" type="button">'+ct('resetPassword')+'</button><div id="authFeedback" class="auth-feedback" role="status" aria-live="polite"></div><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(&quot;forgot&quot;)>'+ct('resendCode')+'</button><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(&quot;login&quot;)>'+ct('backToLogin')+'</button></form>';
+  const confirmLabel=lang==="fr"?"Confirmer le nouveau mot de passe":lang==="ar"?"تأكيد كلمة المرور الجديدة":"Confirmar nueva contraseña";
+  root.innerHTML='<h3>'+ct('resetPassword')+'</h3><p class="fine">'+ct('codeSentTo')+' <strong>'+passwordResetEmail+'</strong></p><form class="bella-auth-form" onsubmit="event.preventDefault();bellaCompletePasswordReset()"><label for="passwordResetOtp">'+ct('verificationCode')+'</label><input id="passwordResetOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required><label for="newCustomerPassword">'+ct('newPassword')+'</label><div class="bella-password-wrap"><input id="newCustomerPassword" type="password" autocomplete="new-password" minlength="8" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña" onclick="toggleBellaPassword(\\'newCustomerPassword\\',this)">&#128065;</button></div><label for="confirmNewCustomerPassword">'+confirmLabel+'</label><div class="bella-password-wrap"><input id="confirmNewCustomerPassword" type="password" autocomplete="new-password" minlength="8" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña" onclick="toggleBellaPassword(\\'confirmNewCustomerPassword\\',this)">&#128065;</button></div><button class="account-primary" id="completePasswordResetButton" type="button">'+ct('resetPassword')+'</button><div id="authFeedback" class="auth-feedback" role="status" aria-live="polite"></div><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(&quot;forgot&quot;)">'+ct('resendCode')+'</button><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(&quot;login&quot;)">'+ct('backToLogin')+'</button></form>';
   return;
  }
  if(!currentCustomerEmail){
