@@ -660,7 +660,7 @@ async function bellaRequestPasswordReset(){
  const email=document.getElementById("customerEmail")?.value.trim().toLowerCase()||"";
  const msg=document.getElementById("authFeedback");
  const show=(s,k="")=>{if(msg){msg.textContent=s;msg.className="auth-feedback"+(k?" "+k:"");}};
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){show(ct("emptyEmail"),"error");return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show(ct("emptyEmail"),"error");return;}
  const btn=document.querySelector(".bella-auth-form button[type=submit]");if(btn){btn.disabled=true;btn.textContent=ct("authLoading");}
  try{
   await auth.requestPasswordReset({email});
@@ -676,7 +676,7 @@ async function bellaCompletePasswordReset(){
  const password=document.getElementById("newCustomerPassword")?.value||"";
  const msg=document.getElementById("authFeedback");
  const show=(s,k="")=>{if(msg){msg.textContent=s;msg.className="auth-feedback"+(k?" "+k:"");}};
- if(!/^\\d{6}$/.test(otp)){show(ct("codeRequired"),"error");return;}
+ if(!/^\d{6}$/.test(otp)){show(ct("codeRequired"),"error");return;}
  if(password.length<8){show(ct("passwordRequired"),"error");return;}
  if(!passwordResetEmail){show(ct("authError"),"error");return;}
  const btn=document.querySelector(".bella-auth-form button[type=submit]");if(btn){btn.disabled=true;btn.textContent=ct("authLoading");}
