@@ -734,6 +734,49 @@ section{max-width:1320px}
 }
 </style>
 
+<style id="zenorium-detail-typography-only">
+/* Typography-only correction for product detail; no behavior changes */
+#favoriteProductOverlay .collection-head,
+#favoriteProductOverlay .collection-head h2,
+#favoriteProductOverlay #favoriteProductHeading{color:#30252a!important}
+#favoriteProductOverlay .collection-kicker,
+#favoriteProductOverlay .bella-detail-info .category{color:#76535e!important;font-size:12px!important;letter-spacing:1.7px!important;font-weight:700!important}
+#favoriteProductOverlay .bella-detail-info,
+#favoriteProductOverlay .bella-detail-info h2,
+#favoriteProductOverlay .bella-detail-info p,
+#favoriteProductOverlay .bella-detail-stock{color:#30252a!important}
+#favoriteProductOverlay .bella-detail-info h2{font-size:clamp(25px,3.4vw,32px)!important;line-height:1.25!important;font-weight:700!important}
+#favoriteProductOverlay .bella-detail-info p{font-size:16px!important;line-height:1.7!important;color:#51434a!important}
+#favoriteProductOverlay .favorite-product-price{color:#35232b!important;font-size:27px!important;font-weight:800!important;line-height:1.3!important}
+#favoriteProductOverlay .favorite-product-price del{color:#76666d!important}
+#favoriteProductOverlay .bella-detail-stock{font-size:15px!important;line-height:1.6!important;color:#51434a!important}
+#favoriteProductOverlay .bella-detail-stock strong{color:#236b43!important;font-weight:800!important}
+#favoriteProductOverlay .bella-reviews h3,
+#favoriteProductOverlay .bella-related h3{color:#30252a!important;font-size:clamp(21px,2.8vw,25px)!important;line-height:1.3!important;font-weight:700!important}
+#favoriteProductOverlay .bella-review-summary{color:#8a622b!important;font-size:21px!important;font-weight:700!important}
+#favoriteProductOverlay #bellaReviewList,
+#favoriteProductOverlay .bella-review,
+#favoriteProductOverlay .bella-review p{color:#51434a!important;font-size:15px!important;line-height:1.65!important}
+#favoriteProductOverlay .bella-review small{color:#75656c!important}
+#favoriteProductOverlay .bella-review-note{color:#51434a!important;background:#f4e9e6!important;font-size:14px!important;line-height:1.6!important}
+#favoriteProductOverlay .bella-review-form{color:#30252a!important;background:#f7efeb!important}
+#favoriteProductOverlay .bella-review-form label{color:#403139!important;font-size:15px!important;font-weight:700!important}
+#favoriteProductOverlay .bella-review-form select,
+#favoriteProductOverlay .bella-review-form textarea{color:#30252a!important;font-size:16px!important}
+#favoriteProductOverlay .favorite-product-actions .add{color:#fff!important;background:#382b31!important;font-weight:700!important}
+#favoriteProductOverlay .favorite-product-actions .favorite-remove{color:#8b304d!important}
+@media(max-width:680px){
+ #favoriteProductOverlay .collection-head h2,
+ #favoriteProductOverlay #favoriteProductHeading{font-size:26px!important}
+ #favoriteProductOverlay .bella-detail-info h2{font-size:26px!important}
+ #favoriteProductOverlay .bella-detail-info p{font-size:15px!important}
+ #favoriteProductOverlay .favorite-product-price{font-size:25px!important}
+ #favoriteProductOverlay .bella-detail-stock{font-size:14px!important}
+ #favoriteProductOverlay .bella-reviews h3,
+ #favoriteProductOverlay .bella-related h3{font-size:22px!important}
+ #favoriteProductOverlay #bellaReviewList{font-size:14px!important}
+}
+</style>
 </head>
 <body>
 <header><nav><div class="brand-menu-stack"><img class="zenorium-mark header-mark" src="zenorium-mark.svg" alt="ZENORIUM"><button class="icon-btn menu-toggle" type="button" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><label class="lang-control" aria-label="Cambiar idioma"><span class="lang-globe" aria-hidden="true">🌐</span><select class="lang" id="language" aria-label="Idioma" onchange="setLang(this.value)"><option value="es">ES</option><option value="fr">FR</option><option value="ar">AR</option></select></label><button class="icon-btn account-icon" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"></circle><path d="M4.5 21c.4-4.2 3.2-6.5 7.5-6.5s7.1 2.3 7.5 6.5"></path></svg></button><button class="bag" onclick="toggleCart()" aria-label="Abrir carrito" title="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3h2l2.2 12.1a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.5L22 7H5.2"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span id="count" class="cart-count">0</span></button></div></nav></header>
