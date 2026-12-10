@@ -640,6 +640,8 @@ Object.assign(customerText.fr,{menuShop:"BOUTIQUE",menuAccount:"MON COMPTE",cata
 Object.assign(customerText.ar,{menuShop:"المتجر",menuAccount:"حسابي",catalog:"المنتجات"});
 let accountAuthMode="login";
 let passwordResetEmail="";
+let resetOtpVerified=false;
+let verifiedResetOtp="";
 let currentCustomerEmail="";
 let currentCustomerName="";
 window.bellaIsAdmin=false;
@@ -655,7 +657,7 @@ window.setBellaSessionUser=function(user){
   window.updateBellaAdminUI();
 };
 window.getBellaAuthMode=()=>accountAuthMode;
-function setBellaAuthMode(mode){accountAuthMode=["register","forgot","reset"].includes(mode)?mode:"login";renderAccount()}
+function setBellaAuthMode(mode){accountAuthMode=["register","forgot","reset"].includes(mode)?mode:"login";if(accountAuthMode!=="reset"){resetOtpVerified=false;verifiedResetOtp="";}renderAccount()}
 async function bellaRequestPasswordReset(){
  const msg=document.getElementById("authFeedback");
  const show=(s,k="")=>{const el=document.getElementById("authFeedback");if(el){el.textContent=s;el.className="auth-feedback"+(k?" "+k:"");}};
@@ -670,6 +672,7 @@ async function bellaRequestPasswordReset(){
   if(!client || typeof client.requestPasswordReset!=="function") throw new Error("El servicio de recuperación no está disponible. Recarga la página e inténtalo de nuevo.");
   await client.requestPasswordReset({email});
   passwordResetEmail=email;
+  resetOtpVerified=false;verifiedResetOtp="";
   accountAuthMode="reset";
   renderAccount();
   show(ct("resetSent"),"success");
@@ -688,25 +691,45 @@ if(!window.__zenoriumResetClickBound){
   window.bellaRequestPasswordReset();
  },true);
 }
-async function bellaCompletePasswordReset(){
+async function bellaVerifyPasswordResetCode(){
  const show=(message,kind="")=>{const el=document.getElementById("authFeedback");if(el){el.textContent=message;el.className="auth-feedback"+(kind?" "+kind:"");}};
  const otp=document.getElementById("passwordResetOtp")?.value.trim()||"";
+ if(!/^\d{6}$/.test(otp)){show(ct("codeRequired"),"error");return;}
+ if(!passwordResetEmail){show(ct("authError"),"error");return;}
+ const btn=document.getElementById("verifyPasswordResetCodeButton");
+ if(btn){btn.disabled=true;btn.textContent=ct("authLoading");}
+ show(lang==="fr"?"Vérification du code…":lang==="ar"?"جارٍ التحقق من الرمز…":"Comprobando el código…");
+ try{
+  if(window.bellaAuthInit) await window.bellaAuthInit;
+  const client=window.bellaAuthClient;
+  if(!client||typeof client.checkVerificationOtp!=="function") throw new Error("La verificación del código no está disponible. Recarga la página e inténtalo de nuevo.");
+  await client.checkVerificationOtp({email:passwordResetEmail,type:"forget-password",otp});
+  verifiedResetOtp=otp;resetOtpVerified=true;
+  renderAccount();
+  const el=document.getElementById("authFeedback");
+  if(el){el.textContent=lang==="fr"?"Code vérifié. Vous pouvez créer un nouveau mot de passe.":lang==="ar"?"تم التحقق من الرمز. يمكنك الآن إنشاء كلمة مرور جديدة.":"Código verificado correctamente. Ahora puedes crear tu nueva contraseña.";el.className="auth-feedback success";}
+ }catch(error){show(error?.message||"El código no es válido o ha caducado. Compruébalo e inténtalo de nuevo.","error");}
+ finally{const current=document.getElementById("verifyPasswordResetCodeButton");if(current){current.disabled=false;current.textContent=lang==="fr"?"Vérifier le code":lang==="ar"?"تحقق من الرمز":"Verificar código";}}
+}
+window.bellaVerifyPasswordResetCode=bellaVerifyPasswordResetCode;
+async function bellaCompletePasswordReset(){
+ const show=(message,kind="")=>{const el=document.getElementById("authFeedback");if(el){el.textContent=message;el.className="auth-feedback"+(kind?" "+kind:"");}};
  const password=document.getElementById("newCustomerPassword")?.value||"";
  const confirmPassword=document.getElementById("confirmNewCustomerPassword")?.value||"";
- if(!/^\d{6}$/.test(otp)){show(ct("codeRequired"),"error");return;}
+ if(!resetOtpVerified||!/^\d{6}$/.test(verifiedResetOtp)){show(ct("codeRequired"),"error");return;}
  if(password.length<8){show(ct("passwordRequired"),"error");return;}
  if(password!==confirmPassword){show(lang==="fr"?"Les mots de passe ne correspondent pas.":lang==="ar"?"كلمتا المرور غير متطابقتين.":"Las contraseñas no coinciden.","error");document.getElementById("confirmNewCustomerPassword")?.focus();return;}
  if(!passwordResetEmail){show(ct("authError"),"error");return;}
  const btn=document.getElementById("completePasswordResetButton");
  if(btn){btn.disabled=true;btn.textContent=ct("authLoading");}
- show("Verificando el código y actualizando la contraseña…");
+ show(lang==="fr"?"Mise à jour du mot de passe…":lang==="ar"?"جارٍ تحديث كلمة المرور…":"Actualizando la contraseña…");
  try{
   if(window.bellaAuthInit) await window.bellaAuthInit;
   const client=window.bellaAuthClient;
   if(!client||typeof client.resetPassword!=="function") throw new Error("El servicio de recuperación no está disponible. Recarga la página e inténtalo de nuevo.");
-  await client.resetPassword({email:passwordResetEmail,otp,password});
+  await client.resetPassword({email:passwordResetEmail,otp:verifiedResetOtp,password});
   show(ct("resetSuccess"),"success");
-  accountAuthMode="login";passwordResetEmail="";
+  accountAuthMode="login";passwordResetEmail="";resetOtpVerified=false;verifiedResetOtp="";
   setTimeout(()=>renderAccount(),1200);
  }catch(error){show(error?.message||"No se pudo cambiar la contraseña. Comprueba el código e inténtalo de nuevo.","error");}
  finally{const current=document.getElementById("completePasswordResetButton");if(current){current.disabled=false;current.textContent=ct("resetPassword");}}
@@ -799,7 +822,11 @@ function renderAccount(detail=''){
  }
  if(!currentCustomerEmail && accountAuthMode==="reset"){
   const confirmLabel=lang==="fr"?"Confirmer le nouveau mot de passe":lang==="ar"?"تأكيد كلمة المرور الجديدة":"Confirmar nueva contraseña";
-  root.innerHTML='<h3>'+ct('resetPassword')+'</h3><p class="fine">'+ct('codeSentTo')+' <strong>'+passwordResetEmail+'</strong></p><form class="bella-auth-form" onsubmit="event.preventDefault();bellaCompletePasswordReset()"><label for="passwordResetOtp">'+ct('verificationCode')+'</label><input id="passwordResetOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required><label for="newCustomerPassword">'+ct('newPassword')+'</label><div class="bella-password-wrap"><input id="newCustomerPassword" type="password" autocomplete="new-password" minlength="8" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña" onclick="toggleBellaPassword(&quot;newCustomerPassword&quot;,this)">&#128065;</button></div><label for="confirmNewCustomerPassword">'+confirmLabel+'</label><div class="bella-password-wrap"><input id="confirmNewCustomerPassword" type="password" autocomplete="new-password" minlength="8" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña" onclick="toggleBellaPassword(&quot;confirmNewCustomerPassword&quot;,this)">&#128065;</button></div><button class="account-primary" id="completePasswordResetButton" type="button">'+ct('resetPassword')+'</button><div id="authFeedback" class="auth-feedback" role="status" aria-live="polite"></div><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(&quot;forgot&quot;)">'+ct('resendCode')+'</button><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(&quot;login&quot;)">'+ct('backToLogin')+'</button></form>';
+  const verifyLabel=lang==="fr"?"Vérifier le code":lang==="ar"?"تحقق من الرمز":"Verificar código";
+  const resetStage=resetOtpVerified
+   ? '<label for="newCustomerPassword">'+ct('newPassword')+'</label><div class="bella-password-wrap"><input id="newCustomerPassword" type="password" autocomplete="new-password" minlength="8" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña" onclick="toggleBellaPassword(&quot;newCustomerPassword&quot;,this)">&#128065;</button></div><label for="confirmNewCustomerPassword">'+confirmLabel+'</label><div class="bella-password-wrap"><input id="confirmNewCustomerPassword" type="password" autocomplete="new-password" minlength="8" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña" onclick="toggleBellaPassword(&quot;confirmNewCustomerPassword&quot;,this)">&#128065;</button></div><button class="account-primary" id="completePasswordResetButton" type="button" onclick="bellaCompletePasswordReset()">'+ct('resetPassword')+'</button>'
+   : '<label for="passwordResetOtp">'+ct('verificationCode')+'</label><input id="passwordResetOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required><button class="account-primary" id="verifyPasswordResetCodeButton" type="button" onclick="bellaVerifyPasswordResetCode()">'+verifyLabel+'</button>';
+  root.innerHTML='<h3>'+ct('resetPassword')+'</h3><p class="fine">'+ct('codeSentTo')+' <strong>'+passwordResetEmail+'</strong></p><form class="bella-auth-form" onsubmit="event.preventDefault();'+(resetOtpVerified?'bellaCompletePasswordReset()':'bellaVerifyPasswordResetCode()')+'">'+resetStage+(resetOtpVerified?'<p class="auth-feedback success">'+(lang==="fr"?"Code vérifié avec succès.":lang==="ar"?"تم التحقق من الرمز بنجاح.":"Código verificado correctamente.")+'</p>':'')+'<div id="authFeedback" class="auth-feedback" role="status" aria-live="polite"></div><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(&quot;forgot&quot;)">'+ct('resendCode')+'</button><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(&quot;login&quot;)">'+ct('backToLogin')+'</button></form>';
   return;
  }
  if(!currentCustomerEmail){
@@ -1180,6 +1207,7 @@ try {
     signIn:{email:async credentials=>({data:await neonRequest("/sign-in/email","POST",credentials),error:null})},
     signUp:{email:async credentials=>({data:await neonRequest("/sign-up/email","POST",credentials),error:null})},
     requestPasswordReset:async body=>({data:await neonRequest("/email-otp/request-password-reset","POST",body),error:null}),
+    checkVerificationOtp:async body=>({data:await neonRequest("/email-otp/check-verification-otp","POST",body),error:null}),
     resetPassword:async body=>({data:await neonRequest("/email-otp/reset-password","POST",body),error:null}),
     getSession:async()=>({data:await neonRequest("/get-session"),error:null}),
     signOut:async()=>({data:await neonRequest("/sign-out","POST",{}),error:null})
