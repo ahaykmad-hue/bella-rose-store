@@ -657,22 +657,37 @@ window.setBellaSessionUser=function(user){
 window.getBellaAuthMode=()=>accountAuthMode;
 function setBellaAuthMode(mode){accountAuthMode=["register","forgot","reset"].includes(mode)?mode:"login";renderAccount()}
 async function bellaRequestPasswordReset(){
- const email=document.getElementById("customerEmail")?.value.trim().toLowerCase()||"";
  const msg=document.getElementById("authFeedback");
- const show=(s,k="")=>{if(msg){msg.textContent=s;msg.className="auth-feedback"+(k?" "+k:"");}};
+ const show=(s,k="")=>{const el=document.getElementById("authFeedback");if(el){el.textContent=s;el.className="auth-feedback"+(k?" "+k:"");}};
+ const email=document.getElementById("customerEmail")?.value.trim().toLowerCase()||"";
+ const btn=document.getElementById("sendResetCodeButton");
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show(ct("emptyEmail"),"error");return;}
- const btn=document.getElementById("sendResetCodeButton");if(btn){btn.disabled=true;btn.textContent=ct("authLoading");}
+ if(btn){btn.disabled=true;btn.textContent=ct("authLoading");}
+ show("Conectando con el servicio de recuperación…");
  try{
-  await auth.requestPasswordReset({email});
+  if(window.bellaAuthInit) await window.bellaAuthInit;
+  const client=window.bellaAuthClient;
+  if(!client || typeof client.requestPasswordReset!=="function") throw new Error("El servicio de recuperación no está disponible. Recarga la página e inténtalo de nuevo.");
+  await client.requestPasswordReset({email});
   passwordResetEmail=email;
   accountAuthMode="reset";
   renderAccount();
-  const feedback=document.getElementById("authFeedback");if(feedback){feedback.textContent=ct("resetSent");feedback.className="auth-feedback success";}
- }catch(error){show(authErrorMessage(error),"error");}
- finally{if(btn && btn.isConnected){btn.disabled=false;btn.textContent=ct("sendResetCode");}}
+  show(ct("resetSent"),"success");
+ }catch(error){show(error?.message||"No se pudo enviar el código. Inténtalo de nuevo.","error");}
+ finally{const current=document.getElementById("sendResetCodeButton");if(current){current.disabled=false;current.textContent=ct("sendResetCode");}}
 }
 window.setBellaAuthMode=setBellaAuthMode;
 window.bellaRequestPasswordReset=bellaRequestPasswordReset;
+if(!window.__zenoriumResetClickBound){
+ window.__zenoriumResetClickBound=true;
+ document.addEventListener("click",function(event){
+  const button=event.target?.closest?.("#sendResetCodeButton");
+  if(!button)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  window.bellaRequestPasswordReset();
+ },true);
+}
 async function bellaCompletePasswordReset(){
  const otp=document.getElementById("passwordResetOtp")?.value.trim()||"";
  const password=document.getElementById("newCustomerPassword")?.value||"";
@@ -764,7 +779,7 @@ function toggleBellaPassword(inputId,button){
 function renderAccount(detail=''){
  const root=document.getElementById('accountContent');
  if(!currentCustomerEmail && accountAuthMode==="forgot"){
-  root.innerHTML='<h3>'+ct('forgotPassword')+'</h3><form class="bella-auth-form" onsubmit="event.preventDefault();bellaRequestPasswordReset()"><label for="customerEmail">'+ct('email')+'</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com" required><button class="account-primary" id="sendResetCodeButton" type="button" onclick="bellaRequestPasswordReset()">'+ct('sendResetCode')+'</button><div id="authFeedback" class="auth-feedback" role="status" aria-live="polite"></div><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(\'login\')">'+ct('backToLogin')+'</button></form>';
+  root.innerHTML='<h3>'+ct('forgotPassword')+'</h3><form class="bella-auth-form" onsubmit="event.preventDefault();bellaRequestPasswordReset()"><label for="customerEmail">'+ct('email')+'</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com" required><button class="account-primary" id="sendResetCodeButton" type="button">'+ct('sendResetCode')+'</button><div id="authFeedback" class="auth-feedback" role="status" aria-live="polite"></div><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(\'login\')">'+ct('backToLogin')+'</button></form>';
   return;
  }
  if(!currentCustomerEmail && accountAuthMode==="reset"){
