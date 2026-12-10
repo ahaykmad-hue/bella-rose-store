@@ -254,6 +254,7 @@ body.rtl .bella-password-toggle{right:auto;left:8px}
 .auth-feedback{min-height:22px;color:#80666d;font-size:12px;line-height:1.5;text-align:center;padding:5px 2px}
 .auth-feedback.error{color:#a33d4c}
 .auth-feedback.success{color:#527a5b}
+.forgot-password-link{border:0;background:transparent;color:#9b6574;text-decoration:underline;text-underline-offset:3px;padding:7px;cursor:pointer;font:inherit;font-size:13px;align-self:center}
 .auth-secure-note{margin:18px 0 0;text-align:center;color:#967d83;font-size:12px}
 </style>
 
@@ -606,7 +607,7 @@ fr:{home:"Accueil",shop:"Boutique et catégories",story:"Notre marque",contact:"
 ar:{home:"الرئيسية",shop:"المتجر والفئات",story:"علامتنا التجارية",contact:"اتصل بنا",promotions:"العروض والتخفيضات",account:"حسابي / تسجيل الدخول",search:"البحث عن المنتجات",cart:"سلتي",signIn:"تسجيل الدخول أو إنشاء حساب",email:"بريدك الإلكتروني",continue:"المتابعة بالبريد الإلكتروني",emailHint:"أدخل بريدك الإلكتروني. لتفعيل الدخول الفعلي، سيرسل المتجر رابط تحقق إلى صندوق بريدك.",emailDemo:"لم يتم ربط التحقق عبر البريد الإلكتروني بعد. هذه نسخة تجريبية: لا ترسل رسائل ولا تنشئ حساباً آمناً حالياً.",profile:"ملفي الشخصي",orders:"طلباتي",favorites:"المفضلة",addresses:"عناويني",help:"المساعدة والتواصل",admin:"لوحة الإدارة",logout:"تسجيل الخروج",welcome:"مرحباً",noOrders:"لا توجد طلبات مرتبطة بهذا الحساب بعد.",noFavorites:"لا توجد منتجات في المفضلة بعد.",savedEmail:"تم حفظ البريد على هذا الجهاز (وضع تجريبي).",back:"العودة إلى حسابي",remove:"إزالة",emptyEmail:"يرجى إدخال بريد إلكتروني صحيح."}}
 Object.assign(customerText.es,{
   loginTab:"Iniciar sesión",registerTab:"Crear cuenta",username:"Nombre de usuario",password:"Contraseña",
-  loginButton:"Entrar",registerButton:"Registrarme",authLoading:"Conectando con tu cuenta segura…",
+  loginButton:"Entrar",registerButton:"Registrarme",forgotPassword:"¿Olvidaste tu contraseña?",sendResetLink:"Enviar enlace de recuperación",newPassword:"Nueva contraseña",resetPassword:"Cambiar contraseña",resetSent:"Si existe una cuenta con ese correo, recibirás un enlace para restablecer la contraseña.",resetSuccess:"Contraseña actualizada. Ya puedes iniciar sesión.",backToLogin:"Volver a iniciar sesión",authLoading:"Conectando con tu cuenta segura…",
   authReady:"Tu cuenta está protegida. Inicia sesión o crea una cuenta.",authSuccess:"Cuenta verificada y sesión iniciada.",
   authLoginSuccess:"Has iniciado sesión correctamente.",authRegisterSuccess:"Tu cuenta se ha creado correctamente.",
   authError:"No se pudo completar la operación. Comprueba tus datos e inténtalo de nuevo.",
@@ -616,7 +617,7 @@ Object.assign(customerText.es,{
 });
 Object.assign(customerText.fr,{
   loginTab:"Se connecter",registerTab:"Créer un compte",username:"Nom d’utilisateur",password:"Mot de passe",
-  loginButton:"Connexion",registerButton:"M’inscrire",authLoading:"Connexion à votre compte sécurisé…",
+  loginButton:"Connexion",registerButton:"M’inscrire",forgotPassword:"Mot de passe oublié ?",sendResetLink:"Envoyer le lien de récupération",newPassword:"Nouveau mot de passe",resetPassword:"Modifier le mot de passe",resetSent:"Si un compte existe avec cette adresse, vous recevrez un lien de réinitialisation.",resetSuccess:"Mot de passe mis à jour. Vous pouvez vous connecter.",backToLogin:"Retour à la connexion",authLoading:"Connexion à votre compte sécurisé…",
   authReady:"Votre compte est protégé. Connectez-vous ou créez un compte.",authSuccess:"Compte vérifié et session ouverte.",
   authLoginSuccess:"Connexion réussie.",authRegisterSuccess:"Votre compte a été créé.",
   authError:"Impossible de terminer l’opération. Vérifiez vos informations et réessayez.",
@@ -626,7 +627,7 @@ Object.assign(customerText.fr,{
 });
 Object.assign(customerText.ar,{
   loginTab:"تسجيل الدخول",registerTab:"إنشاء حساب",username:"اسم المستخدم",password:"كلمة المرور",
-  loginButton:"دخول",registerButton:"إنشاء حسابي",authLoading:"جارٍ الاتصال بحسابك الآمن…",
+  loginButton:"دخول",registerButton:"إنشاء حسابي",forgotPassword:"هل نسيت كلمة المرور؟",sendResetLink:"إرسال رابط الاستعادة",newPassword:"كلمة مرور جديدة",resetPassword:"تغيير كلمة المرور",resetSent:"إذا كان هذا البريد مرتبطاً بحساب، فستصلك رسالة لإعادة تعيين كلمة المرور.",resetSuccess:"تم تحديث كلمة المرور. يمكنك تسجيل الدخول الآن.",backToLogin:"العودة إلى تسجيل الدخول",authLoading:"جارٍ الاتصال بحسابك الآمن…",
   authReady:"حسابك محمي. سجّل الدخول أو أنشئ حساباً.",authSuccess:"تم التحقق من الحساب وتسجيل الدخول.",
   authLoginSuccess:"تم تسجيل الدخول بنجاح.",authRegisterSuccess:"تم إنشاء حسابك بنجاح.",
   authError:"تعذر إكمال العملية. تحقق من بياناتك وحاول مرة أخرى.",
@@ -637,7 +638,7 @@ Object.assign(customerText.ar,{
 Object.assign(customerText.es,{menuShop:"TIENDA",menuAccount:"MI CUENTA",catalog:"Catálogo"});
 Object.assign(customerText.fr,{menuShop:"BOUTIQUE",menuAccount:"MON COMPTE",catalog:"Catalogue"});
 Object.assign(customerText.ar,{menuShop:"المتجر",menuAccount:"حسابي",catalog:"المنتجات"});
-let accountAuthMode="login";
+let accountAuthMode=new URLSearchParams(location.search).has("token")?"reset":"login";
 let currentCustomerEmail="";
 let currentCustomerName="";
 window.bellaIsAdmin=false;
@@ -653,7 +654,37 @@ window.setBellaSessionUser=function(user){
   window.updateBellaAdminUI();
 };
 window.getBellaAuthMode=()=>accountAuthMode;
-function setBellaAuthMode(mode){accountAuthMode=mode==="register"?"register":"login";renderAccount()}
+function setBellaAuthMode(mode){accountAuthMode=["register","forgot","reset"].includes(mode)?mode:"login";renderAccount()}
+async function bellaRequestPasswordReset(){
+ const email=document.getElementById("customerEmail")?.value.trim().toLowerCase()||"";
+ const msg=document.getElementById("authFeedback");
+ const show=(s,k="")=>{if(msg){msg.textContent=s;msg.className="auth-feedback"+(k?" "+k:"");}};
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){show(ct("emptyEmail"),"error");return;}
+ const btn=document.querySelector(".bella-auth-form button[type=submit]");if(btn){btn.disabled=true;btn.textContent=ct("authLoading");}
+ try{
+  const redirectTo=location.origin+location.pathname+"?resetPassword=1";
+  await auth.requestPasswordReset({email,redirectTo});
+  show(ct("resetSent"),"success");
+ }catch(error){show(authErrorMessage(error),"error");}
+ finally{if(btn){btn.disabled=false;btn.textContent=ct("sendResetLink");}}
+}
+async function bellaCompletePasswordReset(){
+ const password=document.getElementById("newCustomerPassword")?.value||"";
+ const token=new URLSearchParams(location.search).get("token")||"";
+ const msg=document.getElementById("authFeedback");
+ const show=(s,k="")=>{if(msg){msg.textContent=s;msg.className="auth-feedback"+(k?" "+k:"");}};
+ if(password.length<8){show(ct("passwordRequired"),"error");return;}
+ if(!token){show(ct("authError"),"error");return;}
+ const btn=document.querySelector(".bella-auth-form button[type=submit]");if(btn){btn.disabled=true;btn.textContent=ct("authLoading");}
+ try{
+  await auth.resetPassword({newPassword:password,token});
+  show(ct("resetSuccess"),"success");
+  const clean=location.origin+location.pathname;history.replaceState(null,"",clean);
+  accountAuthMode="login";
+  setTimeout(()=>renderAccount(),1200);
+ }catch(error){show(authErrorMessage(error),"error");}
+ finally{if(btn){btn.disabled=false;btn.textContent=ct("resetPassword");}}
+}
 
 function ct(k){return (customerText[lang]||customerText.es)[k]||customerText.es[k]||k}
 function toggleMenu(){document.getElementById('menuOverlay').classList.toggle('open')}
@@ -726,6 +757,14 @@ function toggleBellaPassword(inputId,button){
 }
 function renderAccount(detail=''){
  const root=document.getElementById('accountContent');
+ if(!currentCustomerEmail && accountAuthMode==="forgot"){
+  root.innerHTML='<h3>'+ct('forgotPassword')+'</h3><form class="bella-auth-form" onsubmit="event.preventDefault();bellaRequestPasswordReset()"><label for="customerEmail">'+ct('email')+'</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com" required><button class="account-primary" type="submit">'+ct('sendResetLink')+'</button><div id="authFeedback" class="auth-feedback" role="status" aria-live="polite"></div><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(\'login\')">'+ct('backToLogin')+'</button></form>';
+  return;
+ }
+ if(!currentCustomerEmail && accountAuthMode==="reset"){
+  root.innerHTML='<h3>'+ct('resetPassword')+'</h3><form class="bella-auth-form" onsubmit="event.preventDefault();bellaCompletePasswordReset()"><label for="newCustomerPassword">'+ct('newPassword')+'</label><input id="newCustomerPassword" type="password" autocomplete="new-password" minlength="8" required><button class="account-primary" type="submit">'+ct('resetPassword')+'</button><div id="authFeedback" class="auth-feedback" role="status" aria-live="polite"></div><button type="button" class="forgot-password-link" onclick="setBellaAuthMode(\'login\')">'+ct('backToLogin')+'</button></form>';
+  return;
+ }
  if(!currentCustomerEmail){
   const isRegister=accountAuthMode==='register';
   root.innerHTML=`<div class="auth-tabs" role="tablist" aria-label="${ct('signIn')}">
@@ -739,6 +778,7 @@ function renderAccount(detail=''){
    <label for="customerPassword">${ct('password')}</label>
    <div class="bella-password-wrap"><input id="customerPassword" type="password" autocomplete="${isRegister?'new-password':'current-password'}" minlength="8" placeholder="${ct('passwordHint')}" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña" onclick="toggleBellaPassword('customerPassword',this)">&#128065;</button></div>
    ${isRegister?'<label for="customerPasswordConfirm">'+(lang==="fr"?"Confirmer le mot de passe":lang==="ar"?"تأكيد كلمة المرور":"Confirmar contraseña")+'</label><div class="bella-password-wrap"><input id="customerPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="'+(lang==="fr"?"Confirmer le mot de passe":lang==="ar"?"تأكيد كلمة المرور":"Confirmar contraseña")+'" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" title="Mostrar u ocultar contraseña" onclick="toggleBellaPassword(\'customerPasswordConfirm\',this)">&#128065;</button></div>':''}
+   ${!isRegister?'<button type="button" class="forgot-password-link" onclick="setBellaAuthMode(\'forgot\')">'+ct('forgotPassword')+'</button>':''}
    <button class="account-primary" type="submit">${isRegister?ct('registerButton'):ct('loginButton')}</button>
    <div id="authFeedback" class="auth-feedback" role="status" aria-live="polite">${ct('authReady')}</div>
   </form>
@@ -1102,6 +1142,8 @@ try {
   auth = {
     signIn:{email:async credentials=>({data:await neonRequest("/sign-in/email","POST",credentials),error:null})},
     signUp:{email:async credentials=>({data:await neonRequest("/sign-up/email","POST",credentials),error:null})},
+    requestPasswordReset:async body=>({data:await neonRequest("/request-password-reset","POST",body),error:null}),
+    resetPassword:async body=>({data:await neonRequest("/reset-password","POST",body),error:null}),
     getSession:async()=>({data:await neonRequest("/get-session"),error:null}),
     signOut:async()=>({data:await neonRequest("/sign-out","POST",{}),error:null})
   };
