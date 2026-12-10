@@ -554,6 +554,186 @@ header{border-bottom-color:#D0B1BA!important}
 :focus-visible{outline-color:#D0B1BA!important}
 </style>
 
+
+<style id="zenorium-product-cards-refresh">
+/* Revisión integral de catálogo: legibilidad, proporciones y adaptación */
+:root{
+  --zen-text:#30252a;
+  --zen-muted:#67565d;
+  --zen-accent:#9b6677;
+  --zen-border:#eadfe1;
+}
+section{max-width:1320px}
+.products{
+  width:100%;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:22px;
+  align-items:stretch;
+}
+.product{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  overflow:hidden;
+  border:1px solid var(--zen-border);
+  border-radius:5px;
+  background:#fff;
+  box-shadow:0 3px 14px rgba(48,37,42,.055);
+  transition:box-shadow .18s ease,transform .18s ease;
+}
+.product:hover{
+  box-shadow:0 8px 22px rgba(48,37,42,.10);
+  transform:translateY(-2px);
+}
+.product-art,
+.product-image-link{
+  position:relative;
+  display:grid;
+  flex:0 0 auto;
+  width:100%;
+  height:clamp(205px,22vw,270px);
+  min-height:0;
+  padding:12px;
+  overflow:hidden;
+  place-items:center;
+  border:0;
+  border-radius:0;
+  background:#f8f3f1;
+  color:var(--zen-text);
+}
+.product:nth-child(3n+2) .product-art,
+.product:nth-child(3n) .product-art{
+  background:#f7f1ef;
+}
+.product-art img{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%;
+  max-height:100%;
+  padding:5px;
+  object-fit:contain!important;
+  object-position:center;
+}
+.product-art small{display:none!important}
+.product-info{
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  min-width:0;
+  padding:15px 16px 16px;
+  background:#fff;
+  color:var(--zen-text);
+}
+.product-info .category{
+  margin:0 0 5px;
+  color:var(--zen-accent)!important;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.25px;
+  line-height:1.4;
+}
+.product-info h3{
+  margin:3px 0 7px;
+  color:var(--zen-text)!important;
+  font-family:Georgia,serif;
+  font-size:clamp(16px,1.25vw,19px);
+  font-weight:600;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+.product-info .desc{
+  min-height:3em;
+  color:var(--zen-muted)!important;
+  font-size:13px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+.product-info .price{
+  margin-top:auto;
+  padding-top:13px;
+  color:var(--zen-text)!important;
+  font-size:16px;
+  font-weight:700;
+  line-height:1.4;
+}
+.product-info .price del{
+  margin-left:5px;
+  color:#76656b!important;
+  font-size:12px!important;
+  font-weight:400;
+}
+.product-rating{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+  min-height:22px;
+  margin-top:9px;
+  color:#725d65!important;
+  font-size:12px;
+  line-height:1.4;
+}
+.product-rating-stars{
+  color:#b58a48!important;
+  font-size:17px;
+  letter-spacing:1px;
+}
+.product-rating-label{color:#725d65!important}
+.product-top-actions{
+  top:11px;
+  left:11px;
+  right:11px;
+}
+.product-top-actions .product-card-add,
+.product-top-actions .favorite-btn{
+  width:38px;
+  height:38px;
+  min-width:38px;
+  flex-basis:38px;
+  box-shadow:0 2px 8px rgba(48,37,42,.12);
+}
+.product-top-actions .product-card-add{
+  background:#cbaab5;
+  color:#fff;
+  border:0;
+}
+.product-top-actions .favorite-btn{
+  background:rgba(255,255,255,.96);
+  color:#9b6677;
+}
+.product-top-actions .favorite-btn.is-favorite{
+  color:#d92f55;
+}
+@media(max-width:1100px){
+  section{width:100%;padding-left:24px;padding-right:24px}
+  .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .product-art,.product-image-link{height:clamp(190px,25vw,245px)}
+}
+@media(max-width:760px){
+  section{padding-left:16px;padding-right:16px}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .product-art,.product-image-link{height:clamp(155px,35vw,205px);padding:9px}
+  .product-info{padding:12px}
+  .product-info h3{font-size:16px}
+  .product-info .desc{font-size:12px;min-height:3.2em}
+  .product-info .price{font-size:15px}
+  .product-rating{font-size:11px;gap:5px}
+  .product-top-actions{top:8px;left:8px;right:8px}
+  .product-top-actions .product-card-add,
+  .product-top-actions .favorite-btn{width:34px;height:34px;min-width:34px;flex-basis:34px}
+}
+@media(max-width:380px){
+  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .product-art,.product-image-link{height:145px;padding:7px}
+  .product-info{padding:10px}
+  .product-info h3{font-size:14px}
+  .product-info .desc{font-size:11px}
+  .product-rating{font-size:10px}
+  .product-rating-stars{font-size:14px}
+}
+</style>
+
 </head>
 <body>
 <header><nav><div class="brand-menu-stack"><img class="zenorium-mark header-mark" src="zenorium-mark.svg" alt="ZENORIUM"><button class="icon-btn menu-toggle" type="button" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><label class="lang-control" aria-label="Cambiar idioma"><span class="lang-globe" aria-hidden="true">🌐</span><select class="lang" id="language" aria-label="Idioma" onchange="setLang(this.value)"><option value="es">ES</option><option value="fr">FR</option><option value="ar">AR</option></select></label><button class="icon-btn account-icon" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"></circle><path d="M4.5 21c.4-4.2 3.2-6.5 7.5-6.5s7.1 2.3 7.5 6.5"></path></svg></button><button class="bag" onclick="toggleCart()" aria-label="Abrir carrito" title="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3h2l2.2 12.1a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.5L22 7H5.2"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span id="count" class="cart-count">0</span></button></div></nav></header>
