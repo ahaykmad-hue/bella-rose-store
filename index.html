@@ -777,6 +777,23 @@ section{max-width:1320px}
  #favoriteProductOverlay #bellaReviewList{font-size:14px!important}
 }
 </style>
+<style id="zenorium-detail-actions-photo-fix">
+/* Product detail: reserve a clean action row and fill the image frame */
+#favoriteProductOverlay .bella-detail-main{align-items:start!important}
+#favoriteProductOverlay .bella-detail-main>div:first-child{width:100%!important;min-width:0!important}
+#favoriteProductOverlay .favorite-product-image{display:block!important;width:100%!important;height:clamp(320px,48vw,460px)!important;min-height:0!important;max-height:none!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important}
+#favoriteProductOverlay .favorite-product-image img{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;object-fit:cover!important;object-position:center!important}
+#favoriteProductOverlay .favorite-product-actions{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;flex-wrap:wrap!important;width:100%!important;margin:22px 0 8px!important;padding:14px 0 0!important;border-top:1px solid #e8dcd6!important;position:relative!important;clear:both!important}
+#favoriteProductOverlay .favorite-product-actions .add.add-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:auto!important;min-width:150px!important;max-width:100%!important;height:48px!important;min-height:48px!important;margin:0!important;padding:0 18px!important;border-radius:8px!important;background:#382b31!important;color:#fff!important;font-size:15px!important;font-weight:700!important;line-height:1.2!important;white-space:nowrap!important;overflow:visible!important}
+#favoriteProductOverlay .favorite-product-actions .favorite-remove{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:48px!important;min-width:48px!important;height:48px!important;margin:0!important;padding:0!important;border:1px solid #e5cbd1!important;border-radius:50%!important;background:#f6e9eb!important;color:#a13e59!important;font-size:27px!important;line-height:1!important}
+#favoriteProductOverlay .bella-reviews{clear:both!important;position:relative!important;margin-top:28px!important}
+@media(max-width:680px){
+ #favoriteProductOverlay .favorite-product-image{height:clamp(300px,92vw,410px)!important}
+ #favoriteProductOverlay .favorite-product-actions{gap:10px!important;margin-top:18px!important;padding-top:13px!important}
+ #favoriteProductOverlay .favorite-product-actions .add.add-icon{min-width:0!important;flex:1 1 auto!important;padding:0 14px!important;font-size:14px!important}
+ #favoriteProductOverlay .favorite-product-actions .favorite-remove{flex:0 0 48px!important}
+}
+</style>
 </head>
 <body>
 <header><nav><div class="brand-menu-stack"><img class="zenorium-mark header-mark" src="zenorium-mark.svg" alt="ZENORIUM"><button class="icon-btn menu-toggle" type="button" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><label class="lang-control" aria-label="Cambiar idioma"><span class="lang-globe" aria-hidden="true">🌐</span><select class="lang" id="language" aria-label="Idioma" onchange="setLang(this.value)"><option value="es">ES</option><option value="fr">FR</option><option value="ar">AR</option></select></label><button class="icon-btn account-icon" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"></circle><path d="M4.5 21c.4-4.2 3.2-6.5 7.5-6.5s7.1 2.3 7.5 6.5"></path></svg></button><button class="bag" onclick="toggleCart()" aria-label="Abrir carrito" title="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3h2l2.2 12.1a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.5L22 7H5.2"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span id="count" class="cart-count">0</span></button></div></nav></header>
@@ -1224,7 +1241,7 @@ async function openProductDetail(id,fromFavorites=false){
  '<div class="favorite-product-price">'+price+' MAD '+(price<Number(product.p)?'<del>'+Number(product.p)+' MAD</del>':'')+'</div>'+
  '<p class="bella-detail-stock">'+productDetailText("availability")+': <strong>'+stock+'</strong></p>'+
  '<div class="favorite-product-actions"><button type="button" class="add add-icon" '+(Number(product.stock)<=0?'disabled':'')+' onclick="add('+Number(product.id)+')">+ '+productDetailText("add")+'</button>'+
- '<button type="button" class="favorite-remove" onclick="toggleFavorite('+Number(product.id)+')">'+(isFav?productDetailText("removeFavorite"):productDetailText("favorite"))+'</button></div></div></div>'+
+ '<button type="button" class="favorite-remove" aria-label="'+(isFav?productDetailText("removeFavorite"):productDetailText("favorite"))+'" title="'+(isFav?productDetailText("removeFavorite"):productDetailText("favorite"))+'" onclick="toggleFavorite('+Number(product.id)+')">'+(isFav?"♥":"♡")+'</button></div></div></div>'+
  '<section class="bella-reviews"><h3>'+productDetailText("reviews")+'</h3><div id="bellaReviewSummary" class="bella-review-summary">☆☆☆☆☆</div><div id="bellaReviewList">'+productDetailText("error")+'</div><div id="bellaReviewFormArea"></div></section>'+
  (suggestions.length?'<section class="bella-related"><h3>'+productDetailText("related")+'</h3><div class="products bella-related-grid">'+suggestions.map(x=>renderProductCard(x,true)).join("")+'</div></section>':'')+'</div>';
  overlay.classList.add("open");document.body.style.overflow="hidden";
