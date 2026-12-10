@@ -671,6 +671,8 @@ async function bellaRequestPasswordReset(){
  }catch(error){show(authErrorMessage(error),"error");}
  finally{if(btn && btn.isConnected){btn.disabled=false;btn.textContent=ct("sendResetCode");}}
 }
+window.setBellaAuthMode=setBellaAuthMode;
+window.bellaRequestPasswordReset=bellaRequestPasswordReset;
 async function bellaCompletePasswordReset(){
  const otp=document.getElementById("passwordResetOtp")?.value.trim()||"";
  const password=document.getElementById("newCustomerPassword")?.value||"";
@@ -689,6 +691,7 @@ async function bellaCompletePasswordReset(){
  finally{if(btn){btn.disabled=false;btn.textContent=ct("resetPassword");}}
 }
 
+window.bellaCompletePasswordReset=bellaCompletePasswordReset;
 function ct(k){return (customerText[lang]||customerText.es)[k]||customerText.es[k]||k}
 function toggleMenu(){document.getElementById('menuOverlay').classList.toggle('open')}
 async function openCustomerSection(section){toggleMenu();await openAccount();if(currentCustomerEmail)showAccountDetail(section)}
