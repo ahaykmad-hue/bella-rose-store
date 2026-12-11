@@ -1325,10 +1325,7 @@ async function submitProductReview(event,productId){
  try{
   const photos=await Promise.all(files.map(compressReviewPhoto));
   const token=await window.bellaGetToken();
-  const tokenPayload=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
-  const userId=tokenPayload?.sub||null;
-  if(!userId) throw new Error("No se pudo identificar tu sesión segura. Cierra y vuelve a iniciar sesión.");
-  await window.bellaDataRequest("/product_reviews",{method:"POST",token,headers:{Prefer:"return=representation"},body:{product_id:productId,user_id:userId,rating,comment:comment||null,photos,moderation_status:"pending"}});
+  await window.bellaDataRequest("/product_reviews",{method:"POST",token,headers:{Prefer:"return=representation"},body:{product_id:productId,rating,comment:comment||null,photos,moderation_status:"pending"}});
   const product=items.find(x=>String(x.dbId)===String(productId));if(product)await openProductDetail(product.id);
   showCartAddedToast("Tu valoración y reseña están pendientes de aprobación.");
  }catch(error){console.error("ZENORIUM review submit:",error);alert(error.message||productDetailText("error"));if(button)button.disabled=false}
