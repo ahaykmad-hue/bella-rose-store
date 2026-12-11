@@ -1279,7 +1279,7 @@ async function openProductDetail(id,fromFavorites=false){
   if(!product.dbId&&window.bellaLoadCatalog){await window.bellaLoadCatalog();if(window.__zenoriumDetailRequestId!==detailRequestId)return;return openProductDetail(id,fromFavorites)}
   if(!product.dbId){document.getElementById("bellaReviewList").textContent=productDetailText("noReviews");return}
   const formArea=document.getElementById("bellaReviewFormArea");
-  formArea.innerHTML='<form class="bella-review-form" onsubmit="submitProductReview(event,\''+escapeText(product.dbId)+'\')"><label>'+productDetailText("rating")+'</label><select id="bellaReviewRating" required><option value="">—</option><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select><label>'+productDetailText("comment")+' (opcional)</label><textarea id="bellaReviewComment" minlength="3" maxlength="2000" placeholder="'+productDetailText("commentHint")+'"></textarea><label>Fotografías (máximo 5)</label><input id="bellaReviewPhotos" type="file" accept="image/*" multiple onchange="previewReviewPhotos(event)" /><div id="bellaReviewPhotoPreview" class="bella-review-photo-preview"></div><small class="bella-review-note">'+productDetailText("moderationNote")+'</small><button type="submit">'+productDetailText("send")+'</button></form>';
+  formArea.innerHTML='<form class="bella-review-form" onsubmit="submitProductReview(event,\''+escapeText(product.dbId)+'\')"><label>'+productDetailText("rating")+'</label><select id="bellaReviewRating" required><option value="">—</option><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select><label>'+productDetailText("comment")+' +(lang==="fr"?" (facultatif)":lang==="ar"?" (اختياري)":" (opcional)")+</label><textarea id="bellaReviewComment" minlength="3" maxlength="2000" placeholder="'+productDetailText("commentHint")+'"></textarea><label>'+(lang==="fr"?"Photos (5 maximum)":lang==="ar"?"الصور (5 كحد أقصى)":"Fotografías (máximo 5)")+'</label><input id="bellaReviewPhotos" type="file" accept="image/*" multiple onchange="previewReviewPhotos(event)" /><div id="bellaReviewPhotoPreview" class="bella-review-photo-preview"></div><small class="bella-review-note">'+productDetailText("moderationNote")+'</small><button type="submit">'+productDetailText("send")+'</button></form>';
   try{
    const reviews=await window.bellaDataRequest("/product_reviews_public?select=id,rating,comment,created_at,photos&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
    const list=Array.isArray(reviews)?reviews:[],avg=list.length?list.reduce((sum,r)=>sum+Number(r.rating||0),0)/list.length:0;
@@ -1301,14 +1301,14 @@ async function compressReviewPhoto(file){
 }
 function previewReviewPhotos(event){
  const files=Array.from(event.target.files||[]),area=document.getElementById("bellaReviewPhotoPreview");
- if(files.length>5){event.target.value="";if(area)area.innerHTML="";alert("Puedes adjuntar un máximo de 5 fotografías.");return}
+ if(files.length>5){event.target.value="";if(area)area.innerHTML="";alert(lang==="fr"?"Vous pouvez joindre 5 photos maximum.":lang==="ar"?"يمكنك إرفاق 5 صور كحد أقصى.":"Puedes adjuntar un máximo de 5 fotografías.");return}
  if(area)area.innerHTML=files.map(file=>'<span>'+escapeText(file.name)+'</span>').join("");
 }
 async function submitProductReview(event,productId){
  event.preventDefault();
  const rating=Number(document.getElementById("bellaReviewRating")?.value),comment=(document.getElementById("bellaReviewComment")?.value||"").trim(),files=Array.from(document.getElementById("bellaReviewPhotos")?.files||[]);
  if(!rating||rating<1||rating>5||(comment&&comment.length<3)){alert("Elige una puntuación y revisa el comentario.");return}
- if(files.length>5){alert("Puedes adjuntar un máximo de 5 fotografías.");return}
+ if(files.length>5){alert(lang==="fr"?"Vous pouvez joindre 5 photos maximum.":lang==="ar"?"يمكنك إرفاق 5 صور كحد أقصى.":"Puedes adjuntar un máximo de 5 fotografías.");return}
  const button=event.submitter;if(button){button.disabled=true;button.textContent="…"}
  try{
   const photos=await Promise.all(files.map(compressReviewPhoto));
