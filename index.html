@@ -1330,6 +1330,9 @@ async function submitProductReview(event,productId){
   const tokenPayload=JSON.parse(atob(encoded.replace(/-/g,"+").replace(/_/g,"/")));
   const userId=tokenPayload?.sub||null;
   const jwtRole=tokenPayload?.role||null;
+  const subjectLooksLikeUuid=typeof userId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId);
+  const reviewIdentityDiagnostic={role:jwtRole||"missing",hasSubject:!!userId,subjectLooksLikeUuid,subjectLength:typeof userId==="string"?userId.length:0,issuer:typeof tokenPayload?.iss==="string"?tokenPayload.iss:"missing",audienceType:Array.isArray(tokenPayload?.aud)?"array":typeof tokenPayload?.aud};
+  console.info("ZENORIUM review identity diagnostic",reviewIdentityDiagnostic);
   if(!userId) throw new Error("No se pudo identificar tu cuenta en la sesión. Cierra sesión y vuelve a entrar.");
   if(jwtRole!=="authenticated") throw new Error("La sesión está iniciada, pero Neon no reconoce el rol authenticated. Rol recibido: "+String(jwtRole||"no incluido")+".");
   await window.bellaDataRequest("/product_reviews",{method:"POST",token,headers:{Prefer:"return=representation"},body:{product_id:productId,user_id:userId,rating,comment:comment||null,photos,moderation_status:"pending"}});
