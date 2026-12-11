@@ -1324,7 +1324,7 @@ async function submitProductReview(event,productId){
  const button=event.submitter;if(button){button.disabled=true;button.textContent="…"}
  try{
   const photos=await Promise.all(files.map(compressReviewPhoto));
-  const token=await bellaToken();
+  const token=await window.bellaGetToken();
   const tokenPayload=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
   const userId=tokenPayload?.sub||null;
   if(!userId) throw new Error("No se pudo identificar tu sesión segura. Cierra y vuelve a iniciar sesión.");
@@ -1544,6 +1544,7 @@ async function bellaToken(){
   if(!token) throw new Error("No hay una sesión válida.");
   return token;
 }
+window.bellaGetToken=()=>bellaToken();
 window.bellaDataRequest=async function(path,options={}){
   const headers={Accept:"application/json",...(options.headers||{})};
   if(options.auth!==false) headers.Authorization="Bearer "+(options.token||await bellaToken());
