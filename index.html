@@ -816,6 +816,14 @@ section{max-width:1320px}
  .product-info .price{margin-top:5px!important;padding-top:5px!important}
 }
 </style>
+<style id="zenorium-review-photo-ui">
+.bella-review-photos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.bella-review-photos a{display:inline-flex;width:76px;height:76px;border:1px solid #e6d9d5;border-radius:8px;overflow:hidden;background:#f6efeb}
+.bella-review-photos img{width:100%;height:100%;object-fit:cover}
+.bella-review-photo-preview{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;color:#66565c;font-size:12px}
+.bella-review-photo-preview span{padding:5px 8px;border-radius:6px;background:#f2e8e5}
+#favoriteProductOverlay .bella-review-form input[type=file]{display:block;width:100%;max-width:100%;margin:8px 0;color:#51434a;font-size:14px}
+</style>
 </head>
 <body>
 <header><nav><div class="brand-menu-stack"><img class="zenorium-mark header-mark" src="zenorium-mark.svg" alt="ZENORIUM"><button class="icon-btn menu-toggle" type="button" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"><label class="lang-control" aria-label="Cambiar idioma"><span class="lang-globe" aria-hidden="true">🌐</span><select class="lang" id="language" aria-label="Idioma" onchange="setLang(this.value)"><option value="es">ES</option><option value="fr">FR</option><option value="ar">AR</option></select></label><button class="icon-btn account-icon" onclick="openAccount()" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"></circle><path d="M4.5 21c.4-4.2 3.2-6.5 7.5-6.5s7.1 2.3 7.5 6.5"></path></svg></button><button class="bag" onclick="toggleCart()" aria-label="Abrir carrito" title="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3h2l2.2 12.1a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.5L22 7H5.2"></path><circle cx="9" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span id="count" class="cart-count">0</span></button></div></nav></header>
@@ -1270,26 +1278,45 @@ async function openProductDetail(id,fromFavorites=false){
  try{
   if(!product.dbId&&window.bellaLoadCatalog){await window.bellaLoadCatalog();if(window.__zenoriumDetailRequestId!==detailRequestId)return;return openProductDetail(id,fromFavorites)}
   if(!product.dbId){document.getElementById("bellaReviewList").textContent=productDetailText("noReviews");return}
-  const reviews=await window.bellaDataRequest("/product_reviews_public?select=id,rating,comment,created_at&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
-  const list=Array.isArray(reviews)?reviews:[],avg=list.length?list.reduce((sum,r)=>sum+Number(r.rating||0),0)/list.length:0;
-  document.getElementById("bellaReviewSummary").innerHTML=list.length?'<strong>'+avg.toFixed(1)+'/5</strong> <span>'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</span> <small>('+list.length+')</small>':'☆☆☆☆☆';
-  const publicComments=list.filter(r=>r.comment);
-  document.getElementById("bellaReviewList").innerHTML=publicComments.length?publicComments.map(r=>'<article class="bella-review"><div class="bella-review-stars">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</div><p>'+escapeText(r.comment)+'</p><small>'+productDetailText("verified")+' · '+new Date(r.created_at).toLocaleDateString(lang==="ar"?"ar":lang==="fr"?"fr":"es")+'</small></article>').join(""):productDetailText("noReviews");
   const formArea=document.getElementById("bellaReviewFormArea");
-  formArea.innerHTML='<form class="bella-review-form" onsubmit="submitProductReview(event,\''+escapeText(product.dbId)+'\')"><label>'+productDetailText("rating")+'</label><select id="bellaReviewRating" required><option value="">—</option><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select><label>'+productDetailText("comment")+' (opcional)</label><textarea id="bellaReviewComment" minlength="3" maxlength="2000" placeholder="'+productDetailText("commentHint")+'"></textarea><small class="bella-review-note">'+productDetailText("moderationNote")+'</small><button type="submit">'+productDetailText("send")+'</button></form>';
- }catch(error){console.error("ZENORIUM reviews:",error);const list=document.getElementById("bellaReviewList");if(list)list.textContent=productDetailText("error");const area=document.getElementById("bellaReviewFormArea");if(area)area.textContent=productDetailText("error")}
+  formArea.innerHTML='<form class="bella-review-form" onsubmit="submitProductReview(event,\''+escapeText(product.dbId)+'\')"><label>'+productDetailText("rating")+'</label><select id="bellaReviewRating" required><option value="">—</option><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select><label>'+productDetailText("comment")+' (opcional)</label><textarea id="bellaReviewComment" minlength="3" maxlength="2000" placeholder="'+productDetailText("commentHint")+'"></textarea><label>Fotografías (máximo 5)</label><input id="bellaReviewPhotos" type="file" accept="image/*" multiple onchange="previewReviewPhotos(event)" /><div id="bellaReviewPhotoPreview" class="bella-review-photo-preview"></div><small class="bella-review-note">'+productDetailText("moderationNote")+'</small><button type="submit">'+productDetailText("send")+'</button></form>';
+  try{
+   const reviews=await window.bellaDataRequest("/product_reviews_public?select=id,rating,comment,created_at,photos&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
+   const list=Array.isArray(reviews)?reviews:[],avg=list.length?list.reduce((sum,r)=>sum+Number(r.rating||0),0)/list.length:0;
+   document.getElementById("bellaReviewSummary").innerHTML=list.length?'<strong>'+avg.toFixed(1)+'/5</strong> <span>'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</span> <small>('+list.length+')</small>':'☆☆☆☆☆';
+   const publicComments=list.filter(r=>r.comment||(Array.isArray(r.photos)&&r.photos.length));
+   document.getElementById("bellaReviewList").innerHTML=publicComments.length?publicComments.map(r=>'<article class="bella-review"><div class="bella-review-stars">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</div>'+(r.comment?'<p>'+escapeText(r.comment)+'</p>':'')+(Array.isArray(r.photos)&&r.photos.length?'<div class="bella-review-photos">'+r.photos.map(src=>'<a href="'+escapeText(src)+'" target="_blank" rel="noopener"><img src="'+escapeText(src)+'" alt="Foto de cliente"></a>').join('')+'</div>':'')+'<small>'+productDetailText("verified")+' · '+new Date(r.created_at).toLocaleDateString(lang==="ar"?"ar":lang==="fr"?"fr":"es")+'</small></article>').join(""):productDetailText("noReviews");
+  }catch(reviewError){console.error("ZENORIUM public reviews:",reviewError);document.getElementById("bellaReviewList").textContent=productDetailText("error");document.getElementById("bellaReviewSummary").textContent="☆☆☆☆☆"}
+ }catch(error){console.error("ZENORIUM reviews:",error);const list=document.getElementById("bellaReviewList");if(list)list.textContent=productDetailText("error")}
+}
+async function compressReviewPhoto(file){
+ if(!file||!file.type.startsWith("image/"))throw new Error("Selecciona solamente archivos de imagen.");
+ const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("No se pudo leer una fotografía."));reader.readAsDataURL(file)});
+ const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Una fotografía no se pudo abrir."));img.src=dataUrl});
+ const max=1000,scale=Math.min(1,max/Math.max(image.width,image.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+ let quality=.72,result=canvas.toDataURL("image/jpeg",quality);
+ while(result.length>210000&&quality>.42){quality-=.08;result=canvas.toDataURL("image/jpeg",quality)}
+ if(result.length>240000)throw new Error("Una fotografía es demasiado grande. Elige otra imagen.");
+ return result;
+}
+function previewReviewPhotos(event){
+ const files=Array.from(event.target.files||[]),area=document.getElementById("bellaReviewPhotoPreview");
+ if(files.length>5){event.target.value="";if(area)area.innerHTML="";alert("Puedes adjuntar un máximo de 5 fotografías.");return}
+ if(area)area.innerHTML=files.map(file=>'<span>'+escapeText(file.name)+'</span>').join("");
 }
 async function submitProductReview(event,productId){
  event.preventDefault();
- const rating=Number(document.getElementById("bellaReviewRating")?.value),comment=(document.getElementById("bellaReviewComment")?.value||"").trim();
+ const rating=Number(document.getElementById("bellaReviewRating")?.value),comment=(document.getElementById("bellaReviewComment")?.value||"").trim(),files=Array.from(document.getElementById("bellaReviewPhotos")?.files||[]);
  if(!rating||rating<1||rating>5||(comment&&comment.length<3)){alert("Elige una puntuación y revisa el comentario.");return}
+ if(files.length>5){alert("Puedes adjuntar un máximo de 5 fotografías.");return}
  const button=event.submitter;if(button){button.disabled=true;button.textContent="…"}
  try{
+  const photos=await Promise.all(files.map(compressReviewPhoto));
   const userId=window.bellaCurrentUser?.id||null;
-  await window.bellaDataRequest("/product_reviews",{method:"POST",auth:!!userId,headers:{Prefer:"return=representation"},body:{product_id:productId,user_id:userId,rating,comment:comment||null,moderation_status:"pending"}});
+  await window.bellaDataRequest("/product_reviews",{method:"POST",auth:!!userId,headers:{Prefer:"return=representation"},body:{product_id:productId,user_id:userId,rating,comment:comment||null,photos,moderation_status:"pending"}});
   const product=items.find(x=>String(x.dbId)===String(productId));if(product)await openProductDetail(product.id);
-  showCartAddedToast(comment?"Tu reseña completa está pendiente de aprobación.":"Tu valoración está pendiente de aprobación.");
- }catch(error){console.error("ZENORIUM review submit:",error);alert(productDetailText("error"));if(button)button.disabled=false}
+  showCartAddedToast("Tu valoración y reseña están pendientes de aprobación.");
+ }catch(error){console.error("ZENORIUM review submit:",error);alert(error.message||productDetailText("error"));if(button)button.disabled=false}
 }
 function openFavoriteProduct(id){openProductDetail(id,true)}
 function closeFavoriteProduct(){window.__zenoriumDetailRequestId=(window.__zenoriumDetailRequestId||0)+1;const overlay=document.getElementById('favoriteProductOverlay');if(overlay)overlay.classList.remove('open');document.body.style.overflow=document.getElementById('accountOverlay')?.classList.contains('open')?'hidden':''}
@@ -1339,7 +1366,7 @@ async function submitCheckout(event){
  }
 }
 function getOrders(){return ordersCache}
-async function loadProductReviews(){if(window.bellaIsAdmin!==true)throw new Error("Acceso reservado al administrador.");const rows=await window.bellaDataRequest("/product_reviews?select=id,product_id,rating,comment,created_at,moderation_status&order=created_at.desc");reviewCache=Array.isArray(rows)?rows:[];return reviewCache}
+async function loadProductReviews(){if(window.bellaIsAdmin!==true)throw new Error("Acceso reservado al administrador.");const rows=await window.bellaDataRequest("/product_reviews?select=id,product_id,rating,comment,photos,created_at,moderation_status&order=created_at.desc");reviewCache=Array.isArray(rows)?rows:[];return reviewCache}
 async function setProductReviewStatus(id,status){if(window.bellaIsAdmin!==true)return;if(!["approved","rejected"].includes(status))return;try{await window.bellaDataRequest("/product_reviews?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=representation"},body:{moderation_status:status}});await loadProductReviews();renderAdmin("reviews")}catch(error){alert(error.message||String(error))}}
 function saveProducts(){localStorage.setItem("bellaRoseProducts",JSON.stringify(items))}
 let promoImageData="";
