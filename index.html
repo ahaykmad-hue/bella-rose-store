@@ -1279,7 +1279,19 @@ async function openProductDetail(id,fromFavorites=false){
   if(!product.dbId&&window.bellaLoadCatalog){await window.bellaLoadCatalog();if(window.__zenoriumDetailRequestId!==detailRequestId)return;return openProductDetail(id,fromFavorites)}
   if(!product.dbId){document.getElementById("bellaReviewList").textContent=productDetailText("noReviews");return}
   const formArea=document.getElementById("bellaReviewFormArea");
-  formArea.innerHTML='<form class="bella-review-form" onsubmit="submitProductReview(event,\''+escapeText(product.dbId)+'\')"><label>'+productDetailText("rating")+'</label><select id="bellaReviewRating" required><option value="">—</option><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select><label>'+productDetailText("comment")+(lang==="fr"?" (facultatif)":lang==="ar"?" (اختياري)":" (opcional)")+'</label><textarea id="bellaReviewComment" minlength="3" maxlength="2000" placeholder="'+productDetailText("commentHint")+'"></textarea><label>'+(lang==="fr"?"Photos (5 maximum)":lang==="ar"?"الصور (5 كحد أقصى)":"Fotografías (máximo 5)")+'</label><input id="bellaReviewPhotos" type="file" accept="image/*" multiple onchange="previewReviewPhotos(event)" /><div id="bellaReviewPhotoPreview" class="bella-review-photo-preview"></div><small class="bella-review-note">'+productDetailText("moderationNote")+'</small><button type="submit">'+productDetailText("send")+'</button></form>';
+  formArea.innerHTML = `<form class="bella-review-form" onsubmit="submitProductReview(event, '${escapeText(product.dbId)}')">
+   <label>${productDetailText("rating")}</label>
+   <select id="bellaReviewRating" required>
+    <option value="">—</option><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option>
+   </select>
+   <label>${productDetailText("comment")} (${lang==="fr"?"facultatif":lang==="ar"?"اختياري":"opcional"})</label>
+   <textarea id="bellaReviewComment" minlength="3" maxlength="2000" placeholder="${productDetailText("commentHint")}"></textarea>
+   <label>${lang==="fr"?"Photos (5 maximum)":lang==="ar"?"الصور (5 كحد أقصى)":"Fotografías (máximo 5)"}</label>
+   <input id="bellaReviewPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="previewReviewPhotos(event)" />
+   <div id="bellaReviewPhotoPreview" class="bella-review-photo-preview"></div>
+   <small class="bella-review-note">${productDetailText("moderationNote")}</small>
+   <button type="submit">${productDetailText("send")}</button>
+  </form>`;
   try{
    const reviews=await window.bellaDataRequest("/product_reviews_public?select=id,rating,comment,created_at,photos&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
    const list=Array.isArray(reviews)?reviews:[],avg=list.length?list.reduce((sum,r)=>sum+Number(r.rating||0),0)/list.length:0;
