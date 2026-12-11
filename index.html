@@ -1067,18 +1067,45 @@ async function openProductDetail(id,fromFavorites=false){
  '<section class="bella-reviews"><h3>'+productDetailText("reviews")+'</h3><div id="bellaReviewSummary" class="bella-review-summary">☆☆☆☆☆</div><div id="bellaReviewList">'+productDetailText("error")+'</div><div id="bellaReviewFormArea"></div></section>'+
  (suggestions.length?'<section class="bella-related"><h3>'+productDetailText("related")+'</h3><div class="products bella-related-grid">'+suggestions.map(x=>renderProductCard(x,true)).join("")+'</div></section>':'')+'</div>';
  overlay.classList.add("open");document.body.style.overflow="hidden";
+ const reviewList=document.getElementById("bellaReviewList");
+ const formArea=document.getElementById("bellaReviewFormArea");
  try{
-  if(!product.dbId&&window.bellaLoadCatalog){await window.bellaLoadCatalog();return openProductDetail(id,fromFavorites)}
-  if(!product.dbId){document.getElementById("bellaReviewList").textContent=productDetailText("noReviews");return}
-  const reviews=await window.bellaDataRequest("/product_reviews_public?select=id,rating,comment,created_at&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
-  const list=Array.isArray(reviews)?reviews:[],avg=list.length?list.reduce((sum,r)=>sum+Number(r.rating||0),0)/list.length:0;
-  document.getElementById("bellaReviewSummary").innerHTML=list.length?'<strong>'+avg.toFixed(1)+'/5</strong> <span>'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</span> <small>('+list.length+')</small>':'☆☆☆☆☆';
-  const publicComments=list.filter(r=>r.comment);
-  document.getElementById("bellaReviewList").innerHTML=publicComments.length?publicComments.map(r=>'<article class="bella-review"><div class="bella-review-stars">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</div><p>'+escapeText(r.comment)+'</p><small>'+productDetailText("verified")+' · '+new Date(r.created_at).toLocaleDateString(lang==="ar"?"ar":lang==="fr"?"fr":"es")+'</small></article>').join(""):productDetailText("noReviews");
-  const formArea=document.getElementById("bellaReviewFormArea");
-  formArea.innerHTML='<form class="bella-review-form" onsubmit="submitProductReview(event,\''+escapeText(product.dbId)+'\')"><label>'+productDetailText("rating")+'</label><select id="bellaReviewRating" required><option value="">—</option><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select><label>'+productDetailText("comment")+' (opcional)</label><textarea id="bellaReviewComment" minlength="3" maxlength="2000" placeholder="'+productDetailText("commentHint")+'"></textarea><small class="bella-review-note">'+productDetailText("moderationNote")+'</small><button type="submit">'+productDetailText("send")+'</button></form>';
- }catch(error){console.error("ZENORIUM reviews:",error);const list=document.getElementById("bellaReviewList");if(list)list.textContent=productDetailText("error");const area=document.getElementById("bellaReviewFormArea");if(area)area.textContent=productDetailText("error")}
+  if(!product.dbId&&window.bellaLoadCatalog){
+   await window.bellaLoadCatalog();
+   const refreshedProduct=items.find(x=>String(x.id)===String(id));
+   if(refreshedProduct?.dbId)Object.assign(product,refreshedProduct);
+  }
+  if(!product.dbId){
+   const sku=product.sku||("BR-"+String(id));
+   const matches=await window.bellaDataRequest("/products?select=id,sku&sku=eq."+encodeURIComponent(sku)+"&is_active=eq.true",{auth:!!window.bellaCurrentUser?.id});
+   if(Array.isArray(matches)&&matches[0]?.id)product.dbId=matches[0].id;
+  }
+  if(!product.dbId){
+   if(reviewList)reviewList.textContent=productDetailText("error");
+   if(formArea)formArea.textContent=productDetailText("error");
+   return;
+  }
+  if(formArea){
+   formArea.innerHTML='<form class="bella-review-form" onsubmit="submitProductReview(event,\\''+escapeText(product.dbId)+'\\')"><label>'+productDetailText("rating")+'</label><select id="bellaReviewRating" required><option value="">—</option><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select><label>'+productDetailText("comment")+' (opcional)</label><textarea id="bellaReviewComment" minlength="3" maxlength="2000" placeholder="'+productDetailText("commentHint")+'"></textarea><small class="bella-review-note">'+productDetailText("moderationNote")+'</small><button type="submit">'+productDetailText("send")+'</button></form>';
+  }
+  try{
+   const reviews=await window.bellaDataRequest("/product_reviews_public?select=id,rating,comment,created_at&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
+   const list=Array.isArray(reviews)?reviews:[],avg=list.length?list.reduce((sum,r)=>sum+Number(r.rating||0),0)/list.length:0;
+   const summary=document.getElementById("bellaReviewSummary");
+   if(summary)summary.innerHTML=list.length?'<strong>'+avg.toFixed(1)+'/5</strong> <span>'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</span> <small>('+list.length+')</small>':'☆☆☆☆☆';
+   const publicComments=list.filter(r=>r.comment);
+   if(reviewList)reviewList.innerHTML=publicComments.length?publicComments.map(r=>'<article class="bella-review"><div class="bella-review-stars">'+('★'.repeat(Number(r.rating)))+('☆'.repeat(5-Number(r.rating)))+'</div><p>'+escapeText(r.comment)+'</p><small>'+productDetailText("verified")+' · '+new Date(r.created_at).toLocaleDateString(lang==="ar"?"ar":lang==="fr"?"fr":"es")+'</small></article>').join(""):productDetailText("noReviews");
+  }catch(reviewError){
+   console.error("ZENORIUM: no se pudieron cargar las reseñas públicas:",reviewError);
+   if(reviewList)reviewList.textContent=productDetailText("error");
+  }
+ }catch(error){
+  console.error("ZENORIUM reviews:",error);
+  if(reviewList)reviewList.textContent=productDetailText("error");
+  if(formArea&&!formArea.querySelector("form"))formArea.textContent=productDetailText("error");
+ }
 }
+
 async function submitProductReview(event,productId){
  event.preventDefault();
  const rating=Number(document.getElementById("bellaReviewRating")?.value),comment=(document.getElementById("bellaReviewComment")?.value||"").trim();
