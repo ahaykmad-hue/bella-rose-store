@@ -1322,6 +1322,7 @@ async function submitProductReview(event,productId){
  if(!rating||rating<1||rating>5||(comment&&comment.length<3)){alert("Elige una puntuación y revisa el comentario.");return}
  if(files.length>5){alert(lang==="fr"?"Vous pouvez joindre 5 photos maximum.":lang==="ar"?"يمكنك إرفاق 5 صور كحد أقصى.":"Puedes adjuntar un máximo de 5 fotografías.");return}
  const button=event.submitter;if(button){button.disabled=true;button.textContent="…"}
+ let reviewIdentityDiagnostic=null;
  try{
   const photos=await Promise.all(files.map(compressReviewPhoto));
   const token=await window.bellaGetToken();
@@ -1331,14 +1332,14 @@ async function submitProductReview(event,productId){
   const userId=tokenPayload?.sub||null;
   const jwtRole=tokenPayload?.role||null;
   const subjectLooksLikeUuid=typeof userId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId);
-  const reviewIdentityDiagnostic={role:jwtRole||"missing",hasSubject:!!userId,subjectLooksLikeUuid,subjectLength:typeof userId==="string"?userId.length:0,issuer:typeof tokenPayload?.iss==="string"?tokenPayload.iss:"missing",audienceType:Array.isArray(tokenPayload?.aud)?"array":typeof tokenPayload?.aud};
+  reviewIdentityDiagnostic={role:jwtRole||"missing",hasSubject:!!userId,subjectLooksLikeUuid,subjectLength:typeof userId==="string"?userId.length:0,issuer:typeof tokenPayload?.iss==="string"?tokenPayload.iss:"missing",audienceType:Array.isArray(tokenPayload?.aud)?"array":typeof tokenPayload?.aud};
   console.info("ZENORIUM review identity diagnostic",reviewIdentityDiagnostic);
   if(!userId) throw new Error("No se pudo identificar tu cuenta en la sesión. Cierra sesión y vuelve a entrar.");
   if(jwtRole!=="authenticated") throw new Error("La sesión está iniciada, pero Neon no reconoce el rol authenticated. Rol recibido: "+String(jwtRole||"no incluido")+".");
   await window.bellaDataRequest("/product_reviews",{method:"POST",token,headers:{Prefer:"return=representation"},body:{product_id:productId,user_id:userId,rating,comment:comment||null,photos,moderation_status:"pending"}});
   const product=items.find(x=>String(x.dbId)===String(productId));if(product)await openProductDetail(product.id);
   showCartAddedToast("Tu valoración y reseña están pendientes de aprobación.");
- }catch(error){console.error("ZENORIUM review submit:",error);alert(error.message||productDetailText("error"));if(button)button.disabled=false}
+ }catch(error){console.error("ZENORIUM review submit:",error);const diagnostic=reviewIdentityDiagnostic?"\n\nDiagnóstico de sesión: "+JSON.stringify(reviewIdentityDiagnostic):"";alert((error.message||productDetailText("error"))+diagnostic);if(button)button.disabled=false}
 }
 function openFavoriteProduct(id){openProductDetail(id,true)}
 function closeFavoriteProduct(){window.__zenoriumDetailRequestId=(window.__zenoriumDetailRequestId||0)+1;const overlay=document.getElementById('favoriteProductOverlay');if(overlay)overlay.classList.remove('open');document.body.style.overflow=document.getElementById('accountOverlay')?.classList.contains('open')?'hidden':''}
