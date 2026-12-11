@@ -1324,7 +1324,15 @@ async function submitProductReview(event,productId){
  const button=event.submitter;if(button){button.disabled=true;button.textContent="…"}
  try{
   const photos=await Promise.all(files.map(compressReviewPhoto));
-  await window.bellaDataRequest("/product_reviews",{method:"POST",auth:false,headers:{Prefer:"return=representation"},body:{product_id:productId,rating,comment:comment||null,photos,moderation_status:"pending"}});
+  const token=await window.bellaGetToken();
+  const encoded=token.split(".")[1];
+  if(!encoded) throw new Error("La sesión no contiene un token válido. Cierra sesión y vuelve a entrar.");
+  const tokenPayload=JSON.parse(atob(encoded.replace(/-/g,"+").replace(/_/g,"/")));
+  const userId=tokenPayload?.sub||null;
+  const jwtRole=tokenPayload?.role||null;
+  if(!userId) throw new Error("No se pudo identificar tu cuenta en la sesión. Cierra sesión y vuelve a entrar.");
+  if(jwtRole!=="authenticated") throw new Error("La sesión está iniciada, pero Neon no reconoce el rol authenticated. Rol recibido: "+String(jwtRole||"no incluido")+".");
+  await window.bellaDataRequest("/product_reviews",{method:"POST",token,headers:{Prefer:"return=representation"},body:{product_id:productId,user_id:userId,rating,comment:comment||null,photos,moderation_status:"pending"}});
   const product=items.find(x=>String(x.dbId)===String(productId));if(product)await openProductDetail(product.id);
   showCartAddedToast("Tu valoración y reseña están pendientes de aprobación.");
  }catch(error){console.error("ZENORIUM review submit:",error);alert(error.message||productDetailText("error"));if(button)button.disabled=false}
