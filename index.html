@@ -273,7 +273,7 @@ body.rtl .bella-password-toggle{right:auto;left:8px}
 .promo-carousel{display:none;width:min(1180px,calc(100% - 32px));margin:16px auto 0;overflow:hidden;border-radius:13px;background:#f8e9e8}
 .promo-carousel.has-items{display:block}
 .promo-carousel-track{display:flex;transition:transform .65s ease;will-change:transform}
-.promo-carousel-slide{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:36% 1fr;align-items:center;gap:18px;box-sizing:border-box;padding:14px 22px}
+.promo-carousel-slide{cursor:pointer;flex:0 0 100%;min-width:0;display:grid;grid-template-columns:36% 1fr;align-items:center;gap:18px;box-sizing:border-box;padding:14px 22px}
 .promo-carousel-photo{height:150px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:#fff}
 .promo-carousel-photo img{width:100%;height:100%;object-fit:cover}
 .promo-carousel-photo .promo-emoji{font-size:62px}
@@ -1190,7 +1190,7 @@ function renderPromoCarousel(){
  const slides=promos.map(x=>{
   const name=productDisplayName(x),desc=productDisplayDesc(x),discount=Math.round((1-Number(x.salePrice)/Number(x.p))*100);
   const photo=x.image?'<img src="'+escapeText(x.image)+'" alt="'+escapeText(name)+'">':'<span class="promo-emoji">'+escapeText(x.e||"🌸")+'</span>';
-  return '<article class="promo-carousel-slide"><div class="promo-carousel-photo">'+photo+'</div><div class="promo-carousel-copy"><div class="promo-carousel-tag">'+(lang==="fr"?"OFFRE SPÉCIALE":lang==="ar"?"عرض خاص":"OFERTA ESPECIAL")+'</div><h3>'+escapeText(name)+'</h3><p>'+escapeText(desc||"")+'</p><div class="promo-carousel-prices"><strong>'+Number(x.salePrice)+' MAD</strong><del>'+Number(x.p)+' MAD</del><span class="promo-carousel-discount">-'+discount+'%</span></div><button type="button" class="promo-carousel-add add-icon" onclick="add('+Number(x.id)+')" aria-label="'+(lang==="fr"?"Ajouter au panier":lang==="ar"?"أضيفي إلى السلة":"Añadir al carrito")+'" title="'+(lang==="fr"?"Ajouter au panier":lang==="ar"?"أضيفي إلى السلة":"Añadir al carrito")+'">+</button></div></article>';
+  return '<article class="promo-carousel-slide" role="button" tabindex="0" onclick="openProductDetail('+Number(x.id)+',false,true)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openProductDetail('+Number(x.id)+',false,true)}"><div class="promo-carousel-photo">'+photo+'</div><div class="promo-carousel-copy"><div class="promo-carousel-tag">'+(lang==="fr"?"OFFRE SPÉCIALE":lang==="ar"?"عرض خاص":"OFERTA ESPECIAL")+'</div><h3>'+escapeText(name)+'</h3><p>'+escapeText(desc||"")+'</p><div class="promo-carousel-prices"><strong>'+Number(x.salePrice)+' MAD</strong><del>'+Number(x.p)+' MAD</del><span class="promo-carousel-discount">-'+discount+'%</span></div><button type="button" class="promo-carousel-add add-icon" onclick="event.stopPropagation();add('+Number(x.id)+')" aria-label="'+(lang==="fr"?"Ajouter au panier":lang==="ar"?"أضيفي إلى السلة":"Añadir al carrito")+'" title="'+(lang==="fr"?"Ajouter au panier":lang==="ar"?"أضيفي إلى السلة":"Añadir al carrito")+'">+</button></div></article>';
  }).join("");
  root.innerHTML='<div class="promo-carousel-track" id="promoCarouselTrack">'+slides+'</div>'+(promos.length>1?'<div class="promo-carousel-dots">'+promos.map((x,i)=>'<button type="button" class="'+(i===promoCarouselIndex?'active':'')+'" onclick="goPromoSlide('+i+')" aria-label="Promoción '+(i+1)+'"></button>').join("")+'</div>':'');
  root.classList.add("has-items");updatePromoCarouselPosition(false);
@@ -1240,7 +1240,7 @@ ar:{available:"متوفر",unavailable:"نفد المخزون",reviews:"تقيي
 };
 function productDetailText(key){return (productDetailCopy[lang]||productDetailCopy.es)[key]||productDetailCopy.es[key]||key}
 function bellaSetDetailImage(src){const image=document.getElementById("bellaDetailMainImage");if(image)image.src=src}
-async function openProductDetail(id,fromFavorites=false){
+async function openProductDetail(id,fromFavorites=false,fromPromo=false){
  const detailRequestId=window.__zenoriumDetailRequestId=(window.__zenoriumDetailRequestId||0)+1;
  const product=items.find(x=>String(x.id)===String(id));if(!product)return;
  const overlay=document.getElementById("favoriteProductOverlay"),target=document.getElementById("favoriteProductContent");if(!overlay||!target)return;
@@ -1249,8 +1249,10 @@ async function openProductDetail(id,fromFavorites=false){
  const photo=images.length?'<img id="bellaDetailMainImage" src="'+escapeText(images[0])+'" alt="'+escapeText(name)+'">':'<span>'+escapeText(product.e||"🌸")+'</span>';
  const isFav=!!product.dbId&&window.bellaFavoriteIds.includes(String(product.dbId));
  const stock=Number(product.stock)>0?productDetailText("available"):productDetailText("unavailable");
- const related=items.filter(x=>String(x.id)!==String(product.id)&&x.c===product.c).slice(0,4);
- const suggestions=related.length?related:items.filter(x=>String(x.id)!==String(product.id)).slice(0,4);
+ const related=fromPromo?getDiscountedProducts().filter(x=>String(x.id)!==String(product.id)&&x.c===product.c).slice(0,4):items.filter(x=>String(x.id)!==String(product.id)&&x.c===product.c).slice(0,4);
+ const promoSuggestions=fromPromo?getDiscountedProducts().filter(x=>String(x.id)!==String(product.id)).slice(0,4):[];
+ const suggestions=related.length?related:(fromPromo?(promoSuggestions.length?promoSuggestions:items.filter(x=>String(x.id)!==String(product.id)&&x.c===product.c).slice(0,4)):items.filter(x=>String(x.id)!==String(product.id)).slice(0,4));
+ const relatedHeading=fromPromo?(lang==="fr"?"Autres offres similaires":lang==="ar"?"عروض أخرى مشابهة":"Otras promociones similares"):productDetailText("related");
  document.getElementById("favoriteProductCategory").textContent=category;document.getElementById("favoriteProductHeading").textContent=name;
  target.innerHTML='<div class="bella-product-detail"><div class="bella-detail-main"><div><div class="favorite-product-image">'+photo+'</div>'+
  (images.length>1?'<div class="bella-detail-gallery">'+images.map(src=>'<button type="button" data-src="'+escapeText(src)+'" onclick="bellaSetDetailImage(this.dataset.src)" aria-label="'+escapeText(name)+'"><img src="'+escapeText(src)+'" alt=""></button>').join("")+'</div>':'')+
@@ -1261,10 +1263,10 @@ async function openProductDetail(id,fromFavorites=false){
  '<div class="favorite-product-actions"><button type="button" class="add add-icon" '+(Number(product.stock)<=0?'disabled':'')+' onclick="add('+Number(product.id)+')">+ '+productDetailText("add")+'</button>'+
  '<button type="button" class="favorite-remove" aria-label="'+(isFav?productDetailText("removeFavorite"):productDetailText("favorite"))+'" title="'+(isFav?productDetailText("removeFavorite"):productDetailText("favorite"))+'" onclick="toggleFavorite('+Number(product.id)+')"><span aria-hidden="true">'+(isFav?'♥':'♡')+'</span></button></div></div></div>'+
  '<section class="bella-reviews"><h3>'+productDetailText("reviews")+'</h3><div id="bellaReviewSummary" class="bella-review-summary">☆☆☆☆☆</div><div id="bellaReviewList">'+productDetailText("error")+'</div><div id="bellaReviewFormArea"></div></section>'+
- (suggestions.length?'<section class="bella-related"><h3>'+productDetailText("related")+'</h3><div class="products bella-related-grid">'+suggestions.map(x=>renderProductCard(x,true)).join("")+'</div></section>':'')+'</div>';
+ (suggestions.length?'<section class="bella-related"><h3>'+relatedHeading+'</h3><div class="products bella-related-grid">'+suggestions.map(x=>renderProductCard(x,true)).join("")+'</div></section>':'')+'</div>';
  if(!overlay.classList.contains("open")){const priorState=history.state&&typeof history.state==="object"?history.state:{};history.pushState({...priorState,zenromProductDetail:true},"",location.href)}overlay.classList.add("open");document.body.style.overflow="hidden";
  try{
-  if(!product.dbId&&window.bellaLoadCatalog){await window.bellaLoadCatalog();if(window.__zenoriumDetailRequestId!==detailRequestId)return;return openProductDetail(id,fromFavorites)}
+  if(!product.dbId&&window.bellaLoadCatalog){await window.bellaLoadCatalog();if(window.__zenoriumDetailRequestId!==detailRequestId)return;return openProductDetail(id,fromFavorites,fromPromo)}
   if(!product.dbId){document.getElementById("bellaReviewList").textContent=productDetailText("noReviews");return}
   const reviews=await window.bellaDataRequest("/product_reviews_public?select=id,rating,comment,created_at&product_id=eq."+encodeURIComponent(product.dbId)+"&order=created_at.desc",{auth:false});
   const list=Array.isArray(reviews)?reviews:[],avg=list.length?list.reduce((sum,r)=>sum+Number(r.rating||0),0)/list.length:0;
