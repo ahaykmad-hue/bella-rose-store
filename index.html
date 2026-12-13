@@ -1708,4 +1708,38 @@ window.bellaAuthReady?.then(()=>{
 });
 </script>
 
+<style id="zenrom-product-actions-below-image">
+/* Acciones del producto debajo de la foto, sin superponer la imagen */
+.product-top-actions{
+  position:relative!important;
+  inset:auto!important;
+  order:2;
+  display:flex!important;
+  align-items:center;
+  justify-content:space-between!important;
+  width:auto;
+  margin:8px 12px 0;
+  min-height:38px;
+  pointer-events:auto!important;
+}
+.product-top-actions .product-card-add,
+.product-top-actions .favorite-btn{
+  position:static!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  height:38px!important;
+  min-width:38px!important;
+  margin:0!important;
+}
+.product .product-art,
+.product .product-image-link{order:1}
+.product .product-info{order:3}
+@media(max-width:760px){
+  .product-top-actions{margin:7px 10px 0;min-height:34px}
+  .product-top-actions .product-card-add,
+  .product-top-actions .favorite-btn{
+    width:34px!important;height:34px!important;min-width:34px!important;flex-basis:34px!important
+  }
+}
+</style>
 </body></html>
