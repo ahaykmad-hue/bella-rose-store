@@ -918,6 +918,7 @@ window.updateBellaAdminUI=function(){
 };
 window.setBellaSessionUser=function(user){
   window.bellaCurrentUser=user||null;
+  window.bellaIsCollaborator=false;window.bellaCollaboratorPermissions=null;
   currentCustomerEmail=(user?.email||"").trim().toLowerCase();
   currentCustomerName=user?.name||user?.displayName||"";
   window.bellaIsAdmin=false;
@@ -1636,6 +1637,7 @@ async function activateUser(user, showWelcome = false) {
   }
   if(window.bellaLoadCatalog) await window.bellaLoadCatalog();
   if(window.bellaLoadCustomerData){try{await window.bellaLoadCustomerData()}catch(error){console.error('ZENROM: no se pudieron cargar pedidos y favoritos del cliente:',error)}}
+  if(window.bellaIsCollaborator){window.closeAccount?.();window.openAdmin?.();return;}
   window.renderAccount?.();
   window.renderProducts?.();
   if (showWelcome) {
