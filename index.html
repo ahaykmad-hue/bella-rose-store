@@ -1502,16 +1502,21 @@ try {
 if (auth) {
 
 const BELLA_DATA_API = "https://ep-jolly-mud-bh2yjuu8.apirest.c-10.eu-central-1.aws.neon.tech/bella_rose/rest/v1";
-async function bellaToken(){
-  const r=await fetch((AUTH_URL.endsWith("/")?AUTH_URL.slice(0,-1):AUTH_URL)+"/token",{method:"GET",credentials:"include",headers:{Accept:"application/json"},cache:"no-store"});
-  if(!r.ok) throw new Error("No se pudo validar la sesión ("+r.status+").");
+async function bellaToken(anonymous=false){
+  const endpoint=anonymous?"/token/anonymous":"/token";
+  const r=await fetch((AUTH_URL.endsWith("/")?AUTH_URL.slice(0,-1):AUTH_URL)+endpoint,{method:"GET",credentials:"include",headers:{Accept:"application/json"},cache:"no-store"});
+  if(!r.ok) throw new Error(anonymous
+    ?"No se pudo obtener el acceso seguro para visitantes ("+r.status+")."
+    :"No se pudo validar la sesión ("+r.status+").");
   const j=await r.json();const token=j?.data?.token||j?.token;
-  if(!token) throw new Error("No hay una sesión válida.");
+  if(!token) throw new Error("Neon Auth no devolvió un token de acceso válido.");
   return token;
 }
 window.bellaDataRequest=async function(path,options={}){
   const headers={Accept:"application/json",...(options.headers||{})};
-  if(options.auth!==false) headers.Authorization="Bearer "+await bellaToken();
+  // Neon Data API exige un JWT incluso para las operaciones públicas.
+  // Los visitantes reciben el token anónimo; los usuarios conectados, su token normal.
+  headers.Authorization="Bearer "+await bellaToken(options.auth===false);
   if(options.body!==undefined) headers["Content-Type"]="application/json";
   const response=await fetch(BELLA_DATA_API+path,{method:options.method||"GET",credentials:"omit",cache:"no-store",headers,body:options.body===undefined?undefined:JSON.stringify(options.body)});
   const raw=await response.text();
