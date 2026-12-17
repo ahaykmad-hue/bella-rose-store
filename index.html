@@ -1309,7 +1309,7 @@ async function submitProductReview(event,productId){
  const button=event.submitter;if(button){button.disabled=true;button.textContent="…"}
  try{
   const photos=await Promise.all(files.map(compressReviewPhoto));
-  await window.bellaDataRequest("/product_reviews",{method:"POST",auth:!!window.bellaCurrentUser?.id,headers:{Prefer:"return=representation"},body:{product_id:productId,user_id:null,rating,comment:comment||null,moderation_status:"pending",photos}});
+  await window.bellaDataRequest("/rpc/bella_rose_submit_product_review",{method:"POST",auth:!!window.bellaCurrentUser?.id,body:{p_product_id:productId,p_rating:rating,p_comment:comment||null,p_photos:photos}});
   const product=items.find(x=>String(x.dbId)===String(productId));if(product)await openProductDetail(product.id);
   showCartAddedToast("Tu reseña está pendiente de aprobación.");
  }catch(error){console.error("ZINROM review submit:",error);alert("No se pudo enviar la reseña: "+(error.message||String(error)));if(button)button.disabled=false}
