@@ -273,6 +273,15 @@ body.rtl #cart .cartline-price{margin-left:0;margin-right:auto}
 .zinrom-bottom-nav button{color:#292326!important;font-weight:600}
 .zinrom-bottom-nav button span{color:#70424f!important}
 .zinrom-category-tab:focus-visible,.zinrom-category-product:focus-visible,.zinrom-bottom-nav button:focus-visible{outline:2px solid #70424f;outline-offset:2px}
+/* Reparación de capas de navegación y contraste del perfil */
+.overlay{z-index:90!important}
+.account-overlay{z-index:90!important}
+.account-panel{background:#fff!important;color:#292326!important}
+.account-panel .account-feature-card,.account-panel .account-shortcut,.account-panel .account-card{color:#292326!important;background:#fff!important;border-color:#c9b8b1!important}
+.account-panel .account-feature-card b,.account-panel .account-shortcut,.account-panel .account-card b,.account-panel .panel-heading h2{color:#292326!important}
+.account-panel .account-feature-icon,.account-panel .account-shortcut span{color:#70424f!important}
+.account-panel .account-message,.account-panel .account-detail,.account-panel p,.account-panel .account-card span{color:#514047!important}
+.account-panel .account-feature-card{font-weight:600}
 </style>
 <style>
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 24px;padding:5px;background:#f7f0f1;border:1px solid #eadadd;border-radius:14px}
@@ -1166,9 +1175,9 @@ const catKeys={ "Maquillaje":"makeup","Cuidado facial":"face","Cabello":"hair","
 let zinromSelectedCategory='';
 function zinromBottomText(key){const t={es:{home:'Inicio',categories:'Categorías',you:'Tú',cart:'Cesta',empty:'No hay productos en esta categoría.'},fr:{home:'Accueil',categories:'Catégories',you:'Vous',cart:'Panier',empty:'Aucun produit dans cette catégorie.'},ar:{home:'الرئيسية',categories:'الفئات',you:'حسابك',cart:'السلة',empty:'لا توجد منتجات في هذه الفئة.'},en:{home:'Home',categories:'Categories',you:'You',cart:'Cart',empty:'No products in this category.'}};return (t[lang]||t.es)[key]}
 function updateZinromBottomLabels(){document.querySelectorAll('[data-zbottom]').forEach(el=>el.textContent=zinromBottomText(el.dataset.zbottom));const title=document.getElementById('zinromCategoryTitle');if(title)title.textContent=zinromBottomText('categories')}
-function zinromGoHome(){closeZinromCategories();document.getElementById('home')?.scrollIntoView({behavior:'smooth',block:'start'});}
-function zinromOpenAccount(){closeZinromCategories();openAccount();}
-function zinromOpenCart(){closeZinromCategories();toggleCart();}
+function zinromGoHome(){closeZinromCategories();document.getElementById('accountOverlay')?.classList.remove('open');document.getElementById('overlay')?.classList.remove('open');document.querySelector('.menu-overlay.open')?.classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+function zinromOpenAccount(){closeZinromCategories();document.getElementById('overlay')?.classList.remove('open');document.querySelector('.menu-overlay.open')?.classList.remove('open');openAccount();}
+function zinromOpenCart(){closeZinromCategories();document.getElementById('accountOverlay')?.classList.remove('open');document.querySelector('.menu-overlay.open')?.classList.remove('open');const cart=document.getElementById('overlay');if(cart)cart.classList.add('open');}
 function openZinromCategories(){const panel=document.getElementById('zinromCategoryOverlay');if(!panel)return;panel.classList.add('open');updateZinromBottomLabels();renderZinromCategories(zinromSelectedCategory||'')}
 function closeZinromCategories(){document.getElementById('zinromCategoryOverlay')?.classList.remove('open')}
 function renderZinromCategories(selected){const tabs=document.getElementById('zinromCategoryTabs'),products=document.getElementById('zinromCategoryProducts');if(!tabs||!products)return;const names=[...new Set([...(Array.isArray(categoryCache)?categoryCache.map(c=>c.name_es||c.name_fr||c.name_ar||c.name_en):[]),...items.map(p=>p.c).filter(Boolean)])].filter(Boolean).sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b)));if(!names.length){tabs.innerHTML='';products.textContent=zinromBottomText('empty');return}zinromSelectedCategory=names.includes(selected)?selected:names[0];tabs.innerHTML=names.map(name=>'<button type="button" class="zinrom-category-tab '+(name===zinromSelectedCategory?'active':'')+'" onclick="renderZinromCategories('+JSON.stringify(name).replace(/"/g,'&quot;')+')">'+escapeText(categoryLabel(name))+'</button>').join('');const list=items.filter(p=>p.c===zinromSelectedCategory);products.innerHTML=list.length?list.map(p=>{const name=productDisplayName(p),price=productDisplayPrice(p);return '<button type="button" class="zinrom-category-product" onclick="closeZinromCategories();openProductDetail('+Number(p.id)+')"><span class="zinrom-category-product-info"><b>'+escapeText(name)+'</b><small>'+Number(price||0)+' MAD</small></span><span class="zinrom-category-product-photo">'+(p.image?'<img src="'+escapeText(p.image)+'" alt="'+escapeText(name)+'">':escapeText(p.e||'◦'))+'</span></button>'}).join(''):'<p>'+zinromBottomText('empty')+'</p>'}
