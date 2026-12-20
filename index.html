@@ -278,6 +278,8 @@ body.rtl #cart .cartline-price{margin-left:0;margin-right:auto}
 /* Reparación de capas de navegación y contraste del perfil */
 .overlay{z-index:90!important}
 .account-overlay{z-index:90!important}
+/* Mantener visible y utilizable la navegación inferior al abrir Tú o Cesta */
+@media(max-width:760px){#overlay.account-overlay,.account-overlay,.overlay{bottom:76px!important}}
 .account-panel{background:#fff!important;color:#292326!important}
 .account-panel .account-feature-card,.account-panel .account-shortcut,.account-panel .account-card{color:#292326!important;background:#fff!important;border-color:#c9b8b1!important}
 .account-panel .account-feature-card b,.account-panel .account-shortcut,.account-panel .account-card b,.account-panel .panel-heading h2{color:#292326!important}
