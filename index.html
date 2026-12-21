@@ -1500,7 +1500,7 @@ async function submitCheckout(event){
  const message=`${copy.hello}\n\n${lines}\n\n${copy.total}: ${total} MAD\n${copy.payment}: ${paymentText}\n${copy.delivery}\n${copy.customer}: ${customer}\n${copy.phone}: ${phone}\n${copy.city}: ${city}\n${copy.address}: ${address}`;
  try{
   const orderItems=bag.map(x=>{const product=items.find(p=>p.id===x.id);if(!product?.dbId)throw new Error("CATALOG_PRODUCT_NOT_SYNCED");return {product_id:product.dbId,quantity:x.q,...(x.variantId?{variant_id:x.variantId}:{})}});
-  const result=await window.bellaDataRequest("/rpc/bella_rose_create_order",{method:"POST",body:{p_customer_name:customer,p_customer_phone:phone,p_delivery_address:address,p_city:city,p_language:lang,p_notes:null,p_items:orderItems,p_payment_method:paymentMethod,p_apply_wallet:!!document.getElementById("checkoutUseWallet")?.checked}});
+  const result=await window.bellaDataRequest("/rpc/bella_rose_create_order",{method:"POST",body:{p_customer_name:customer,p_customer_phone:phone,p_delivery_address:address,p_city:city,p_language:lang,p_notes:null,p_items:orderItems,p_payment_method:paymentMethod}});
   const orderNumber=result?.order_number||result?.data?.order_number||"";
   const walletDiscount=Number(result?.wallet_discount_mad||0),walletRemaining=Number(result?.total_mad??total);
   const whatsappMessage=message+(walletDiscount?"\n\nSaldo Zinrom aplicado: -"+walletDiscount.toFixed(2)+" MAD\nTotal pendiente de productos: "+walletRemaining.toFixed(2)+" MAD":"")+(orderNumber?"\n\nPedido ZINROM #"+orderNumber:"");
