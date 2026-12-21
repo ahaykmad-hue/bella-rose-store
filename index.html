@@ -1505,8 +1505,8 @@ async function submitCheckout(event){
   const walletDiscount=Number(result?.wallet_discount_mad||0),walletRemaining=Number(result?.total_mad??total);
   const whatsappMessage=message+(walletDiscount?"\n\nSaldo Zinrom aplicado: -"+walletDiscount.toFixed(2)+" MAD\nTotal pendiente de productos: "+walletRemaining.toFixed(2)+" MAD":"")+(orderNumber?"\n\nPedido ZINROM #"+orderNumber:"");
   const url="https://wa.me/212705082768?text="+encodeURIComponent(whatsappMessage);
-  bag=[];updateCart();await window.bellaLoadCatalog();if(window.bellaLoadCustomerData)await window.bellaLoadCustomerData();closeCheckout();document.getElementById("checkoutForm").reset();showOrderSuccess(orderNumber,walletDiscount,url);
-  if(document.getElementById("adminOverlay").classList.contains("open")){await window.bellaLoadOrders();renderAdmin(activeAdminTab)}
+  bag=[];updateCart();closeCheckout();document.getElementById("checkoutForm").reset();showOrderSuccess(orderNumber,walletDiscount,url);
+  try{await window.bellaLoadCatalog();if(window.bellaLoadCustomerData)await window.bellaLoadCustomerData();if(document.getElementById("adminOverlay").classList.contains("open")){await window.bellaLoadOrders();renderAdmin(activeAdminTab)}}catch(refreshError){console.warn("Pedido registrado; actualización secundaria pendiente",refreshError)}
  }catch(error){
   const msg=String(error.message||error);
   alert(lang==="fr"?"Commande non enregistrée : "+msg:lang==="ar"?"لم يتم تسجيل الطلب: "+msg:"No se pudo registrar el pedido: "+msg);
