@@ -288,6 +288,20 @@ body.rtl #cart .cartline-price{margin-left:0;margin-right:auto}
 .overlay{z-index:90!important}
 .account-overlay{z-index:90!important}
 
+/* Panel administrativo: pestañas y contenido ajustados al ancho disponible */
+.admin-shell,.admin-content{box-sizing:border-box;min-width:0;max-width:100%}
+.admin-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));width:100%;min-width:0;box-sizing:border-box}
+.admin-tabs button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.admin-content{width:100%;min-width:0;overflow-x:auto}
+.admin-content>*{max-width:100%}
+@media(max-width:760px){
+ .admin-shell{width:100%;max-width:100%;padding:12px;overflow-x:hidden}
+ .admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .admin-tabs button{width:100%;padding:10px 7px;font-size:12px}
+ .admin-content{width:100%;padding:10px}
+ .admin-form,.admin-grid{min-width:0;max-width:100%}
+}
+@media(max-width:360px){.admin-tabs{grid-template-columns:minmax(0,1fr)}}
 /* Perfil opaco y adaptable: ocultar por completo la rejilla de productos del fondo */
 .account-overlay{background:#fffaf7!important;}
 .account-overlay .account-panel{box-sizing:border-box;height:100%;max-height:100%;min-height:0;}
