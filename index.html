@@ -287,6 +287,11 @@ body.rtl #cart .cartline-price{margin-left:0;margin-right:auto}
 /* Reparación de capas de navegación y contraste del perfil */
 .overlay{z-index:90!important}
 .account-overlay{z-index:90!important}
+
+/* Perfil opaco y adaptable: ocultar por completo la rejilla de productos del fondo */
+.account-overlay{background:#fffaf7!important;}
+.account-overlay .account-panel{box-sizing:border-box;height:100%;max-height:100%;min-height:0;}
+@media(max-width:760px){.account-overlay{bottom:76px!important;}.account-overlay .account-panel{width:100%;padding-bottom:92px;}}
 /* Mantener visible y utilizable la navegación inferior al abrir Tú o Cesta */
 @media(max-width:760px){#overlay.account-overlay,.account-overlay,.overlay{bottom:76px!important}}
 .account-panel{background:#fff!important;color:#292326!important}
