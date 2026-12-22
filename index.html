@@ -333,6 +333,34 @@ body.rtl #cart .cartline-price{margin-left:0;margin-right:auto}
 .account-panel .account-message,.account-panel .account-detail,.account-panel p,.account-panel .account-card span{color:#514047!important}
 .account-panel .account-feature-card{font-weight:600}
 .zinrom-admin-dialog{position:fixed;inset:0;z-index:300;background:rgba(28,21,25,.62);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(3px)}.zinrom-admin-dialog-card{width:min(100%,460px);background:#fffaf7;border:1px solid #e8d8d0;border-radius:18px;padding:26px;box-shadow:0 22px 70px #170e1450;animation:zinromDialogIn .18s ease-out}.zinrom-admin-dialog-mark{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#f3e8d5;border:1px solid #dfc89f;color:#987747;font:22px Georgia,serif;margin-bottom:15px}.zinrom-admin-dialog-card{background:#fffdf9;border:1px solid #eadcc6;box-shadow:0 22px 70px rgba(62,45,29,.20)}.zinrom-admin-dialog-card h3{color:#493d32}.zinrom-admin-dialog-card p{color:#796d60}.zinrom-admin-dialog-actions button{border-radius:10px}.zinrom-admin-dialog-cancel{border:1px solid #e5dac9;background:#fffdf9;color:#786b5d}.zinrom-admin-dialog-confirm{border:1px solid #b99a65;background:linear-gradient(135deg,#c9ad7a,#aa8953);color:#fff}.zinrom-admin-dialog-confirm:hover{background:linear-gradient(135deg,#b99a65,#987747)}.zinrom-admin-dialog-card h3{font:25px Georgia,serif;color:#30252a;margin:0 0 9px}.zinrom-admin-dialog-card p{font-size:13px;line-height:1.65;color:#766970;margin:0 0 16px}.zinrom-admin-dialog-card textarea{display:block;width:100%;min-height:112px;resize:vertical;border:1px solid #d8c8c1;border-radius:10px;background:#fff;color:#30252a;padding:13px;font:14px Arial;outline:none}.zinrom-admin-dialog-card textarea:focus{border-color:#b5965c;box-shadow:0 0 0 3px #b5965c22}.zinrom-admin-dialog-error{min-height:19px;color:#a33d48;font-size:12px;padding-top:5px}.zinrom-admin-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}.zinrom-admin-dialog-actions button{border-radius:8px;padding:11px 16px;font-weight:600;font-size:13px;cursor:pointer}.zinrom-admin-dialog-cancel{border:1px solid #ded2cc;background:#fff;color:#51434a}.zinrom-admin-dialog-confirm{border:1px solid #382b31;background:#382b31;color:#fff}.zinrom-admin-dialog-confirm:hover{background:#51404a}@keyframes zinromDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:480px){.zinrom-admin-dialog-card{padding:21px;border-radius:16px}.zinrom-admin-dialog-card h3{font-size:22px}.zinrom-admin-dialog-actions button{flex:1}}
+
+/* Corrección definitiva del ancho útil en las vistas internas del administrador móvil */
+@media (max-width: 700px) {
+  #adminOverlay, #adminOverlay * { box-sizing: border-box; }
+  #adminOverlay { width:100%; max-width:100%; padding:0; overflow-x:hidden; }
+  #adminOverlay .admin-shell { width:100%; max-width:100%; min-width:0; margin:0; padding:12px; overflow-x:hidden; }
+  #adminOverlay #adminContent { display:block; width:100%; max-width:100%; min-width:0; padding:10px; overflow-x:hidden; }
+  #adminOverlay #adminContent > * { max-width:100%; min-width:0; }
+  #adminOverlay #adminContent table.admin-table { display:table; width:100% !important; min-width:0 !important; max-width:100% !important; table-layout:fixed !important; }
+  #adminOverlay #adminContent table.admin-table thead,
+  #adminOverlay #adminContent table.admin-table tbody,
+  #adminOverlay #adminContent table.admin-table tr { width:100%; max-width:100%; }
+  #adminOverlay #adminContent table.admin-table th,
+  #adminOverlay #adminContent table.admin-table td { min-width:0 !important; max-width:100%; padding:6px 3px; white-space:normal !important; overflow-wrap:anywhere; word-break:break-word; font-size:10px; line-height:1.35; }
+  #adminOverlay #adminContent .admin-form,
+  #adminOverlay #adminContent .admin-grid { width:100%; max-width:100%; min-width:0; }
+  #adminOverlay #adminContent .admin-form > *,
+  #adminOverlay #adminContent .admin-grid > * { min-width:0; max-width:100%; }
+  #adminOverlay #adminContent input,
+  #adminOverlay #adminContent select,
+  #adminOverlay #adminContent textarea,
+  #adminOverlay #adminContent button { max-width:100%; min-width:0; }
+  #adminOverlay #adminContent p,
+  #adminOverlay #adminContent label,
+  #adminOverlay #adminContent small,
+  #adminOverlay #adminContent span,
+  #adminOverlay #adminContent strong { overflow-wrap:anywhere; }
+}
 </style>
 <style>
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 24px;padding:5px;background:#f7f0f1;border:1px solid #eadadd;border-radius:14px}
