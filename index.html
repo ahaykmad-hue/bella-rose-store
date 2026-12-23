@@ -1471,10 +1471,33 @@ function productDetailText(key){return (productDetailCopy[lang]||productDetailCo
 function bellaSetDetailImage(src){const image=document.getElementById("bellaDetailMainImage");if(image)image.src=src}
 let zinromSelectedVariantId=null,zinromSelectedColorIndex=0,zinromVariantGroups=[];
 function getInitialAvailableVariant(product){return (product.variants||[]).find(v=>v.available!==false&&Number(v.stock)>0)||null}
-function renderVariantPicker(product){zinromVariantGroups=[];const map=new Map();(product.variants||[]).forEach(v=>{const key=String(v.color||"").toLowerCase();if(!map.has(key))map.set(key,{color:v.color,colorHex:v.colorHex||"#777777",variants:[]});map.get(key).variants.push(v)});zinromVariantGroups=[...map.values()];zinromSelectedColorIndex=Math.max(0,zinromVariantGroups.findIndex(g=>g.variants.some(v=>v.available!==false&&Number(v.stock)>0)));const first=zinromVariantGroups[zinromSelectedColorIndex]?.variants.find(v=>v.available!==false&&Number(v.stock)>0);zinromSelectedVariantId=first?.id||null;window.__zinromSelectedVariantId=zinromSelectedVariantId;return '<div class="zinrom-variant-picker"><div class="zinrom-option-heading">Color <small>Elige un color</small></div><div class="zinrom-color-options">'+zinromVariantGroups.map((g,i)=>{const ok=g.variants.some(v=>v.available!==false&&Number(v.stock)>0);return '<button type="button" class="zinrom-color-option '+(i===zinromSelectedColorIndex?'selected':'')+(ok?'':' unavailable')+'" '+(ok?'':'disabled')+' onclick="chooseVariantColor('+i+')" aria-label="'+escapeText(g.color)+'"><span class="zinrom-color-swatch" style="--swatch:'+escapeText(g.colorHex)+'"></span><span class="zinrom-color-name">'+escapeText(g.color)+'</span><span class="zinrom-color-mark">'+(ok?'✓':'×')+'</span></button>'}).join("")+'</div><div class="zinrom-option-heading">Talla <small>Selecciona una talla disponible</small></div><div id="zinromSizeOptions" class="zinrom-size-options">'+renderVariantSizeButtons()+'</div><p id="zinromVariantHint" class="zinrom-variant-hint">'+(zinromSelectedVariantId?'':'No hay combinaciones disponibles para este producto.')+'</p></div>'}
-function renderVariantSizeButtons(){const g=zinromVariantGroups[zinromSelectedColorIndex];if(!g)return '';return g.variants.map(v=>{const ok=v.available!==false&&Number(v.stock)>0;return '<button type="button" class="zinrom-size-option '+(String(v.id)===String(zinromSelectedVariantId)?'selected':'')+(ok?'':' unavailable')+'" '+(ok?'':'disabled')+' onclick="chooseVariantSize(\''+escapeText(v.id)+'\')">'+escapeText(v.size||"Única")+(ok?'':' <span>Agotada</span>')+'</button>'}).join("")}
-function chooseVariantColor(index){zinromSelectedColorIndex=index;const g=zinromVariantGroups[index];const first=g?.variants.find(v=>v.available!==false&&Number(v.stock)>0);zinromSelectedVariantId=first?.id||null;window.__zinromSelectedVariantId=zinromSelectedVariantId;const sizes=document.getElementById("zinromSizeOptions"),hint=document.getElementById("zinromVariantHint");if(sizes)sizes.innerHTML=renderVariantSizeButtons();if(hint)hint.textContent=first?"":"No hay tallas disponibles en este color.";document.querySelectorAll(".zinrom-color-option").forEach((b,i)=>b.classList.toggle("selected",i===index));const addButton=document.getElementById("bellaDetailAddButton");if(addButton)addButton.disabled=!first}
-function chooseVariantSize(id){const g=zinromVariantGroups[zinromSelectedColorIndex];const v=g?.variants.find(x=>String(x.id)===String(id));if(!v||v.available===false||Number(v.stock)<=0)return;zinromSelectedVariantId=v.id;window.__zinromSelectedVariantId=v.id;const sizes=document.getElementById("zinromSizeOptions");if(sizes)sizes.innerHTML=renderVariantSizeButtons();const addButton=document.getElementById("bellaDetailAddButton");if(addButton)addButton.disabled=false;const hint=document.getElementById("zinromVariantHint");if(hint)hint.textContent="Disponible";}
+function renderVariantPicker(product){
+ zinromVariantGroups=[];const map=new Map();
+ (product.variants||[]).forEach(v=>{const key=String(v.color||"").toLowerCase();if(!map.has(key))map.set(key,{color:v.color,colorHex:v.colorHex||"#777777",variants:[]});map.get(key).variants.push(v)});
+ zinromVariantGroups=[...map.values()];
+ zinromSelectedColorIndex=Math.max(0,zinromVariantGroups.findIndex(g=>g.variants.some(v=>v.available!==false&&Number(v.stock)>0)));
+ const first=zinromVariantGroups[zinromSelectedColorIndex]?.variants.find(v=>v.available!==false&&Number(v.stock)>0);
+ zinromSelectedVariantId=first?.id||null;window.__zinromSelectedVariantId=zinromSelectedVariantId;
+ const labels=lang==="en"?{color:"Colour",chooseColor:"Choose a colour",size:"Size",chooseSize:"Choose an available size",units:"units available",unit:"unit available",none:"No combinations are currently available."}:lang==="fr"?{color:"Couleur",chooseColor:"Choisissez une couleur",size:"Taille",chooseSize:"Choisissez une taille disponible",units:"unités disponibles",unit:"unité disponible",none:"Aucune combinaison disponible pour le moment."}:lang==="ar"?{color:"اللون",chooseColor:"اختر اللون",size:"المقاس",chooseSize:"اختر مقاساً متاحاً",units:"وحدات متاحة",unit:"وحدة متاحة",none:"لا توجد خيارات متاحة حالياً."}:{color:"Color",chooseColor:"Elige un color",size:"Talla",chooseSize:"Selecciona una talla disponible",units:"unidades disponibles",unit:"unidad disponible",none:"No hay combinaciones disponibles actualmente."};
+ const total=zinromVariantGroups.reduce((sum,g)=>sum+g.variants.reduce((n,v)=>n+(v.available!==false?Math.max(0,Number(v.stock)||0):0),0),0);
+ return '<div class="zinrom-variant-picker"><div class="zinrom-variant-total">'+total+' '+(total===1?labels.unit:labels.units)+'</div><div class="zinrom-option-heading">'+labels.color+' <small>'+labels.chooseColor+'</small></div><div class="zinrom-color-options">'+zinromVariantGroups.map((g,i)=>{const count=g.variants.reduce((n,v)=>n+(v.available!==false?Math.max(0,Number(v.stock)||0):0),0),ok=count>0;return '<button type="button" class="zinrom-color-option '+(i===zinromSelectedColorIndex?'selected ':'')+(ok?'':'unavailable')+'" '+(ok?'':'disabled')+' onclick="chooseVariantColor('+i+')" aria-label="'+escapeText(g.color)+' · '+count+'"><span class="zinrom-color-swatch" style="--swatch:'+escapeText(g.colorHex)+'"></span><span class="zinrom-color-name">'+escapeText(g.color)+'</span><span class="zinrom-color-count">'+count+'</span></button>'}).join("")+'</div><div class="zinrom-option-heading">'+labels.size+' <small>'+labels.chooseSize+'</small></div><div id="zinromSizeOptions" class="zinrom-size-options">'+renderVariantSizeButtons()+'</div><p id="zinromVariantHint" class="zinrom-variant-hint">'+(zinromSelectedVariantId?'':' '+labels.none)+'</p></div>';
+}
+function renderVariantSizeButtons(){
+ const g=zinromVariantGroups[zinromSelectedColorIndex];if(!g)return '';
+ const out=lang==="en"?"left":lang==="ar"?"متاح":lang==="fr"?"disponible":"disponible";
+ return g.variants.map(v=>{const count=v.available!==false?Math.max(0,Number(v.stock)||0):0,ok=count>0;return '<button type="button" class="zinrom-size-option '+(String(v.id)===String(zinromSelectedVariantId)?'selected ':'')+(ok?'':'unavailable')+'" '+(ok?'':'disabled')+' onclick="chooseVariantSize(\''+escapeText(v.id)+'\')">'+escapeText(v.size||"Única")+'<span class="zinrom-size-stock">'+(ok?count+' '+out:(lang==="en"?"Out of stock":lang==="fr"?"Épuisé":lang==="ar"?"نفد المخزون":"Agotado"))+'</span></button>'}).join("");
+}
+function chooseVariantColor(index){
+ zinromSelectedColorIndex=index;const g=zinromVariantGroups[index],first=g?.variants.find(v=>v.available!==false&&Number(v.stock)>0);zinromSelectedVariantId=first?.id||null;window.__zinromSelectedVariantId=zinromSelectedVariantId;
+ const sizes=document.getElementById("zinromSizeOptions"),hint=document.getElementById("zinromVariantHint");if(sizes)sizes.innerHTML=renderVariantSizeButtons();
+ if(hint)hint.textContent=first?(lang==="en"?"Choose a size.":lang==="fr"?"Choisissez une taille.":lang==="ar"?"اختر المقاس.":"Elige una talla."):(lang==="en"?"No sizes available in this colour.":lang==="fr"?"Aucune taille disponible dans cette couleur.":lang==="ar"?"لا توجد مقاسات متاحة بهذا اللون.":"No hay tallas disponibles en este color.");
+ document.querySelectorAll(".zinrom-color-option").forEach((b,i)=>b.classList.toggle("selected",i===index));const addButton=document.getElementById("bellaDetailAddButton");if(addButton)addButton.disabled=!first;
+}
+function chooseVariantSize(id){
+ const g=zinromVariantGroups[zinromSelectedColorIndex],v=g?.variants.find(x=>String(x.id)===String(id));if(!v||v.available===false||Number(v.stock)<=0)return;
+ zinromSelectedVariantId=v.id;window.__zinromSelectedVariantId=v.id;const sizes=document.getElementById("zinromSizeOptions");if(sizes)sizes.innerHTML=renderVariantSizeButtons();
+ const addButton=document.getElementById("bellaDetailAddButton");if(addButton)addButton.disabled=false;const hint=document.getElementById("zinromVariantHint");if(hint)hint.textContent=lang==="en"?v.stock+" available":lang==="fr"?v.stock+" disponibles":lang==="ar"?v.stock+" متاح":"Quedan "+v.stock+" unidades.";
+}
 async function openProductDetail(id,fromFavorites=false,fromPromo=false){
  const detailRequestId=window.__zenoriumDetailRequestId=(window.__zenoriumDetailRequestId||0)+1;
  const product=items.find(x=>String(x.id)===String(id));if(!product)return;
@@ -2110,6 +2133,18 @@ body.rtl .zinrom-return-success{text-align:center;direction:rtl}
 .return-photo-picker .return-photo-choose{flex:0 0 auto;padding:10px 13px;border:0;border-radius:7px;background:#382b31;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
 .return-photo-picker #returnPhotoName{color:#51454b;font-size:13px;overflow-wrap:anywhere}
 .return-photo-picker input:focus-visible+.return-photo-choose{outline:3px solid #b99aa7;outline-offset:3px}
+</style>
+
+<style id="zinrom-variant-stock-polish">
+.zinrom-variant-picker{border-color:#e5d9df;background:linear-gradient(145deg,#fffdfd,#faf6f8);box-shadow:0 8px 22px #4a26300a}
+.zinrom-variant-total{display:inline-flex;align-items:center;margin:0 0 15px;padding:7px 12px;border:1px solid #cfe3d4;border-radius:999px;background:#f1faf3;color:#28623c;font-size:12px;font-weight:700}
+.zinrom-color-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:#f2edf0;color:#62515a;font-size:10px;font-weight:700}
+.zinrom-color-option.unavailable .zinrom-color-count{background:#f2eeee;color:#8b777d}
+.zinrom-size-option{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px}
+.zinrom-size-option .zinrom-size-stock{font-size:9px;font-weight:500;color:#39734d;text-decoration:none;white-space:nowrap}
+.zinrom-size-option.unavailable .zinrom-size-stock{color:#986b70}
+.zinrom-size-option.unavailable{text-decoration:none}
+body.rtl .zinrom-variant-picker{text-align:right;direction:rtl}
 </style>
 </body></html>
 <style id="zinrom-variant-selector-ui">
