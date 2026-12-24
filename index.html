@@ -1852,9 +1852,9 @@ window.bellaLoadCustomerData=async function(){
 window.bellaPersistProduct=async function(p){
   const id=Number(p.id);const payload={name:p.n,slug:(p.n||("producto-"+id)).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+id,description:p.d||"",category:p.c,sku:"BR-"+id,price_mad:Number(p.p)||0,cost_mad:Number(p.cost)||0,compare_at_price_mad:Number(p.salePrice)>0?Number(p.salePrice):null,stock_quantity:Number(p.stock)||0,variants:Array.isArray(p.variants)?p.variants:[],low_stock_threshold:Number(p.lowStockThreshold)||3,image_url:p.image||null,is_active:true,is_featured:true,name_es:p.n,name_fr:p.fr,name_ar:p.ar,name_en:p.en||null,description_es:p.d,description_fr:p.df,description_ar:p.da,description_en:p.de||null,category_es:p.c,category_fr:p.c,category_ar:p.c,category_en:p.ce||p.c,gallery_urls:Array.isArray(p.gallery)?p.gallery:[]};
   if(p.dbId) return window.bellaUpdateProduct(p.dbId,payload);
-  return window.bellaDataRequest("/products?on_conflict=sku",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:payload});
+  return window.bellaDataRequest("/products?on_conflict=sku",{method:"POST",auth:true,headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:payload});
 };
-window.bellaUpdateProduct=async function(id,payload){return window.bellaDataRequest("/products?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=representation"},body:payload})};
+window.bellaUpdateProduct=async function(id,payload){return window.bellaDataRequest("/products?id=eq."+encodeURIComponent(id),{method:"PATCH",auth:true,headers:{Prefer:"return=representation"},body:payload})};
 window.bellaDeleteProduct=async function(id){return window.bellaUpdateProduct(id,{is_active:false})};
 window.bellaUpdateOrderStatus=async function(order,status){return window.bellaDataRequest("/orders?id=eq."+encodeURIComponent(order.dbId),{method:"PATCH",headers:{Prefer:"return=representation"},body:{status:status==="completed"?"delivered":status,updated_at:new Date().toISOString()}})};
 window.bellaCheckAdminAccess = async function(user) {
