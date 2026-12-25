@@ -28,6 +28,7 @@
   function driverLabel(key) {
     const words = {
       title:["Panel del repartidor","Espace livreur","Driver panel","لوحة الموزع"], overview:["Resumen de actividad","Vue d’ensemble","Activity overview","ملخص النشاط"], ordersSection:["Gestión de pedidos","Gestion des commandes","Order management","إدارة الطلبات"],
+      language:["Idioma","Langue","Language","اللغة"],
       assigned:["Pedidos asignados","Commandes attribuées","Assigned orders","الطلبات المخصصة"],
       empty:["No tienes pedidos asignados.","Aucune commande ne vous est attribuée.","No orders are assigned to you.","لا توجد طلبات مخصصة لك."],
       customer:["Cliente","Client","Customer","العميل"],
@@ -71,12 +72,12 @@
       <style>
         #accountContent[data-driver-panel="true"]{color:#263445;padding-bottom:18px}
         #accountContent[data-driver-panel="true"] *{box-sizing:border-box}
-        .zd-welcome{position:relative;overflow:hidden;padding:22px 20px;border-radius:18px;background:linear-gradient(125deg,#183b56 0%,#245b70 58%,#287d82 100%);color:#fff;margin:4px 0 16px;box-shadow:0 10px 26px #173b5626}
+        .zd-welcome{position:relative;overflow:hidden;padding:18px 20px 20px;border-radius:18px;background:linear-gradient(125deg,#183b56 0%,#245b70 58%,#287d82 100%);color:#fff;margin:4px 0 16px;box-shadow:0 10px 26px #173b5626}
         .zd-welcome:after{content:"";position:absolute;width:150px;height:150px;border:22px solid #ffffff12;border-radius:50%;right:-48px;top:-65px}
         .zd-welcome small{display:block;color:#c8e6e8;font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
-        .zd-welcome h3{position:relative;z-index:1;margin:8px 0 7px;font:700 23px Arial,sans-serif;color:#fff!important;line-height:1.2}
-        .zd-welcome p{position:relative;z-index:1;margin:0;color:#e6f1f4;font-size:13px;line-height:1.55;max-width:440px}
-        .zd-section-label{margin:18px 0 9px;color:#607080;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+        .zd-welcome h3{display:none}
+        .zd-welcome p{position:relative;z-index:1;margin:0;color:#fff!important;font-size:14px;font-weight:650;line-height:1.6;max-width:440px;text-shadow:0 1px 2px #102d3b80}
+        .zd-language-label{display:block;position:relative;z-index:2;margin:15px 0 6px;color:#e7f4f6;font-size:11px;font-weight:700}.zd-language{position:relative;z-index:2;width:100%;max-width:230px;min-height:40px;border:1px solid #b7d7dc;border-radius:9px;padding:8px 11px;background:#fff;color:#183b56;font:600 13px Arial,sans-serif}.zd-section-label{margin:15px 0 9px;color:#607080;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
         .zd-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 17px}
         .zd-stat{min-width:0;padding:13px 14px;border:1px solid #e1e8ed;border-radius:13px;background:#fff;text-align:left;box-shadow:0 3px 12px #1b35430a}
         .zd-stat b{display:block;font-size:25px;line-height:1.1;color:#183b56}
@@ -98,7 +99,7 @@
         @media(min-width:600px){.zd-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.zd-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
         @media(max-width:360px){.zd-stats,.zd-tabs{gap:6px}.zd-stat{padding:11px}.zd-tabs button{padding:10px 9px;font-size:11px}}
       </style>
-      <section class="zd-welcome"><small>ZINROM · REPARTO</small><h3>${driverLabel("title")}</h3><p>${driverLabel("intro")}</p></section>
+      <section class="zd-welcome"><small>ZINROM · REPARTO</small><p>${driverLabel("intro")}</p><label class="zd-language-label" for="zdLanguage">${driverLabel("language")}</label><select id="zdLanguage" class="zd-language"><option value="es">Español</option><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></section>
       <div class="zd-section-label">${driverLabel("overview")}</div>
       <div class="zd-stats" id="zdStats" aria-live="polite"></div>
       <div class="zd-section-label">${driverLabel("ordersSection")}</div>
@@ -110,6 +111,14 @@
       </div>
       <div id="zinromDriverOrders" aria-live="polite" class="zd-orders">${driverLabel("loading")}</div>
       <button type="button" class="account-primary" id="zinromDriverLogout" style="width:100%;margin:18px 0 8px">${driverLabel("logout")}</button>`;
+    const languageSelect=host.querySelector("#zdLanguage");
+    if(languageSelect){
+      languageSelect.value=window.lang||"es";
+      languageSelect.addEventListener("change",()=>{
+        if(typeof window.setLang==="function") window.setLang(languageSelect.value);
+        window.openDriverPanel();
+      });
+    }
     host.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
       driverOrdersFilter=button.dataset.filter;
       host.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
