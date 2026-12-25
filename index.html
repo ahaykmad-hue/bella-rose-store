@@ -2283,3 +2283,64 @@ body.rtl .zinrom-variant-picker{text-align:right;direction:rtl}
   }
 }
 </style>
+
+
+<style id="zinrom-detail-photo-and-text-balance">
+/* En detalle: conservar el encuadre completo y recuperar márgenes legibles */
+@media(max-width:650px){
+  #favoriteProductOverlay .favorite-product-panel{
+    padding:18px!important;
+    box-sizing:border-box!important;
+    overflow-x:hidden!important;
+  }
+  #favoriteProductOverlay .favorite-product-panel>.collection-head{
+    margin:0 0 18px!important;
+  }
+  #favoriteProductOverlay #favoriteProductContent{
+    width:100%!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  #favoriteProductOverlay #favoriteProductContent .bella-detail-main{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:15px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  #favoriteProductOverlay #favoriteProductContent .bella-detail-main>div{
+    min-width:0!important;
+    width:100%!important;
+  }
+  #favoriteProductOverlay #favoriteProductContent .favorite-product-image{
+    width:calc(100% + 36px)!important;
+    max-width:calc(100% + 36px)!important;
+    height:clamp(250px,72vw,360px)!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0 -18px!important;
+    padding:0!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  #favoriteProductOverlay #favoriteProductContent .favorite-product-image img{
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    object-fit:contain!important;
+    object-position:center!important;
+  }
+  #favoriteProductOverlay #favoriteProductContent .bella-detail-info{
+    width:100%!important;
+    min-width:0!important;
+    padding:0!important;
+    margin:0!important;
+    overflow-wrap:anywhere!important;
+  }
+}
+</style>
