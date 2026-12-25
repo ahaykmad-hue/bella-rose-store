@@ -256,17 +256,18 @@
       const groupAddress=group.orders.find(o=>o.delivery_address||o.city);
       if(groupPhone){const p=document.createElement("p");p.textContent=driverLabel("phone")+": "+groupPhone;wrapper.appendChild(p)}
       if(groupAddress){const p=document.createElement("p");p.textContent=driverLabel("address")+": "+[groupAddress.delivery_address,groupAddress.city].filter(Boolean).join(", ");wrapper.appendChild(p)}
-      const action=document.createElement("button");action.type="button";action.className="zd-order-action";
-      if(eligibleDeparture.length){
-        action.textContent=driverLabel("departure")+" · "+eligibleDeparture.length;
-        action.addEventListener("click",()=>window.confirmZinromDriverCustomerAction(group,"departure",action));
-      } else if(eligibleDelivery.length){
-        action.textContent=driverLabel("delivered")+" · "+eligibleDelivery.length;
-        action.addEventListener("click",()=>window.confirmZinromDriverCustomerAction(group,"delivery",action));
-      } else {
-        action.disabled=true;action.textContent=driverLabel("deliveredState");action.setAttribute("aria-disabled","true");
-      }
-      wrapper.appendChild(action);
+      const departureButton=document.createElement("button");departureButton.type="button";departureButton.className="zd-order-action";
+      departureButton.textContent=driverLabel("departure")+" · "+eligibleDeparture.length;
+      departureButton.disabled=!eligibleDeparture.length;
+      if(eligibleDeparture.length) departureButton.addEventListener("click",()=>window.confirmZinromDriverCustomerAction(group,"departure",departureButton));
+      else {departureButton.setAttribute("aria-disabled","true");departureButton.title=driverLabel("noEligibleOrders")}
+      wrapper.appendChild(departureButton);
+      const deliveryButton=document.createElement("button");deliveryButton.type="button";deliveryButton.className="zd-order-action";
+      deliveryButton.textContent=driverLabel("delivered")+" · "+eligibleDelivery.length;
+      deliveryButton.disabled=!eligibleDelivery.length;
+      if(eligibleDelivery.length) deliveryButton.addEventListener("click",()=>window.confirmZinromDriverCustomerAction(group,"delivery",deliveryButton));
+      else {deliveryButton.setAttribute("aria-disabled","true");deliveryButton.title=driverLabel("noEligibleOrders")}
+      wrapper.appendChild(deliveryButton);
       group.orders.forEach(order=>{
         const card=document.createElement("article");card.className="zd-order";
         const status=String(order.status||"").toLowerCase();
