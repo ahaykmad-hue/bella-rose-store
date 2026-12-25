@@ -8,16 +8,18 @@
       const allowed = await originalCheck(user);
       window.bellaIsDriver = false;
       if (user?.id && !window.bellaIsAdmin && !window.bellaIsCollaborator) {
-        // La columna role del perfil es la fuente principal de clasificación.
-        // driver_permissions queda como comprobación secundaria del acceso activo.
         try {
-          const profiles = await window.bellaDataRequest("/profiles?select=role&user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
-          const isDriverRole = Array.isArray(profiles) && profiles.some(x => x.role === "driver");
-          if (isDriverRole) {
-            const permissions = await window.bellaDataRequest("/driver_permissions?select=is_active,access_status&user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
-            window.bellaIsDriver = Array.isArray(permissions) && permissions.some(x => x.is_active === true && (x.access_status === "active" || !x.access_status));
-          }
+          // RPC SECURITY DEFINER valida rol + acceso activo usando auth.uid().
+          // Evita depender de lecturas RLS directas a perfiles/permisos.
+          const active = await window.bellaDataRequest("/rpc/bella_rose_is_active_driver", {method:"POST", body:{}});
+          window.bellaIsDriver = active === true;
         } catch (e) { console.warn("Zinrom driver access check:", e); }
+      }
+      // activateUser permite continuar tras unos segundos aunque esta comprobación
+      // siga pendiente. Si termina después de renderAccount(), abrir aquí el panel.
+      if (window.bellaIsDriver && window.bellaCurrentUser?.id === user?.id) {
+        window.closeAccount?.();
+        await window.openDriverPanel?.();
       }
       return !!(allowed || window.bellaIsDriver);
     };
