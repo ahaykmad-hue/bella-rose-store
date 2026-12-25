@@ -490,6 +490,7 @@
     window.renderAdmin = function(tab,...args) {
       const result = originalRenderAdmin.call(this,tab,...args);
       if (tab === "orders" && window.bellaIsAdmin) injectDriverAssignments();
+      if (tab === "drivers" && window.bellaIsAdmin) openAdminDrivers().catch(error => alert("No se pudo abrir la gestión de repartidores: " + (error.message || String(error))));
       return result;
     };
   }
