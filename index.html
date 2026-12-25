@@ -1058,6 +1058,15 @@ body.rtl #adminOverlay .admin-top:after{right:auto;left:-42px}
 }
 </style>
 </style></style>
+<style id="zinrom-admin-global-search-style">
+.zinrom-admin-global-search{margin:0 0 20px;padding:16px;border:1px solid #dce7e5;border-radius:15px;background:linear-gradient(135deg,#f8fbfa,#edf5f3);color:#183b45}
+.zinrom-admin-search-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}.zinrom-admin-search-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#dcece9;color:#1d6670;font-size:28px;line-height:1}.zinrom-admin-search-heading strong,.zinrom-admin-search-heading small{display:block}.zinrom-admin-search-heading strong{font-size:14px}.zinrom-admin-search-heading small{margin-top:3px;color:#647b7d;font-size:11px}
+.zinrom-admin-search-controls{display:grid;grid-template-columns:minmax(125px,.32fr) minmax(0,1fr) 44px;gap:8px}.zinrom-admin-search-controls select,.zinrom-admin-search-controls input{width:100%;min-width:0;min-height:43px;padding:9px 11px;border:1px solid #c9d9d7;border-radius:9px;background:#fff;color:#183b45;font:13px Arial,sans-serif}.zinrom-admin-search-controls button{border:0;border-radius:9px;background:#1d6670;color:#fff;font-size:25px;cursor:pointer}
+.zinrom-admin-search-results{margin-top:12px;padding:12px;border:1px solid #dce7e5;border-radius:11px;background:#fff}.zinrom-admin-search-result-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px;overflow-wrap:anywhere}.zinrom-admin-search-result-head span{font-size:12px;color:#587276}.zinrom-admin-search-order{padding:11px 0;border-top:1px solid #e8efed}.zinrom-admin-search-order>div,.zinrom-admin-search-order footer{display:flex;justify-content:space-between;gap:10px;align-items:center}.zinrom-admin-search-order>div span,.zinrom-admin-search-order p small{font-size:11px;color:#647b7d}.zinrom-admin-search-order p{margin:6px 0}.zinrom-admin-search-order footer strong{white-space:nowrap;color:#183b45}
+#adminOverlay.collaborator-mode .zinrom-admin-global-search{display:none!important}
+@media(max-width:700px){.zinrom-admin-global-search{padding:12px;margin-bottom:14px}.zinrom-admin-search-controls{grid-template-columns:minmax(0,1fr) 42px}.zinrom-admin-search-controls select{grid-column:1/-1}.zinrom-admin-search-controls input{grid-column:1}.zinrom-admin-search-controls button{grid-column:2;grid-row:2}.zinrom-admin-search-results{padding:9px}.zinrom-admin-search-order>div{align-items:flex-start;flex-direction:column;gap:3px}}
+body.rtl .zinrom-admin-search-result-head,body.rtl .zinrom-admin-search-order,body.rtl .zinrom-admin-search-order footer{direction:rtl}
+</style>
 </head>
 <body>
 <header><nav><div class="brand-menu-stack"><img class="zenorium-mark header-mark" src="zenorium-mark.svg" alt="ZENROM"><button class="icon-btn menu-toggle" type="button" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"></div></nav><div class="zinrom-header-search"><div class="shop-search"><input id="productSearch" type="search" placeholder="Buscar productos…" onfocus="showCategoryFilters()" oninput="searchProducts(this.value)" aria-label="Buscar productos"><button type="button" onclick="showCategoryFilters();focusShopSearch()" aria-label="Buscar productos" title="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button></div><button type="button" class="zinrom-filter-toggle" id="zinromFilterToggle" onclick="toggleAdvancedFilters()">⚙ Filtros</button></div><div id="zinromAdvancedFilters" class="zinrom-advanced-filters" hidden><label><span id="zinromFilterCategoryLabel">Categoría</span><select id="zinromFilterCategory" onchange="applyAdvancedFilters()"><option value="all">Todas las categorías</option></select></label><label><span id="zinromMinPriceLabel">Precio mínimo (MAD)</span><input id="zinromMinPrice" type="number" min="0" step="0.01" oninput="applyAdvancedFilters()" placeholder="0"></label><label><span id="zinromMaxPriceLabel">Precio máximo (MAD)</span><input id="zinromMaxPrice" type="number" min="0" step="0.01" oninput="applyAdvancedFilters()" placeholder="Sin límite"></label><label><span id="zinromAvailabilityLabel">Disponibilidad</span><select id="zinromAvailability" onchange="applyAdvancedFilters()"><option value="all">Todos</option><option value="available">Disponibles</option><option value="unavailable">Agotados</option></select></label><label class="zinrom-offers-filter"><input id="zinromOffersOnly" type="checkbox" onchange="applyAdvancedFilters()"><span id="zinromOffersOnlyLabel">Solo ofertas</span></label><button type="button" class="admin-action" id="zinromClearFilters" onclick="clearAdvancedFilters()">Limpiar filtros</button></div></header>
@@ -1084,6 +1093,11 @@ body.rtl #adminOverlay .admin-top:after{right:auto;left:-42px}
 <div class="admin-overlay" id="adminOverlay"><div class="admin-shell">
  <div class="admin-top"><div class="admin-brand-wrap"><img class="zenorium-mark admin-mark" src="zenorium-mark.svg" alt="ZENROM"></div><div class="admin-role-title"><small>ZINROM · ESPACIO DE TRABAJO</small><strong id="adminPanelRoleTitle">Panel administrativo</strong></div><div class="admin-nav-actions"><label class="admin-collaborator-language" id="adminCollaboratorLanguageControl" aria-label="Idioma"><select id="adminCollaboratorLanguage" aria-label="Idioma" onchange="setLang(this.value)"><option value="es">ES</option><option value="fr">FR</option><option value="ar">AR</option><option value="en">EN</option></select></label></div><button class="admin-nav-btn primary-nav" id="adminBackBtn" onclick="closeAdmin()">← <span id="adminBackText">Volver a la tienda</span></button><button class="admin-nav-btn logout-nav" id="adminLogoutBtn" onclick="customerLogout()">Cerrar sesión</button></div>
  <div class="admin-home" id="adminHome">
+  <section class="zinrom-admin-global-search" aria-label="Búsqueda de clientes">
+   <div class="zinrom-admin-search-heading"><span class="zinrom-admin-search-icon" aria-hidden="true">⌕</span><div><strong>Buscar en la gestión</strong><small>Encuentra rápidamente el historial de un cliente</small></div></div>
+   <div class="zinrom-admin-search-controls"><select id="zinromAdminSearchFilter" aria-label="Filtrar búsqueda"><option value="email">Correo electrónico</option><option value="phone">Teléfono</option><option value="name">Nombre del cliente</option><option value="order">Número de pedido</option></select><input id="zinromAdminSearchQuery" type="search" placeholder="Escribe un correo electrónico…" autocomplete="off" onkeydown="if(event.key==='Enter')runZinromAdminSearch()"><button type="button" onclick="runZinromAdminSearch()" aria-label="Buscar"><span aria-hidden="true">⌕</span></button></div>
+   <div id="zinromAdminSearchResults" class="zinrom-admin-search-results" hidden aria-live="polite"></div>
+  </section>
   <div class="admin-grid">
    <div class="admin-stat"><small id="ordersStatLabel">Pedidos recibidos</small><strong id="statOrders">0</strong></div>
    <div class="admin-stat"><small id="pendingStatLabel">Pendientes</small><strong id="statPending">0</strong></div>
@@ -1762,6 +1776,27 @@ async function submitCheckout(event){
  }
 }
 function getOrders(){return ordersCache}
+async function runZinromAdminSearch(){
+ if(window.bellaIsAdmin!==true)return;
+ const field=document.getElementById("zinromAdminSearchQuery"),filter=document.getElementById("zinromAdminSearchFilter"),box=document.getElementById("zinromAdminSearchResults");
+ if(!field||!filter||!box)return;
+ const query=field.value.trim().toLowerCase();
+ if(!query){box.hidden=false;box.innerHTML='<p>'+({fr:"Saisissez une valeur à rechercher.",en:"Enter something to search.",ar:"أدخل قيمة للبحث عنها."}[lang]||"Escribe un dato para buscar.")+'</p>';return}
+ box.hidden=false;box.innerHTML='<p>'+({fr:"Recherche…",en:"Searching…",ar:"جارٍ البحث…"}[lang]||"Buscando…")+'</p>';
+ try{
+  await window.bellaLoadOrders();
+  const key=filter.value;
+  const rows=getOrders().filter(o=>{
+   const value=key==="email"?o.email:key==="phone"?o.phone:key==="name"?o.customer:o.id;
+   return String(value||"").toLowerCase().includes(query);
+  }).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  const labels={es:{none:"No se encontraron registros para esta búsqueda.",orders:"pedidos encontrados",items:"Artículos"},fr:{none:"Aucun enregistrement trouvé.",orders:"commandes trouvées",items:"Articles"},en:{none:"No records found for this search.",orders:"orders found",items:"Items"},ar:{none:"لم يتم العثور على سجلات لهذا البحث.",orders:"طلبات",items:"المنتجات"}};
+  const l=labels[lang]||labels.es;
+  if(!rows.length){box.innerHTML='<p>'+l.none+'</p>';return}
+  const email=key==="email"?query:(rows[0].email||"—");
+  box.innerHTML='<div class="zinrom-admin-search-result-head"><strong>'+escapeText(email)+'</strong><span>'+rows.length+' '+l.orders+'</span></div>'+rows.map(o=>'<article class="zinrom-admin-search-order"><div><b>#'+escapeText(o.id)+'</b><span>'+escapeText(new Date(o.date||0).toLocaleString(lang==="ar"?"ar":lang==="fr"?"fr":lang==="en"?"en":"es"))+'</span></div><p>'+escapeText(o.customer||"—")+' · '+escapeText(o.phone||"—")+'</p><p><small>'+l.items+': '+escapeText((o.items||[]).map(x=>x.name+" × "+Number(x.qty||0)).join(", ")||"—")+'</small></p><footer><span class="status">'+escapeText(orderStatusLabel(o.status))+'</span><strong>'+Number(o.total||0).toFixed(2)+' MAD</strong></footer></article>').join("");
+ }catch(error){box.innerHTML='<p>'+escapeText(error.message||String(error))+'</p>'}
+}
 async function loadProductReviews(){if(window.bellaIsAdmin!==true)throw new Error("Acceso reservado al administrador.");const rows=await window.bellaDataRequest("/product_reviews?select=id,product_id,rating,comment,photos,created_at,moderation_status&order=created_at.desc");reviewCache=Array.isArray(rows)?rows:[];return reviewCache}
 async function setProductReviewStatus(id,status){if(window.bellaIsAdmin!==true)return;if(!["approved","rejected"].includes(status))return;try{await window.bellaDataRequest("/product_reviews?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=representation"},body:{moderation_status:status}});await loadProductReviews();renderAdmin("reviews")}catch(error){alert(error.message||String(error))}}
 function saveProducts(){localStorage.setItem("bellaRoseProducts",JSON.stringify(items))}
