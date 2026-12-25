@@ -15,12 +15,6 @@
           window.bellaIsDriver = active === true;
         } catch (e) { console.warn("Zinrom driver access check:", e); }
       }
-      // activateUser permite continuar tras unos segundos aunque esta comprobación
-      // siga pendiente. Si termina después de renderAccount(), abrir aquí el panel.
-      if (window.bellaIsDriver && window.bellaCurrentUser?.id === user?.id) {
-        window.closeAccount?.();
-        await window.openDriverPanel?.();
-      }
       return !!(allowed || window.bellaIsDriver);
     };
   }
@@ -61,6 +55,10 @@
     }
     return panel;
   }
+  window.closeDriverPanel = function() {
+    const panel = document.getElementById("zinromDriverOverlay");
+    if (panel) panel.style.display = "none";
+  };
   window.openDriverPanel = async function() {
     if (!window.bellaIsDriver || !window.bellaCurrentUser?.id) return;
     const panel = ensureDriverPanel();
@@ -120,18 +118,26 @@
       if (window.showCartAddedToast) window.showCartAddedToast(driverLabel("done"));
     } catch (error) { window.alert("No se pudo confirmar la entrega: " + (error.message || String(error))); }
   };
-  // El flujo de inicio de sesión llama directamente a renderAccount().
-  // Interceptarlo garantiza que una cuenta driver abra su panel al entrar,
-  // sin depender de que el usuario vuelva a pulsar "Tú".
-  const originalRenderAccount = window.renderAccount;
-  if (typeof originalRenderAccount === "function") {
-    window.renderAccount = function(...args) {
-      const result = originalRenderAccount.apply(this,args);
+  // El panel de repartidor pertenece exclusivamente a la sección "Tú".
+  // La tienda, el catálogo, las categorías y la cesta permanecen normales.
+  const originalOpenAccount = window.openAccount;
+  if (typeof originalOpenAccount === "function") {
+    window.openAccount = async function(...args) {
+      const result = await originalOpenAccount.apply(this,args);
       if (window.bellaIsDriver && window.bellaCurrentUser?.id) {
         window.closeAccount?.();
-        Promise.resolve().then(() => window.openDriverPanel());
+        await window.openDriverPanel();
       }
       return result;
+    };
+  }
+  // Al cerrar sesión, ocultar primero la capa fija para que nunca bloquee
+  // la navegación aunque la petición de autenticación tarde o falle.
+  const originalSignOut = window.bellaAuthSignOut;
+  if (typeof originalSignOut === "function") {
+    window.bellaAuthSignOut = async function(...args) {
+      window.closeDriverPanel();
+      return await originalSignOut.apply(this,args);
     };
   }
   let driverRows = [];
