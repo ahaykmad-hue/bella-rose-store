@@ -73,6 +73,7 @@
       payoutIdOptional:["DNI / documento de identidad (opcional)","CIN / pièce d’identité (facultatif)","ID document (optional)","رقم البطاقة الوطنية (اختياري)"],
       bankHolder:["Nombre completo del titular de la cuenta","Nom complet du titulaire du compte","Full account holder name","الاسم الكامل لصاحب الحساب"],
       bankDataType:["Tipo de dato bancario","Type de donnée bancaire","Bank detail type","نوع البيانات البنكية"],
+      ribOption:["RIB (24 cifras)","RIB (24 chiffres)","RIB (24 digits)","RIB (24 رقماً)"],
       accountNumber:["Número de cuenta","Numéro de compte","Account number","رقم الحساب"],
       accountNumberHint:["Número de cuenta, solo cifras","Numéro de compte, chiffres uniquement","Account number, digits only","رقم الحساب، أرقام فقط"],
       ribHint:["RIB de 24 cifras","RIB de 24 chiffres","24-digit RIB","RIB من 24 رقماً"],
@@ -240,7 +241,7 @@
                   <option value="banque_populaire">Banque Populaire (البنك الشعبي)</option><option value="attijariwafa">Attijariwafa Bank (Tijari)</option>
                 </select></label>
                 <label><span>${driverLabel("bankHolder")}</span><input id="zdBankHolder" type="text" maxlength="120"></label>
-                <label><span>${driverLabel("bankDataType")}</span><select id="zdBankExtraType"><option value="rib">RIB (24 cifras)</option><option value="account_number">${driverLabel("accountNumber")}</option></select></label>
+                <label><span>${driverLabel("bankDataType")}</span><select id="zdBankExtraType"><option value="rib">${driverLabel("ribOption")}</option><option value="account_number">${driverLabel("accountNumber")}</option></select></label>
                 <label><span id="zdBankExtraLabel">${driverLabel("ribHint")}</span><input id="zdBankIban" type="text" inputmode="numeric" maxlength="34" autocomplete="off" required><small id="zdBankExtraHint">${driverLabel("ribHint")}</small></label>
                 <label class="zd-bank-confirm"><input id="zdBankConfirm" type="checkbox"><span>${driverLabel("bankConfirm")}</span></label>
               </div>
