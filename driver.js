@@ -207,7 +207,7 @@
         .zd-order button{width:100%;border:0;border-radius:10px;background:#207b78;color:#fff;padding:13px;font-weight:700;margin-top:9px;cursor:pointer}
         .zd-order button:active{background:#155e5c}
         .zd-empty{padding:24px 16px;border:1px dashed #cbd9e1;border-radius:14px;text-align:center;color:#637687;background:#f8fbfc;font-size:13px;line-height:1.5}
-        #zinromDriverLogout{background:#fff!important;color:#526575!important;border:1px solid #dce5ea!important;border-radius:10px!important}
+        #zinromDriverLogout{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;background:linear-gradient(135deg,#244f6b 0%,#17384f 100%)!important;color:#fff!important;border:1px solid #315f7b!important;border-radius:12px!important;padding:13px 16px!important;font-size:13px!important;font-weight:750!important;letter-spacing:.2px!important;box-shadow:0 5px 14px #17384f2b!important;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important}#zinromDriverLogout:before{content:"↪";font-size:17px;line-height:1;font-weight:800}#zinromDriverLogout:hover{filter:brightness(1.08);box-shadow:0 7px 18px #17384f38!important;transform:translateY(-1px)}#zinromDriverLogout:active{transform:translateY(0);box-shadow:0 3px 8px #17384f28!important}#zinromDriverLogout:focus-visible{outline:3px solid #83b8d2;outline-offset:3px}
         @media(min-width:600px){.zd-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.zd-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
         @media(max-width:360px){.zd-stats,.zd-tabs{gap:6px}.zd-stat{padding:11px}.zd-tabs button{padding:10px 9px;font-size:11px}}
       </style>
