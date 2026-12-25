@@ -236,7 +236,8 @@
                 </select></label>
                 <label><span>${driverLabel("bankHolder")}</span><input id="zdBankHolder" type="text" maxlength="120"></label>
                 <label><span>RIB (24 chiffres)</span><input id="zdBankRib" type="text" inputmode="numeric" maxlength="32" autocomplete="off"></label>
-                <label><span>IBAN (si disponible)</span><input id="zdBankIban" type="text" maxlength="40" autocomplete="off"></label>
+                <label><span>Dato adicional</span><select id="zdBankExtraType"><option value="iban">IBAN completo</option><option value="account_number">Número de cuenta</option></select></label>
+                <label><span id="zdBankExtraLabel">IBAN (MA + 26 cifras)</span><input id="zdBankIban" type="text" maxlength="40" autocomplete="off" required></label>
                 <label class="zd-bank-confirm"><input id="zdBankConfirm" type="checkbox"><span>${driverLabel("bankConfirm")}</span></label>
               </div>
               <p id="zdPayoutError" class="zd-payout-error" role="alert" hidden></p>
@@ -287,9 +288,14 @@
       host.querySelector("#zdPayoutContact").required=!isBank;
       host.querySelector("#zdBankHolder").required=isBank;
       host.querySelector("#zdBankRib").required=isBank;
+      host.querySelector("#zdBankExtraType").required=isBank;
+      host.querySelector("#zdBankIban").required=isBank;
+      host.querySelector("#zdBankExtraLabel").textContent=host.querySelector("#zdBankExtraType").value==="iban"?"IBAN completo (MA + 26 cifras)":"Número de cuenta (solo cifras)";
+      host.querySelector("#zdBankIban").placeholder=host.querySelector("#zdBankExtraType").value==="iban"?"MA…":"Número de cuenta";
       host.querySelector("#zdBankConfirm").required=isBank;
     };
     payoutMethod.addEventListener("change",togglePayoutFields);
+    host.querySelector("#zdBankExtraType").addEventListener("change",togglePayoutFields);
     togglePayoutFields();
     payoutForm.addEventListener("submit",async event=>{
       event.preventDefault();updatePayoutAmount();
@@ -300,12 +306,14 @@
         const bank=host.querySelector("#zdPayoutBank").value;
         const holder=host.querySelector("#zdBankHolder").value.trim();
         const rib=host.querySelector("#zdBankRib").value.replace(/\\s+/g,"");
-        const iban=host.querySelector("#zdBankIban").value.trim().replace(/\\s+/g,"").toUpperCase();
+        const extraType=host.querySelector("#zdBankExtraType").value;
+        const extraValue=host.querySelector("#zdBankIban").value.trim().replace(/\\s+/g,"").toUpperCase();
         const confirmed=host.querySelector("#zdBankConfirm").checked;
-        if(!bank||!holder||!/^\\d{24}$/.test(rib)||!confirmed){
+        const validExtra=extraType==="iban"?/^MA[0-9]{26}$/.test(extraValue):/^[0-9]{4,34}$/.test(extraValue);
+        if(!bank||!holder||!/^\\d{24}$/.test(rib)||!validExtra||!confirmed){
           setPayoutError(driverLabel("payoutDetailsRequired"),false);return;
         }
-        payoutDetails={bank_code:bank,bank_name:host.querySelector("#zdPayoutBank").selectedOptions[0].textContent,account_holder_name:holder,rib,iban:iban||null,data_confirmed:confirmed};
+        payoutDetails={bank_code:bank,bank_name:host.querySelector("#zdPayoutBank").selectedOptions[0].textContent,account_holder_name:holder,rib,[extraType]:extraValue,data_confirmed:confirmed};
       }else{
         const name=host.querySelector("#zdPayoutName").value.trim();
         const phone=host.querySelector("#zdPayoutContact").value.trim();
@@ -598,7 +606,7 @@
       const status=r.status==="pending"?"Pendiente":r.status==="approved"?"Aprobada":"Rechazada";
       const actions=r.status==="pending"?'<button type="button" class="zd-submit" data-payout-action="approve" data-payout-id="'+safe(r.request_id)+'">Aprobar y abonar</button> <button type="button" class="admin-action" data-payout-action="reject" data-payout-id="'+safe(r.request_id)+'">Rechazar</button>':"";
       const paymentInfo=r.payout_method==="bank_transfer"
-        ? 'Banco: '+safe(details.bank_name||details.bank_code||"—")+'<br>Titular: '+safe(details.account_holder_name||"—")+'<br>RIB: '+safe(details.rib||"—")+'<br>IBAN: '+safe(details.iban||"—")+'<br>Datos confirmados: '+(details.data_confirmed?"Sí":"No")
+        ? 'Banco: '+safe(details.bank_name||details.bank_code||"—")+'<br>Titular: '+safe(details.account_holder_name||"—")+'<br>RIB: '+safe(details.rib||"—")+'<br>'+(details.iban?'IBAN: '+safe(details.iban):'Número de cuenta: '+safe(details.account_number||"—"))+'<br>Datos confirmados: '+(details.data_confirmed?"Sí":"No")
         : 'Beneficiario: '+safe(details.recipient_name||"—")+'<br>Teléfono: '+safe(details.phone_or_account||"—")+'<br>Documento: '+safe(details.identity_document||"No indicado");
       return '<article class="zd-panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safe(r.driver_name||r.driver_email||"Repartidor")+'</strong><b>'+safe(Number(r.amount_mad||0).toFixed(2))+' DH</b></div><p class="zd-intro">'+safe(r.driver_email||"")+' · '+safe(method)+' · '+safe(status)+'<br>'+paymentInfo+'<br>Solicitud: '+safe(r.created_at?new Date(r.created_at).toLocaleString("es-ES"):"—")+'</p>'+actions+(r.admin_reason?'<p class="zd-intro">Nota: '+safe(r.admin_reason)+'</p>':"")+'</article>';
     }).join(""):'<p class="admin-note">No hay solicitudes de retirada.</p>';
