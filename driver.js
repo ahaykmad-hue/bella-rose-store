@@ -241,8 +241,8 @@
     const payoutAvailable=host.querySelector("#zdPayoutAvailable"), payoutMethod=host.querySelector("#zdPayoutMethod");
     const moneyPayout=value=>Number(value||0).toLocaleString(currentDriverLanguage(),{minimumFractionDigits:2,maximumFractionDigits:2})+" DH";
     const setPayoutError=(message,invalid)=>{payoutError.textContent=message||"";payoutError.hidden=!message;payoutAmount.classList.toggle("zd-invalid",!!invalid);};
-    payoutOpen.addEventListener("click",()=>{payoutForm.hidden=false;payoutOpen.hidden=true;});
-    host.querySelector("#zdPayoutCancel").addEventListener("click",()=>{payoutForm.reset();payoutForm.hidden=true;payoutOpen.hidden=false;setPayoutError("",false);});
+    payoutOpen.addEventListener("click",()=>{payoutForm.hidden=false;payoutOpen.hidden=true;updatePayoutAmount();});
+    host.querySelector("#zdPayoutCancel").addEventListener("click",()=>{payoutForm.reset();payoutForm.hidden=true;payoutOpen.hidden=false;setPayoutError("",false);updatePayoutAmount();});
     const updatePayoutAmount=()=>{
       const available=Number(payoutAvailable.dataset.amount||0);
       const amount=Number(payoutAmount.value);
@@ -265,7 +265,8 @@
         await window.loadZinromDriverWallet();
       }catch(error){
         const message=String(error.message||error);
-        setPayoutError(message.includes("INSUFFICIENT_AVAILABLE_BALANCE")?driverLabel("payoutInvalid"):message,false);
+        const insufficient=message.includes("INSUFFICIENT_AVAILABLE_BALANCE");
+        setPayoutError(insufficient?driverLabel("payoutInvalid"):message,insufficient);
         submit.disabled=false;
       }
     });
