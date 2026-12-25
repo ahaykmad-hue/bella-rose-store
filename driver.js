@@ -186,6 +186,17 @@
         .zd-wallet-note{margin:8px 0 0;color:#75868d;font-size:10px;line-height:1.5}
         .zd-wallet-loading{padding:12px;color:#71838a;font-size:11px}
         @media(max-width:560px){.zd-wallet-columns{grid-template-columns:1fr}.zd-payout-form{grid-template-columns:1fr}.zd-payout-details,.zd-payout-form button{grid-column:auto}}
+        .zd-driver-panel,.zd-driver-subpanel{margin:10px 0;border:1px solid #dce5ea;border-radius:13px;background:#fff;box-shadow:0 3px 12px #1b354308;overflow:hidden}
+        .zd-driver-panel>summary,.zd-driver-subpanel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:13px 15px;color:#244b5d;font-size:13px;font-weight:800;cursor:pointer;list-style:none}
+        .zd-driver-panel>summary::-webkit-details-marker,.zd-driver-subpanel>summary::-webkit-details-marker{display:none}
+        .zd-driver-panel>summary:after,.zd-driver-subpanel>summary:after{content:"⌄";color:#287d82;font-size:18px;transition:transform .2s}
+        .zd-driver-panel[open]>summary:after,.zd-driver-subpanel[open]>summary:after{transform:rotate(180deg)}
+        .zd-driver-panel[open]>summary,.zd-driver-subpanel[open]>summary{background:#edf5f5;border-bottom:1px solid #dce5ea}
+        .zd-driver-panel-content,.zd-driver-subcontent{padding:10px;min-width:0}
+        .zd-driver-subpanel{margin:8px 0;box-shadow:none;border-color:#e2ebeb}
+        .zd-driver-subpanel>summary{min-height:42px;padding:10px 12px;font-size:12px}
+        .zd-driver-subcontent{padding:10px 12px}
+        .zd-driver-panel-content .zd-stats{margin:0}
         .zd-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 17px}
         .zd-stat{min-width:0;padding:13px 14px;border:1px solid #b9d1df;border-radius:13px;background:linear-gradient(145deg,#e8f1f7 0%,#d8e7f0 100%);text-align:left;box-shadow:0 3px 12px #1b35430a}
         .zd-stat b{display:block;font-size:25px;line-height:1.1;color:#183b56}
@@ -218,13 +229,12 @@
         </button>
         <div class="zd-wallet-details" id="zdWalletDetails" hidden>
           <p class="zd-wallet-intro">${driverLabel("walletIntro")}</p>
-          <div id="zdWalletStats" class="zd-wallet-stats"><div class="zd-wallet-loading">${driverLabel("loading")}</div></div>
-          <div class="zd-wallet-columns">
-            <section class="zd-wallet-box"><h4>${driverLabel("movements")}</h4><div id="zdWalletMovements" class="zd-wallet-list">${driverLabel("loading")}</div></section>
-            <section class="zd-wallet-box"><h4>${driverLabel("requests")}</h4><div id="zdWalletRequests" class="zd-wallet-list">${driverLabel("loading")}</div></section>
-          </div>
-          <section class="zd-wallet-box zd-payout-box">
-            <h4>${driverLabel("request")}</h4>
+          <details class="zd-driver-subpanel"><summary>${driverLabel("overview")}</summary><div class="zd-driver-subcontent"><div id="zdWalletStats" class="zd-wallet-stats"><div class="zd-wallet-loading">${driverLabel("loading")}</div></div></div></details>
+          <details class="zd-driver-subpanel"><summary>${driverLabel("movements")}</summary><div class="zd-driver-subcontent"><div id="zdWalletMovements" class="zd-wallet-list">${driverLabel("loading")}</div></div></details>
+          <details class="zd-driver-subpanel"><summary>${driverLabel("requests")}</summary><div class="zd-driver-subcontent"><div id="zdWalletRequests" class="zd-wallet-list">${driverLabel("loading")}</div></div></details>
+          <details class="zd-driver-subpanel zd-payout-box">
+            <summary>${driverLabel("request")}</summary>
+            <div class="zd-driver-subcontent">
             <button type="button" class="zd-payout-open" id="zdPayoutOpen">${driverLabel("request")}</button>
             <form id="zdPayoutForm" class="zd-payout-form" novalidate hidden>
               <label><span>${driverLabel("available")}</span><input id="zdPayoutAvailable" type="text" readonly value="— DH"></label>
@@ -250,14 +260,19 @@
               <button type="submit" id="zdPayoutSubmit">${driverLabel("payoutSubmit")}</button>
               <button type="button" class="zd-payout-cancel" id="zdPayoutCancel">${driverLabel("payoutCancel")}</button>
             </form>
-          </section>
+            </div>
+          </details>
         </div>
       </div><label class="zd-language-label" for="zdLanguage">${driverLabel("language")}</label><select id="zdLanguage" class="zd-language"><option value="es">Español</option><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></section>
       <p class="zd-welcome-intro">${driverLabel("intro")}</p>
-      <div class="zd-section-label">${driverLabel("overview")}</div>
-      <div class="zd-stats" id="zdStats" aria-live="polite"></div>
-      <div class="zd-section-label">${driverLabel("ordersSection")}</div>
-      <div id="zinromDriverOrders" aria-live="polite" class="zd-orders">${driverLabel("loading")}</div>
+      <details class="zd-driver-panel">
+        <summary>${driverLabel("overview")}</summary>
+        <div class="zd-driver-panel-content"><div class="zd-stats" id="zdStats" aria-live="polite"></div></div>
+      </details>
+      <details class="zd-driver-panel">
+        <summary>${driverLabel("ordersSection")}</summary>
+        <div class="zd-driver-panel-content"><div id="zinromDriverOrders" aria-live="polite" class="zd-orders">${driverLabel("loading")}</div></div>
+      </details>
       <button type="button" class="account-primary" id="zinromDriverLogout" style="width:100%;margin:18px 0 8px">${driverLabel("logout")}</button>`;
     const walletToggle=host.querySelector("#zdWalletToggle");
     if(walletToggle){walletToggle.addEventListener("click",()=>{const details=host.querySelector("#zdWalletDetails");const expanded=walletToggle.getAttribute("aria-expanded")==="true";walletToggle.setAttribute("aria-expanded",String(!expanded));details.hidden=expanded;});}
