@@ -623,6 +623,26 @@
         .zd-payout-confirm-actions button:focus-visible{outline:3px solid #9bcbb0;outline-offset:3px}
         @media(max-width:420px){.zd-payout-confirm{padding:22px 17px 17px}.zd-payout-confirm-actions{flex-direction:column-reverse}}
 
+        #adminContent .zd-admin-group{margin:13px 0;border:1px solid #dce7e1;border-radius:16px;background:linear-gradient(155deg,#fff 0%,#f7faf8 100%);box-shadow:0 6px 20px rgba(31,65,49,.055);overflow:hidden}
+        #adminContent .zd-admin-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;color:#29463a;font-weight:750}
+        #adminContent .zd-admin-group>summary::-webkit-details-marker{display:none}
+        #adminContent .zd-admin-group>summary:after{content:"＋";flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#e9f3ed;color:#32734f;font-size:18px}
+        #adminContent .zd-admin-group[open]>summary:after{content:"−"}
+        #adminContent .zd-admin-group>summary:focus-visible,#adminContent .zd-payout-row>summary:focus-visible{outline:3px solid #a6cfb5;outline-offset:-3px}
+        #adminContent .zd-admin-group-body{padding:0 16px 16px;border-top:1px solid #e8efeb}
+        #adminContent .zd-admin-group-body>.zd-intro{margin:12px 0}
+        #adminContent .zd-payout-row{margin:10px 0;border:1px solid #e2ebe5;border-radius:13px;background:#fff;overflow:hidden}
+        #adminContent .zd-payout-row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;padding:13px 14px}
+        #adminContent .zd-payout-row>summary::-webkit-details-marker{display:none}
+        #adminContent .zd-payout-person{min-width:0;display:flex;flex-direction:column;gap:3px}
+        #adminContent .zd-payout-person strong{color:#29463a;font-size:13px;overflow-wrap:anywhere}
+        #adminContent .zd-payout-person small{color:#718078;font-size:12px;overflow-wrap:anywhere}
+        #adminContent .zd-payout-amount{color:#24734a;font-size:15px;font-weight:800;white-space:nowrap}
+        #adminContent .zd-payout-details{padding:13px 14px 15px;border-top:1px solid #edf2ee;color:#50645a;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+        #adminContent .zd-payout-details strong{color:#314b3e}
+        #adminContent .zd-payout-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+        #adminContent .zd-payout-actions .zd-submit{width:auto}
+        @media(max-width:560px){#adminContent .zd-admin-group>summary{padding:15px 13px}#adminContent .zd-admin-group-body{padding:0 11px 12px}#adminContent .zd-payout-row>summary{padding:12px 11px}#adminContent .zd-payout-actions{flex-direction:column}#adminContent .zd-payout-actions button{width:100%}}
         @media(max-width:560px){#adminContent .zd-panel{padding:14px}#adminContent .zd-form{align-items:stretch;gap:10px}#adminContent .zd-field{flex-basis:100%}#adminContent .zd-submit{width:100%}}
       `;
       document.head.appendChild(style);
@@ -633,32 +653,27 @@
       const details=r.payout_details||{};
       const method=r.payout_method==="cash_plus"?"Cash Plus":r.payout_method==="wafacash"?"Wafacash":"Transferencia bancaria";
       const status=r.status==="pending"?"Pendiente":r.status==="approved"?"Aprobada":"Rechazada";
-      const actions=r.status==="pending"?'<button type="button" class="zd-submit" data-payout-action="approve" data-payout-id="'+safe(r.request_id)+'">Aprobar y abonar</button> <button type="button" class="admin-action" data-payout-action="reject" data-payout-id="'+safe(r.request_id)+'">Rechazar</button>':"";
+      const actions=r.status==="pending"?'<div class="zd-payout-actions"><button type="button" class="zd-submit" data-payout-action="approve" data-payout-id="'+safe(r.request_id)+'">Aprobar y abonar</button><button type="button" class="admin-action" data-payout-action="reject" data-payout-id="'+safe(r.request_id)+'">Rechazar</button></div>':"";
       const paymentInfo=r.payout_method==="bank_transfer"
-        ? 'Banco: '+safe(details.bank_name||details.bank_code||"—")+'<br>Titular: '+safe(details.account_holder_name||"—")+'<br>'+(details.rib?'RIB: '+safe(details.rib):'Número de cuenta: '+safe(details.account_number||"—"))+'<br>Datos confirmados: '+(details.data_confirmed?"Sí":"No")
-        : 'Beneficiario: '+safe(details.recipient_name||"—")+'<br>Teléfono: '+safe(details.phone_or_account||"—")+'<br>Documento: '+safe(details.identity_document||"No indicado");
-      return '<article class="zd-panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safe(r.driver_name||r.driver_email||"Repartidor")+'</strong><b>'+safe(Number(r.amount_mad||0).toFixed(2))+' DH</b></div><p class="zd-intro">'+safe(r.driver_email||"")+' · '+safe(method)+' · '+safe(status)+'<br>'+paymentInfo+'<br>Solicitud: '+safe(r.created_at?new Date(r.created_at).toLocaleString("es-ES"):"—")+'</p>'+actions+(r.admin_reason?'<p class="zd-intro">Nota: '+safe(r.admin_reason)+'</p>':"")+'</article>';
+        ? '<div><strong>Banco:</strong> '+safe(details.bank_name||details.bank_code||"—")+'</div><div><strong>Titular:</strong> '+safe(details.account_holder_name||"—")+'</div><div><strong>'+(details.rib?"RIB":"Número de cuenta")+' :</strong> '+safe(details.rib||details.account_number||"—")+'</div><div><strong>Datos confirmados:</strong> '+(details.data_confirmed?"Sí":"No")+'</div>'
+        : '<div><strong>Beneficiario:</strong> '+safe(details.recipient_name||"—")+'</div><div><strong>Teléfono:</strong> '+safe(details.phone_or_account||"—")+'</div><div><strong>Documento:</strong> '+safe(details.identity_document||"No indicado")+'</div>';
+      return '<details class="zd-payout-row"><summary><span class="zd-payout-person"><strong>'+safe(r.driver_name||"Repartidor")+'</strong><small>'+safe(r.driver_email||"") + '</small></span><strong class="zd-payout-amount">'+safe(Number(r.amount_mad||0).toFixed(2))+' DH</strong></summary><div class="zd-payout-details"><div><strong>Importe:</strong> '+safe(Number(r.amount_mad||0).toFixed(2))+' DH</div><div><strong>Método de cobro:</strong> '+safe(method)+'</div><div><strong>Estado:</strong> '+safe(status)+'</div>'+paymentInfo+'<div><strong>Solicitud:</strong> '+safe(r.created_at?new Date(r.created_at).toLocaleString("es-ES"):"—")+'</div>'+(r.admin_reason?'<div><strong>Nota:</strong> '+safe(r.admin_reason)+'</div>':"")+actions+'</div></details>';
     }).join(""):'<p class="admin-note">No hay solicitudes de retirada.</p>';
     area.innerHTML =
       '<h3>Gestión de repartidores</h3>' +
-      '<section class="zd-panel"><h4 class="zd-section-title">Solicitudes de retirada</h4><p class="zd-intro">Revisa los datos de cobro. Al aprobar, el importe se registra una sola vez en el monedero; al rechazar, se libera la reserva.</p>'+payoutCards+'</section>' +
-      '<section class="zd-panel">' +
-        '<h4 class="zd-section-title">Comisión por entrega</h4>' +
-        '<p class="zd-intro">Importe que se abonará al repartidor por cada pedido que confirme como entregado. Los cambios solo afectan a entregas futuras.</p>' +
+      '<details class="zd-admin-group"><summary><span>Solicitudes de retirada</span><span style="font-size:12px;color:#718078;font-weight:600">'+payoutRows.length+' solicitudes</span></summary><div class="zd-admin-group-body"><p class="zd-intro">Selecciona una solicitud para consultar todos los datos de cobro y gestionarla.</p>'+payoutCards+'</div></details>' +
+      '<details class="zd-admin-group"><summary>Comisión por entrega</summary><div class="zd-admin-group-body"><p class="zd-intro">Importe que se abonará al repartidor por cada pedido que confirme como entregado. Los cambios solo afectan a entregas futuras.</p>' +
         '<form id="zinromDriverCommissionForm" class="zd-form">' +
           '<div class="zd-field"><label for="zinromDriverCommission">Comisión por pedido (DH)</label><input id="zinromDriverCommission" type="number" min="0" max="100000" step="0.01" required value="' + safe(currentCommission.toFixed(2)) + '"></div>' +
           '<button class="zd-submit" type="submit">Guardar comisión</button>' +
-        '</form>' +
-      '</section>' +
-      '<section class="zd-panel">' +
-        '<p class="zd-intro">Añade el acceso de una persona que ya tenga una cuenta registrada en Zinrom. Solo podrá consultar los pedidos que le asignes.</p>' +
+        '</form></div></details>' +
+      '<details class="zd-admin-group"><summary>Añadir repartidor</summary><div class="zd-admin-group-body"><p class="zd-intro">Añade el acceso de una persona que ya tenga una cuenta registrada en Zinrom. Solo podrá consultar los pedidos que le asignes.</p>' +
         '<form id="zinromDriverAdminForm" class="zd-form">' +
           '<div class="zd-field"><label for="zinromDriverEmail">Correo electrónico</label><input id="zinromDriverEmail" type="email" required autocomplete="email" placeholder="repartidor@correo.com"></div>' +
           '<button class="zd-submit" type="submit"><span aria-hidden="true">＋</span><span>Guardar acceso</span></button>' +
-        '</form>' +
-      '</section>' +
-      '<h4 class="zd-section-title">Repartidores registrados</h4>' +
-      (rows ? '<table class="admin-table"><thead><tr><th>Cuenta</th><th>Acceso</th><th>Acción</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="admin-note">Todavía no hay repartidores registrados.</p>');
+        '</form></div></details>' +
+      '<details class="zd-admin-group"><summary><span>Repartidores registrados</span><span style="font-size:12px;color:#718078;font-weight:600">'+driverRows.length+' repartidores</span></summary><div class="zd-admin-group-body">' +
+      (rows ? '<div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Cuenta</th><th>Acceso</th><th>Acción</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="admin-note">Todavía no hay repartidores registrados.</p>')+'</div></details>';
     const confirmPayoutApproval = () => new Promise(resolve => {
       const overlay=document.createElement("div");
       overlay.className="zd-payout-confirm-backdrop";
