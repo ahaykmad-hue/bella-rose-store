@@ -611,6 +611,18 @@
         #adminContent .zd-submit:hover{background:#755b3d}
         #adminContent .zd-submit:disabled{opacity:.65;cursor:wait}
         #adminContent .zd-section-title{margin:20px 0 10px;font-size:15px;font-weight:700}
+        .zd-payout-confirm-backdrop{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:rgba(20,34,39,.48);backdrop-filter:blur(5px)}
+        .zd-payout-confirm{width:min(100%,420px);box-sizing:border-box;padding:25px 22px 20px;border:1px solid #dce9e4;border-radius:20px;background:linear-gradient(160deg,#fff 0%,#f5faf7 100%);box-shadow:0 22px 70px rgba(15,40,35,.24);color:#263c36;text-align:center}
+        .zd-payout-confirm-icon{width:52px;height:52px;margin:0 auto 13px;display:grid;place-items:center;border-radius:16px;background:#e3f3e9;color:#23754b;font-size:25px;font-weight:800}
+        .zd-payout-confirm h3{margin:0 0 8px;color:#24483b;font-size:19px}
+        .zd-payout-confirm p{margin:0;color:#64766e;font-size:13px;line-height:1.6}
+        .zd-payout-confirm-actions{display:flex;gap:10px;margin-top:22px}
+        .zd-payout-confirm-actions button{flex:1;min-height:44px;border-radius:11px;padding:10px 14px;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+        .zd-payout-confirm-cancel{border:1px solid #d8e3de;background:#fff;color:#52665d}
+        .zd-payout-confirm-accept{border:1px solid #23754b;background:linear-gradient(135deg,#2e9160,#216e4a);color:#fff;box-shadow:0 4px 12px rgba(35,117,75,.2)}
+        .zd-payout-confirm-actions button:focus-visible{outline:3px solid #9bcbb0;outline-offset:3px}
+        @media(max-width:420px){.zd-payout-confirm{padding:22px 17px 17px}.zd-payout-confirm-actions{flex-direction:column-reverse}}
+
         @media(max-width:560px){#adminContent .zd-panel{padding:14px}#adminContent .zd-form{align-items:stretch;gap:10px}#adminContent .zd-field{flex-basis:100%}#adminContent .zd-submit{width:100%}}
       `;
       document.head.appendChild(style);
@@ -647,11 +659,22 @@
       '</section>' +
       '<h4 class="zd-section-title">Repartidores registrados</h4>' +
       (rows ? '<table class="admin-table"><thead><tr><th>Cuenta</th><th>Acceso</th><th>Acción</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="admin-note">Todavía no hay repartidores registrados.</p>');
+    const confirmPayoutApproval = () => new Promise(resolve => {
+      const overlay=document.createElement("div");
+      overlay.className="zd-payout-confirm-backdrop";
+      overlay.innerHTML='<section class="zd-payout-confirm" role="dialog" aria-modal="true" aria-labelledby="zdPayoutConfirmTitle"><div class="zd-payout-confirm-icon" aria-hidden="true">✓</div><h3 id="zdPayoutConfirmTitle">Aprobar y pagar</h3><p>¿Confirmas que deseas aprobar esta retirada y descontar el importe del monedero del repartidor?</p><div class="zd-payout-confirm-actions"><button type="button" class="zd-payout-confirm-cancel">Cancelar</button><button type="button" class="zd-payout-confirm-accept">Sí, aprobar y pagar</button></div></section>';
+      const finish=value=>{overlay.remove();resolve(value);};
+      overlay.addEventListener("click",event=>{if(event.target===overlay)finish(false);});
+      overlay.querySelector(".zd-payout-confirm-cancel").addEventListener("click",()=>finish(false));
+      overlay.querySelector(".zd-payout-confirm-accept").addEventListener("click",()=>finish(true));
+      document.body.appendChild(overlay);
+      overlay.querySelector(".zd-payout-confirm-cancel").focus();
+    });
     area.querySelectorAll("button[data-payout-action]").forEach(button=>button.addEventListener("click",async()=>{
       const action=button.dataset.payoutAction;
       const reason=action==="reject"?window.prompt("Indica el motivo del rechazo (obligatorio):"):"";
       if(action==="reject"&&!reason?.trim())return;
-      if(action==="approve"&&!window.confirm("¿Aprobar esta retirada y descontar el importe del monedero?"))return;
+      if(action==="approve"&&!(await confirmPayoutApproval()))return;
       button.disabled=true;
       try{
         await window.bellaDataRequest("/rpc/bella_rose_admin_process_driver_payout",{method:"POST",body:{p_request_id:button.dataset.payoutId,p_action:action,p_reason:reason||null}});
