@@ -48,7 +48,8 @@
       intro:["Consulta tus entregas y actualiza el estado de cada pedido asignado.","Consultez vos livraisons et mettez à jour le statut de chaque commande attribuée.","View your deliveries and update each assigned order.","تابع عمليات التسليم وحدّث حالة كل طلب مخصص لك."],
       all:["Todos","Toutes","All","الكل"], pending:["Pendientes","En attente","Pending","قيد الانتظار"], route:["En camino","En livraison","On the way","في الطريق"], history:["Entregados","Livrées","Delivered","تم التسليم"],
       deliveredState:["Entregado","Livrée","Delivered","تم التسليم"], routeState:["En camino","En livraison","On the way","في الطريق"], pendingState:["Pendiente","En attente","Pending","قيد الانتظار"],
-      wallet:["Saldo y ganancias","Solde et gains","Balance and earnings","الرصيد والأرباح"],
+      wallet:["Mi monedero","Mon portefeuille","My wallet","محفظتي"],
+      walletOpen:["Ver detalles","Voir les détails","View details","عرض التفاصيل"],
       available:["Saldo disponible","Solde disponible","Available balance","الرصيد المتاح"],
       earned:["Ganado por entregas","Gains des livraisons","Earned from deliveries","أرباح التوصيل"],
       reserved:["Importe reservado","Montant réservé","Reserved amount","المبلغ المحجوز"],
@@ -110,7 +111,16 @@
         .zd-welcome h3{display:none}
         .zd-welcome p{position:relative;z-index:1;margin:0;color:#fff!important;font-size:14px;font-weight:650;line-height:1.6;max-width:440px;text-shadow:0 1px 2px #102d3b80}
         .zd-language-label{display:block;position:relative;z-index:2;margin:15px 0 6px;color:#e7f4f6;font-size:11px;font-weight:700}.zd-language{position:relative;z-index:2;width:100%;max-width:230px;min-height:40px;border:1px solid #b7d7dc;border-radius:9px;padding:8px 11px;background:#fff;color:#183b56;font:600 13px Arial,sans-serif}.zd-section-label{margin:15px 0 9px;color:#607080;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
-        .zd-wallet{margin:0 0 20px;padding:15px;border:1px solid #dce7e9;border-radius:16px;background:#f7fbfb}
+        .zd-wallet{margin:0 0 20px;padding:12px;border:1px solid #dce7e9;border-radius:16px;background:#f7fbfb}
+        .zd-wallet-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px;border:0;background:transparent;color:#183b56;text-align:left;cursor:pointer}
+        .zd-wallet-toggle-main{display:grid;gap:4px;min-width:0}
+        .zd-wallet-toggle-label{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#607780}
+        .zd-wallet-toggle-amount{font-size:25px;line-height:1.2;font-weight:800;color:#155b61;overflow-wrap:anywhere}
+        .zd-wallet-toggle-action{display:flex;align-items:center;gap:7px;flex:0 0 auto;color:#287d82;font-size:11px;font-weight:750}
+        .zd-wallet-toggle[aria-expanded="true"] .zd-wallet-chevron{transform:rotate(180deg)}
+        .zd-wallet-chevron{transition:transform .2s}
+        .zd-wallet-details{padding-top:12px;margin-top:12px;border-top:1px solid #dce7e9}
+        .zd-wallet-details[hidden]{display:none!important}
         .zd-wallet-intro{margin:0 0 12px;color:#536b75;font-size:12px;line-height:1.55}
         .zd-wallet-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
         .zd-wallet-stat{min-width:0;padding:12px;border:1px solid #e0e9e9;border-radius:12px;background:#fff}.zd-wallet-stat-primary{background:#eaf4f5;border-color:#b9d6d8}.zd-wallet-stat-primary b{font-size:24px;color:#155b61}
@@ -160,13 +170,19 @@
       <div class="zd-stats" id="zdStats" aria-live="polite"></div>
       <div class="zd-section-label">${driverLabel("wallet")}</div>
       <section class="zd-wallet" aria-label="${driverLabel("wallet")}">
-        <p class="zd-wallet-intro">${driverLabel("walletIntro")}</p>
-        <div id="zdWalletStats" class="zd-wallet-stats"><div class="zd-wallet-loading">${driverLabel("loading")}</div></div>
-        <div class="zd-wallet-columns">
-          <section class="zd-wallet-box"><h4>${driverLabel("movements")}</h4><div id="zdWalletMovements" class="zd-wallet-list">${driverLabel("loading")}</div></section>
-          <section class="zd-wallet-box"><h4>${driverLabel("requests")}</h4><div id="zdWalletRequests" class="zd-wallet-list">${driverLabel("loading")}</div></section>
+        <button type="button" class="zd-wallet-toggle" id="zdWalletToggle" aria-expanded="false" aria-controls="zdWalletDetails">
+          <span class="zd-wallet-toggle-main"><span class="zd-wallet-toggle-label">${driverLabel("available")}</span><strong class="zd-wallet-toggle-amount" id="zdWalletAvailable">— DH</strong></span>
+          <span class="zd-wallet-toggle-action">${driverLabel("walletOpen")} <span class="zd-wallet-chevron" aria-hidden="true">⌄</span></span>
+        </button>
+        <div class="zd-wallet-details" id="zdWalletDetails" hidden>
+          <p class="zd-wallet-intro">${driverLabel("walletIntro")}</p>
+          <div id="zdWalletStats" class="zd-wallet-stats"><div class="zd-wallet-loading">${driverLabel("loading")}</div></div>
+          <div class="zd-wallet-columns">
+            <section class="zd-wallet-box"><h4>${driverLabel("movements")}</h4><div id="zdWalletMovements" class="zd-wallet-list">${driverLabel("loading")}</div></section>
+            <section class="zd-wallet-box"><h4>${driverLabel("requests")}</h4><div id="zdWalletRequests" class="zd-wallet-list">${driverLabel("loading")}</div></section>
+          </div>
+          <section class="zd-wallet-box zd-payout-box"><h4>${driverLabel("request")}</h4><p class="zd-wallet-note">${driverLabel("payoutSoon")}</p></section>
         </div>
-        <section class="zd-wallet-box zd-payout-box"><h4>${driverLabel("request")}</h4><p class="zd-wallet-note">${driverLabel("payoutSoon")}</p></section>
       </section>
 
       <div class="zd-section-label">${driverLabel("ordersSection")}</div>
@@ -178,6 +194,8 @@
       </div>
       <div id="zinromDriverOrders" aria-live="polite" class="zd-orders">${driverLabel("loading")}</div>
       <button type="button" class="account-primary" id="zinromDriverLogout" style="width:100%;margin:18px 0 8px">${driverLabel("logout")}</button>`;
+    const walletToggle=host.querySelector("#zdWalletToggle");
+    if(walletToggle){walletToggle.addEventListener("click",()=>{const details=host.querySelector("#zdWalletDetails");const expanded=walletToggle.getAttribute("aria-expanded")==="true";walletToggle.setAttribute("aria-expanded",String(!expanded));details.hidden=expanded;});}
     const languageSelect=host.querySelector("#zdLanguage");
     if(languageSelect){
       languageSelect.value=currentDriverLanguage();
@@ -251,6 +269,8 @@
     try {
       const summary=await window.bellaDataRequest("/rpc/bella_rose_driver_wallet_summary",{method:"POST",body:{}});
       const data=typeof summary==="string"?JSON.parse(summary):summary;
+      const available=document.getElementById("zdWalletAvailable");
+      if(available) available.textContent=money(data.available_mad);
       const cards=[[data.available_mad,driverLabel("available")],[data.earned_total_mad,driverLabel("earned")],[data.reserved_mad,driverLabel("reserved")],[data.commission_per_delivery_mad,driverLabel("perDelivery")]];
       stats.innerHTML=cards.map(([value,label],index)=>'<div class="zd-wallet-stat'+(index===0?' zd-wallet-stat-primary':'')+'"><b>'+money(value)+'</b><span>'+label+'</span></div>').join("");
       const requestRows=Array.isArray(data.requests)?data.requests:[];
