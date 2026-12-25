@@ -173,7 +173,7 @@
       await loadAdminDrivers();
       const table = document.querySelector("#adminContent table.admin-table tbody");
       if (!table) return;
-      const orders = Array.isArray(window.ordersCache) ? window.ordersCache : [];
+      const orders = typeof window.getOrders === "function" ? window.getOrders() : [];
       [...table.rows].forEach((row,index) => {
         const order = orders[index]; if (!order || row.dataset.driverAssignment === "1") return;
         const cell = row.insertCell(Math.max(0,row.cells.length - 1));
