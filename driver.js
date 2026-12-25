@@ -244,7 +244,7 @@
     payoutOpen.addEventListener("click",()=>{payoutForm.hidden=false;payoutOpen.hidden=true;});
     host.querySelector("#zdPayoutCancel").addEventListener("click",()=>{payoutForm.reset();payoutForm.hidden=true;payoutOpen.hidden=false;setPayoutError("",false);});
     const updatePayoutAmount=()=>{
-      const available=Number((payoutAvailable.value||"").replace(/[^0-9.,-]/g,"").replace(/,/g,""))||0;
+      const available=Number(payoutAvailable.dataset.amount||0);
       const amount=Number(payoutAmount.value);
       const invalid=!!payoutAmount.value&&(!Number.isFinite(amount)||amount<=0||amount>available);
       setPayoutError(invalid?driverLabel("payoutInvalid"):"",invalid);
@@ -363,7 +363,7 @@
       const data=typeof summary==="string"?JSON.parse(summary):summary;
       const available=document.getElementById("zdWalletAvailable");
       if(available) available.textContent=money(data.available_mad);
-      const payoutAvailable=document.getElementById("zdPayoutAvailable"); if(payoutAvailable) payoutAvailable.value=money(data.available_mad);
+      const payoutAvailable=document.getElementById("zdPayoutAvailable"); if(payoutAvailable){payoutAvailable.value=money(data.available_mad);payoutAvailable.dataset.amount=String(Number(data.available_mad||0));}
       const payoutAmount=document.getElementById("zdPayoutAmount"); if(payoutAmount){payoutAmount.max=String(Number(data.available_mad||0));payoutAmount.dispatchEvent(new Event("input",{bubbles:true}));}
       const cards=[[data.available_mad,driverLabel("available")],[data.earned_total_mad,driverLabel("earned")],[data.reserved_mad,driverLabel("reserved")],[data.commission_per_delivery_mad,driverLabel("perDelivery")]];
       stats.innerHTML=cards.map(([value,label],index)=>'<div class="zd-wallet-stat'+(index===0?' zd-wallet-stat-primary':'')+'"><b>'+money(value)+'</b><span>'+label+'</span></div>').join("");
