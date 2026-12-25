@@ -225,7 +225,7 @@
           <section class="zd-wallet-box zd-payout-box">
             <h4>${driverLabel("request")}</h4>
             <button type="button" class="zd-payout-open" id="zdPayoutOpen">${driverLabel("request")}</button>
-            <form id="zdPayoutForm" class="zd-payout-form" hidden>
+            <form id="zdPayoutForm" class="zd-payout-form" novalidate hidden>
               <label><span>${driverLabel("available")}</span><input id="zdPayoutAvailable" type="text" readonly value="— DH"></label>
               <label><span>${driverLabel("amount")}</span><input id="zdPayoutAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
               <label><span>${driverLabel("method")}</span><select id="zdPayoutMethod" required><option value="cash_plus">${driverLabel("cashplus")}</option><option value="wafacash">${driverLabel("wafacash")}</option><option value="bank_transfer">${driverLabel("transfer")}</option></select></label>
@@ -282,11 +282,11 @@
       const amount=Number(payoutAmount.value);
       const invalid=!!payoutAmount.value&&(!Number.isFinite(amount)||amount<=0||amount>available);
       setPayoutError(invalid?driverLabel("payoutInvalid"):"",invalid);
-      host.querySelector("#zdPayoutSubmit").disabled=invalid||!payoutAmount.value;
+      host.querySelector("#zdPayoutSubmit").disabled=invalid;
     };
     payoutAmount.addEventListener("input",updatePayoutAmount);
     payoutForm.addEventListener("input",event=>{if(event.target.matches("input,select"))event.target.classList.remove("zd-invalid");});
-    payoutForm.addEventListener("change",event=>{if(event.target.matches("input,select"))event.target.classList.remove("zd-invalid");});
+    payoutForm.addEventListener("change",event=>{if(event.target.matches("input,select"))event.target.classList.remove("zd-invalid");if(event.target.id==="zdBankConfirm")event.target.closest(".zd-bank-confirm")?.classList.remove("zd-invalid");});
     const cashFields=host.querySelector("#zdCashFields"), bankFields=host.querySelector("#zdBankFields");
     const togglePayoutFields=()=>{
       const isBank=payoutMethod.value==="bank_transfer";
@@ -308,6 +308,7 @@
     togglePayoutFields();
     payoutForm.addEventListener("submit",async event=>{
       event.preventDefault();updatePayoutAmount();
+      if(!payoutAmount.value){setPayoutError(driverLabel("payoutDetailsRequired"),true);return;}
       if(payoutError.hidden===false)return;
       const amount=Number(payoutAmount.value), isBank=payoutMethod.value==="bank_transfer";
       let payoutDetails;
