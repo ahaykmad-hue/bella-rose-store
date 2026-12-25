@@ -8,9 +8,15 @@
       const allowed = await originalCheck(user);
       window.bellaIsDriver = false;
       if (user?.id && !window.bellaIsAdmin && !window.bellaIsCollaborator) {
+        // La columna role del perfil es la fuente principal de clasificación.
+        // driver_permissions queda como comprobación secundaria del acceso activo.
         try {
-          const rows = await window.bellaDataRequest("/driver_permissions?select=is_active&user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
-          window.bellaIsDriver = Array.isArray(rows) && rows.some(x => x.is_active === true);
+          const profiles = await window.bellaDataRequest("/profiles?select=role&user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
+          const isDriverRole = Array.isArray(profiles) && profiles.some(x => x.role === "driver");
+          if (isDriverRole) {
+            const permissions = await window.bellaDataRequest("/driver_permissions?select=is_active,access_status&user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
+            window.bellaIsDriver = Array.isArray(permissions) && permissions.some(x => x.is_active === true && (x.access_status === "active" || !x.access_status));
+          }
         } catch (e) { console.warn("Zinrom driver access check:", e); }
       }
       return !!(allowed || window.bellaIsDriver);
