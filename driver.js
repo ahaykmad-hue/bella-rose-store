@@ -130,11 +130,11 @@
         .zd-wallet-stat{min-width:0;padding:12px;border:1px solid #e0e9e9;border-radius:12px;background:#fff}.zd-wallet-stat-primary{background:#eaf4f5;border-color:#b9d6d8}.zd-wallet-stat-primary b{font-size:24px;color:#155b61}
         .zd-wallet-stat b{display:block;color:#183b56;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
         .zd-wallet-stat span{display:block;margin-top:5px;color:#637780;font-size:10px;font-weight:650}
-        .zd-wallet-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-        .zd-wallet-box{min-width:0;padding:13px;border:1px solid #e0e9e9;border-radius:12px;background:#fff}
-        .zd-wallet-box h4{margin:0 0 10px;color:#234b5b;font-size:13px}
-        .zd-wallet-list{display:grid;gap:8px}
-        .zd-wallet-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #edf1f1;font-size:11px;color:#526873}
+        .zd-wallet-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+        .zd-wallet-box{min-width:0;padding:10px;border:1px solid #e0e9e9;border-radius:11px;background:#fff}
+        .zd-wallet-box h4{margin:0 0 7px;color:#234b5b;font-size:12px}
+        .zd-wallet-list{display:grid;gap:5px}
+        .zd-wallet-row{display:flex;justify-content:space-between;gap:7px;padding:5px 0;border-bottom:1px solid #edf1f1;font-size:10px;color:#526873}
         .zd-wallet-row:last-child{border-bottom:0}
         .zd-wallet-row b{color:#183b56;white-space:nowrap}
         .zd-wallet-empty{color:#70828a;font-size:11px;line-height:1.5}
@@ -315,7 +315,7 @@
     try {
       const rows=await window.bellaDataRequest("/driver_earnings_ledger?select=id,amount_mad,movement_type,reason,created_at&order=created_at.desc&limit=12");
       const typeLabel=type=>type==="delivery_commission"?driverLabel("historyType"):type==="cash_withdrawal"?driverLabel("withdrawalType"):type==="store_credit_conversion"?driverLabel("storeCreditType"):driverLabel("adjustmentType");
-      movements.innerHTML=Array.isArray(rows)&&rows.length?rows.map(row=>'<div class="zd-wallet-row"><span>'+typeLabel(row.movement_type)+'<br><small>'+new Date(row.created_at).toLocaleDateString(currentDriverLanguage())+'</small></span><b>'+(Number(row.amount_mad)>0?"+":"")+money(row.amount_mad)+'</b></div>').join(""):'<div class="zd-wallet-empty">'+driverLabel("noMovements")+'</div>';
+      movements.innerHTML=Array.isArray(rows)&&rows.length?rows.map(row=>'<div class="zd-wallet-row"><span>'+typeLabel(row.movement_type)+'</span><b>'+(Number(row.amount_mad)>0?"+":"")+money(row.amount_mad)+'</b></div>').join(""):'<div class="zd-wallet-empty">'+driverLabel("noMovements")+'</div>';
     } catch(error) {
       movements.innerHTML='<div class="zd-wallet-empty">'+driverLabel("noMovements")+'</div>';
       console.warn("Zinrom driver movement history:",error);
