@@ -40,6 +40,10 @@
       address:["Dirección","Adresse","Address","العنوان"],
       items:["Artículos","Articles","Items","المنتجات"],
       delivered:["Confirmar entrega","Confirmer la livraison","Confirm delivery","تأكيد التسليم"],
+      departure:["Confirmar salida","Confirmer le départ","Confirm departure","تأكيد الانطلاق"],
+      confirmDeparture:["¿Confirmas que sales con este pedido para entregarlo al cliente?","Confirmez-vous le départ avec cette commande pour la livrer au client ?","Confirm you are leaving with this order for delivery?","هل تؤكد انطلاقك بهذا الطلب لتسليمه للعميل؟"],
+      departureDone:["Salida confirmada. El pedido está en camino.","Départ confirmé. La commande est en route.","Departure confirmed. The order is on the way.","تم تأكيد الانطلاق. الطلب في الطريق."],
+      confirmDelivery:["¿Confirmas que has entregado este pedido al cliente?","Confirmez-vous avoir remis cette commande au client ?","Confirm that you handed this order to the customer?","هل تؤكد أنك سلمت هذا الطلب إلى العميل؟"],
       logout:["Cerrar sesión","Déconnexion","Sign out","تسجيل الخروج"],
       ready:["El pedido todavía no está listo para entrega.","La commande n'est pas encore prête.","This order is not ready for delivery yet.","الطلب غير جاهز للتسليم بعد."],
       confirm:["¿Confirmas que has entregado este pedido al cliente?","Confirmez-vous avoir remis cette commande au client ?","Confirm that you handed this order to the customer?","هل تؤكد أنك سلمت هذا الطلب إلى العميل؟"],
@@ -157,6 +161,10 @@
         .zd-order-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
         .zd-order-head strong{font-size:14px;color:#263b4b}
         .zd-pill{font-size:11px;font-weight:700;border-radius:20px;padding:6px 10px;background:#edf3f6;color:#476273}
+        .zd-pill.is-delivered{background:#e5f6eb;color:#176b39;border:1px solid #b9e5c7}
+        .zd-order .zd-order-action{width:100%;border:0;border-radius:10px;background:#207b78;color:#fff;padding:13px;font-weight:700;margin-top:9px;cursor:pointer}
+        .zd-order .zd-order-action:disabled{opacity:.6;cursor:wait}
+        .zd-order .zd-order-complete{width:100%;margin-top:10px;padding:10px;border-radius:10px;background:#eaf7ee;color:#176b39;font-size:12px;font-weight:750;text-align:center}
         .zd-order p{margin:9px 0;color:#526575;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
         .zd-order button{width:100%;border:0;border-radius:10px;background:#207b78;color:#fff;padding:13px;font-weight:700;margin-top:9px;cursor:pointer}
         .zd-order button:active{background:#155e5c}
@@ -186,12 +194,6 @@
       </section>
 
       <div class="zd-section-label">${driverLabel("ordersSection")}</div>
-      <div class="zd-tabs" role="group" aria-label="Filtrar pedidos">
-        <button type="button" data-filter="all" aria-pressed="true"><strong>${driverLabel("assigned")}</strong><span data-count="all">0</span></button>
-        <button type="button" data-filter="pending" aria-pressed="false"><strong>${driverLabel("pending")}</strong><span data-count="pending">0</span></button>
-        <button type="button" data-filter="route" aria-pressed="false"><strong>${driverLabel("route")}</strong><span data-count="route">0</span></button>
-        <button type="button" data-filter="delivered" aria-pressed="false"><strong>${driverLabel("history")}</strong><span data-count="delivered">0</span></button>
-      </div>
       <div id="zinromDriverOrders" aria-live="polite" class="zd-orders">${driverLabel("loading")}</div>
       <button type="button" class="account-primary" id="zinromDriverLogout" style="width:100%;margin:18px 0 8px">${driverLabel("logout")}</button>`;
     const walletToggle=host.querySelector("#zdWalletToggle");
@@ -204,11 +206,6 @@
         window.openDriverPanel();
       });
     }
-    host.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
-      driverOrdersFilter=button.dataset.filter;
-      host.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
-      renderDriverOrders();
-    }));
     host.querySelector("#zinromDriverLogout").addEventListener("click",()=>window.bellaAuthSignOut?.());
     await Promise.all([window.loadZinromDriverOrders(), window.loadZinromDriverWallet()]);
   };
@@ -226,9 +223,7 @@
       [route.length,driverLabel("route")],
       [delivered.length,driverLabel("history")]
     ].map(([n,label])=>'<div class="zd-stat"><b>'+n+'</b><span>'+label+'</span></div>').join("");
-    const counts={all:orders.length,pending:pending.length,route:route.length,delivered:delivered.length};
-    Object.entries(counts).forEach(([key,value])=>{const badge=document.querySelector('[data-count="'+key+'"]');if(badge)badge.textContent=value});
-    let list=driverOrdersFilter==="pending"?pending:driverOrdersFilter==="route"?route:driverOrdersFilter==="delivered"?delivered:orders;
+    const list=orders;
     host.innerHTML="";
     if(!list.length){host.innerHTML='<div class="zd-empty">'+driverLabel("empty")+'</div>';return}
     list.forEach(order=>{
@@ -237,7 +232,7 @@
       const statusText=["delivered","completed"].includes(status)?driverLabel("deliveredState"):["shipped","arrived"].includes(status)?driverLabel("routeState"):driverLabel("pendingState");
       const head=document.createElement("div");head.className="zd-order-head";
       const title=document.createElement("strong");title.textContent=driverLabel("order");
-      const pill=document.createElement("span");pill.className="zd-pill";pill.textContent=statusText;
+      const pill=document.createElement("span");pill.className="zd-pill"+(["delivered","completed"].includes(status)?" is-delivered":"");pill.textContent=statusText;
       head.append(title,pill);card.appendChild(head);
       const fields=[
         [driverLabel("customer"),order.customer_name],
@@ -246,9 +241,14 @@
         [driverLabel("items"),(order.order_items||[]).map(x=>(x.product_name||"")+( " × "+Number(x.quantity||0))).join(", ")]
       ];
       fields.forEach(([label,value])=>{if(!value)return;const p=document.createElement("p");p.textContent=label+": "+value;card.appendChild(p)});
-      if(["shipped","arrived"].includes(status)){
-        const button=document.createElement("button");button.type="button";button.textContent=driverLabel("delivered");
-        button.addEventListener("click",()=>window.confirmZinromDriverDelivery(order.id));card.appendChild(button);
+      if(["pending","confirmed","preparing"].includes(status)){
+        const button=document.createElement("button");button.type="button";button.className="zd-order-action";button.textContent=driverLabel("departure");
+        button.addEventListener("click",()=>window.confirmZinromDriverDeparture(order.id,button));card.appendChild(button);
+      } else if(["shipped","arrived"].includes(status)){
+        const button=document.createElement("button");button.type="button";button.className="zd-order-action";button.textContent=driverLabel("delivered");
+        button.addEventListener("click",()=>window.confirmZinromDriverDelivery(order.id,button));card.appendChild(button);
+      } else if(["delivered","completed"].includes(status)){
+        const complete=document.createElement("div");complete.className="zd-order-complete";complete.textContent=driverLabel("deliveredState");card.appendChild(complete);
       }
       host.appendChild(card);
     });
@@ -293,14 +293,29 @@
       console.warn("Zinrom driver movement history:",error);
     }
   };
-  window.confirmZinromDriverDelivery = async function(orderId) {
-    if (!window.bellaIsDriver) return;
-    if (!window.confirm(driverLabel("confirm"))) return;
+  window.confirmZinromDriverDeparture = async function(orderId,button) {
+    if (!window.bellaIsDriver || !window.confirm(driverLabel("confirmDeparture"))) return;
+    if(button) button.disabled=true;
+    try {
+      await window.bellaDataRequest("/rpc/bella_rose_driver_start_delivery", {method:"POST",body:{p_order_id:orderId}});
+      await window.loadZinromDriverOrders();
+      window.showCartAddedToast?.(driverLabel("departureDone"));
+    } catch (error) {
+      if(button) button.disabled=false;
+      window.alert("No se pudo confirmar la salida: " + (error.message || String(error)));
+    }
+  };
+  window.confirmZinromDriverDelivery = async function(orderId,button) {
+    if (!window.bellaIsDriver || !window.confirm(driverLabel("confirmDelivery"))) return;
+    if(button) button.disabled=true;
     try {
       await window.bellaDataRequest("/rpc/bella_rose_driver_update_delivery", {method:"POST",body:{p_order_id:orderId}});
       await window.loadZinromDriverOrders();
-      if (window.showCartAddedToast) window.showCartAddedToast(driverLabel("done"));
-    } catch (error) { window.alert("No se pudo confirmar la entrega: " + (error.message || String(error))); }
+      window.showCartAddedToast?.(driverLabel("done"));
+    } catch (error) {
+      if(button) button.disabled=false;
+      window.alert("No se pudo confirmar la entrega: " + (error.message || String(error)));
+    }
   };
   // El panel de repartidor pertenece exclusivamente a la sección "Tú".
   // La tienda, el catálogo, las categorías y la cesta permanecen normales.
