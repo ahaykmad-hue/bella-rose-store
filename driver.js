@@ -72,6 +72,11 @@
       payoutPhone:["Teléfono del beneficiario","Téléphone du bénéficiaire","Recipient phone number","رقم هاتف المستفيد"],
       payoutIdOptional:["DNI / documento de identidad (opcional)","CIN / pièce d’identité (facultatif)","ID document (optional)","رقم البطاقة الوطنية (اختياري)"],
       bankHolder:["Nombre completo del titular de la cuenta","Nom complet du titulaire du compte","Full account holder name","الاسم الكامل لصاحب الحساب"],
+      bankDataType:["Tipo de dato bancario","Type de donnée bancaire","Bank detail type","نوع البيانات البنكية"],
+      accountNumber:["Número de cuenta","Numéro de compte","Account number","رقم الحساب"],
+      accountNumberHint:["Número de cuenta, solo cifras","Numéro de compte, chiffres uniquement","Account number, digits only","رقم الحساب، أرقام فقط"],
+      ribHint:["RIB de 24 cifras","RIB de 24 chiffres","24-digit RIB","RIB من 24 رقماً"],
+      bankDataHint:["Introduce el dato bancario elegido","Saisissez la donnée bancaire choisie","Enter the selected bank detail","أدخل البيانات البنكية المختارة"],
       bankConfirm:["Confirmo que los datos bancarios son correctos y pertenecen al titular indicado.","Je confirme que les coordonnées bancaires sont exactes et appartiennent au titulaire indiqué.","I confirm these bank details are correct and belong to the named account holder.","أؤكد أن البيانات البنكية صحيحة وتخص صاحب الحساب المذكور."],
       payoutSubmit:["Enviar solicitud","Envoyer la demande","Submit request","إرسال الطلب"],
       payoutCancel:["Cancelar","Annuler","Cancel","إلغاء"],
@@ -162,7 +167,7 @@
         .zd-payout-form{margin-top:12px;padding:12px;border:1px solid #dce7e9;border-radius:12px;background:#f8fbfb}
         .zd-payout-form input:read-only{background:#edf4f3;color:#155b61;font-weight:800}
         .zd-payout-form .zd-payout-error{grid-column:1/-1;margin:0;padding:10px;border:1px solid #e4a2a2;border-radius:9px;background:#fff0f0;color:#a32323;font-size:11px;font-weight:750}
-        .zd-payout-form input.zd-invalid{border:2px solid #cf4545!important;background:#fff0f0!important;color:#a32323!important}
+        .zd-payout-form input.zd-invalid,.zd-payout-form select.zd-invalid,.zd-payout-form .zd-bank-confirm.zd-invalid{border:2px solid #cf4545!important;background:#fff0f0!important;color:#a32323!important}.zd-payout-form .zd-bank-confirm.zd-invalid{padding:8px;border-radius:9px}.zd-payout-form small#zdBankExtraHint{color:#75868d;font-size:10px;font-weight:600}
         .zd-payout-form .zd-payout-cancel{background:#eef3f3;color:#46616a;border:1px solid #d3e0e1}
         .zd-payout-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
         .zd-payout-form label{display:grid;gap:6px;color:#536b75;font-size:11px;font-weight:700}
@@ -235,8 +240,8 @@
                   <option value="banque_populaire">Banque Populaire (البنك الشعبي)</option><option value="attijariwafa">Attijariwafa Bank (Tijari)</option>
                 </select></label>
                 <label><span>${driverLabel("bankHolder")}</span><input id="zdBankHolder" type="text" maxlength="120"></label>
-                <label><span>Tipo de dato bancario</span><select id="zdBankExtraType"><option value="rib">RIB (24 cifras)</option><option value="account_number">Número de cuenta</option></select></label>
-                <label><span id="zdBankExtraLabel">RIB (24 cifras)</span><input id="zdBankIban" type="text" inputmode="numeric" maxlength="34" autocomplete="off" required></label>
+                <label><span>${driverLabel("bankDataType")}</span><select id="zdBankExtraType"><option value="rib">RIB (24 cifras)</option><option value="account_number">${driverLabel("accountNumber")}</option></select></label>
+                <label><span id="zdBankExtraLabel">${driverLabel("ribHint")}</span><input id="zdBankIban" type="text" inputmode="numeric" maxlength="34" autocomplete="off" required><small id="zdBankExtraHint">${driverLabel("ribHint")}</small></label>
                 <label class="zd-bank-confirm"><input id="zdBankConfirm" type="checkbox"><span>${driverLabel("bankConfirm")}</span></label>
               </div>
               <p id="zdPayoutError" class="zd-payout-error" role="alert" hidden></p>
@@ -269,6 +274,7 @@
     const payoutAvailable=host.querySelector("#zdPayoutAvailable"), payoutMethod=host.querySelector("#zdPayoutMethod");
     const moneyPayout=value=>Number(value||0).toLocaleString(currentDriverLanguage(),{minimumFractionDigits:2,maximumFractionDigits:2})+" DH";
     const setPayoutError=(message,invalid)=>{payoutError.textContent=message||"";payoutError.hidden=!message;payoutAmount.classList.toggle("zd-invalid",!!invalid);};
+    const markPayoutField=(field,invalid)=>{if(field)field.classList.toggle("zd-invalid",!!invalid);};
     payoutOpen.addEventListener("click",()=>{payoutForm.hidden=false;payoutOpen.hidden=true;updatePayoutAmount();});
     host.querySelector("#zdPayoutCancel").addEventListener("click",()=>{payoutForm.reset();payoutForm.hidden=true;payoutOpen.hidden=false;setPayoutError("",false);updatePayoutAmount();});
     const updatePayoutAmount=()=>{
@@ -279,6 +285,8 @@
       host.querySelector("#zdPayoutSubmit").disabled=invalid||!payoutAmount.value;
     };
     payoutAmount.addEventListener("input",updatePayoutAmount);
+    payoutForm.addEventListener("input",event=>{if(event.target.matches("input,select"))event.target.classList.remove("zd-invalid");});
+    payoutForm.addEventListener("change",event=>{if(event.target.matches("input,select"))event.target.classList.remove("zd-invalid");});
     const cashFields=host.querySelector("#zdCashFields"), bankFields=host.querySelector("#zdBankFields");
     const togglePayoutFields=()=>{
       const isBank=payoutMethod.value==="bank_transfer";
@@ -288,13 +296,15 @@
       host.querySelector("#zdBankHolder").required=isBank;
       host.querySelector("#zdBankExtraType").required=isBank;
       host.querySelector("#zdBankIban").required=isBank;
-      host.querySelector("#zdBankExtraLabel").textContent="Introduce el dato bancario elegido";
-      host.querySelector("#zdBankIban").placeholder=host.querySelector("#zdBankExtraType").value==="rib"?"RIB de 24 cifras":"Número de cuenta";
-      host.querySelector("#zdBankIban").maxLength=host.querySelector("#zdBankExtraType").value==="rib"?24:34;
+      const ribSelected=host.querySelector("#zdBankExtraType").value==="rib";
+      host.querySelector("#zdBankExtraLabel").textContent=driverLabel("bankDataHint");
+      host.querySelector("#zdBankIban").placeholder=ribSelected?driverLabel("ribHint"):driverLabel("accountNumber");
+      host.querySelector("#zdBankExtraHint").textContent=ribSelected?driverLabel("ribHint"):driverLabel("accountNumberHint");
+      host.querySelector("#zdBankIban").maxLength=ribSelected?24:34;
       host.querySelector("#zdBankConfirm").required=isBank;
     };
-    payoutMethod.addEventListener("change",togglePayoutFields);
-    host.querySelector("#zdBankExtraType").addEventListener("change",togglePayoutFields);
+    payoutMethod.addEventListener("change",()=>{togglePayoutFields();payoutForm.querySelectorAll(".zd-invalid").forEach(el=>el.classList.remove("zd-invalid"));});
+    host.querySelector("#zdBankExtraType").addEventListener("change",()=>{togglePayoutFields();host.querySelector("#zdBankIban").classList.remove("zd-invalid");});
     togglePayoutFields();
     payoutForm.addEventListener("submit",async event=>{
       event.preventDefault();updatePayoutAmount();
@@ -305,9 +315,14 @@
         const bank=host.querySelector("#zdPayoutBank").value;
         const holder=host.querySelector("#zdBankHolder").value.trim();
         const extraType=host.querySelector("#zdBankExtraType").value;
-        const extraValue=host.querySelector("#zdBankIban").value.trim().replace(/\\s+/g,"");
+        const extraValue=host.querySelector("#zdBankIban").value.trim().replace(/\s+/g,"");
         const confirmed=host.querySelector("#zdBankConfirm").checked;
-        const validExtra=extraType==="rib"?/^\\d{24}$/.test(extraValue):/^\\d{4,34}$/.test(extraValue);
+        const validExtra=extraType==="rib"?/^\d{24}$/.test(extraValue):/^\d{4,34}$/.test(extraValue);
+        markPayoutField(host.querySelector("#zdPayoutBank"),!bank);
+        markPayoutField(host.querySelector("#zdBankHolder"),!holder);
+        markPayoutField(host.querySelector("#zdBankExtraType"),!extraType);
+        markPayoutField(host.querySelector("#zdBankIban"),!validExtra);
+        markPayoutField(host.querySelector("#zdBankConfirm").closest(".zd-bank-confirm"),!confirmed);
         if(!bank||!holder||!validExtra||!confirmed){
           setPayoutError(driverLabel("payoutDetailsRequired"),false);return;
         }
@@ -316,6 +331,8 @@
         const name=host.querySelector("#zdPayoutName").value.trim();
         const phone=host.querySelector("#zdPayoutContact").value.trim();
         const identity=host.querySelector("#zdPayoutIdentity").value.trim();
+        markPayoutField(host.querySelector("#zdPayoutName"),!name);
+        markPayoutField(host.querySelector("#zdPayoutContact"),!phone);
         if(!name||!phone){setPayoutError(driverLabel("payoutDetailsRequired"),false);return;}
         payoutDetails={recipient_name:name,phone_or_account:phone,identity_document:identity||null};
       }
