@@ -1028,6 +1028,35 @@ body.rtl #adminOverlay .admin-top:after{right:auto;left:-42px}
 #adminOverlay.collaborator-mode #adminLogoutBtn{display:inline-flex!important;visibility:visible!important;opacity:1!important;background:#fff!important;color:#183b56!important;border:1px solid #fff!important;min-height:39px!important;align-items:center!important;justify-content:center!important}
 #adminOverlay.collaborator-mode #adminBackBtn{display:inline-flex!important;visibility:visible!important;align-items:center!important;justify-content:center!important}
 @media(max-width:700px){#adminOverlay.collaborator-mode .admin-top{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;min-height:0!important}#adminOverlay.collaborator-mode .admin-nav-actions{display:grid!important;grid-column:1/-1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}#adminOverlay.collaborator-mode .admin-nav-btn{display:inline-flex!important;width:100%!important;min-width:0!important}}
+
+<style id="zinrom-admin-header-final-alignment">
+/* Igualar la cabecera del administrador al acabado azul del panel de colaboradores */
+#adminOverlay:not(.collaborator-mode) .admin-top{
+ background:linear-gradient(125deg,#183b56 0%,#245b70 58%,#287d82 100%)!important;
+ border:0!important;border-radius:18px!important;color:#fff!important;
+ box-shadow:0 10px 26px #173b5626!important;
+}
+#adminOverlay:not(.collaborator-mode) .admin-role-title small{color:#c8e6e8!important}
+#adminOverlay:not(.collaborator-mode) .admin-role-title strong{color:#fff!important}
+#adminOverlay:not(.collaborator-mode) .admin-nav-actions{align-items:center!important;justify-content:flex-end!important}
+#adminOverlay:not(.collaborator-mode) #adminLogoutBtn{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;text-indent:0!important;
+ background:#fff!important;color:#183b56!important;border:1px solid #fff!important;
+ border-radius:10px!important;font-weight:750!important;
+ min-height:39px!important;padding:9px 16px!important;
+}
+#adminOverlay:not(.collaborator-mode) #adminBackBtn{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;background:#ffffff18!important;color:#fff!important;
+ border:1px solid #ffffff75!important;border-radius:10px!important;
+}
+@media(max-width:700px){
+ #adminOverlay:not(.collaborator-mode) .admin-top{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important}
+ #adminOverlay:not(.collaborator-mode) .admin-nav-actions{display:grid!important;grid-column:1/-1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
+ #adminOverlay:not(.collaborator-mode) .admin-nav-actions .admin-nav-btn{width:100%!important;min-width:0!important}
+}
+</style>
 </style></style>
 </head>
 <body>
