@@ -151,7 +151,7 @@
       document.head.appendChild(style);
     }
     const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-    const rows = driverRows.map(d => '<tr><td>' + safe(d.display_name || "—") + '<br><small>' + safe(d.email || "") + '</small></td><td>' + (d.is_active ? "Activo" : "Desactivado") + '</td><td><button class="admin-action" data-email="' + encodeURIComponent(d.email || "") + '" data-active="' + d.is_active + '">' + (d.is_active ? "Desactivar" : "Reactivar") + '</button></td></tr>').join("");
+    const rows = driverRows.map(d => { const state = d.access_status || (d.is_active ? "active" : "disabled"); const label = state === "active" ? "Activo" : state === "paused" ? "Pausado" : "Desactivado"; const actions = state === "active" ? '<button class="admin-action" data-user="' + d.user_id + '" data-status="paused">Pausar</button> <button class="admin-action" data-user="' + d.user_id + '" data-status="disabled">Desactivar</button>' : state === "paused" ? '<button class="admin-action" data-user="' + d.user_id + '" data-status="active">Reanudar</button> <button class="admin-action" data-user="' + d.user_id + '" data-status="disabled">Desactivar</button>' : '<button class="admin-action" data-user="' + d.user_id + '" data-status="active">Reactivar</button>'; return '<tr><td>' + safe(d.display_name || "—") + '<br><small>' + safe(d.email || "") + '</small></td><td>' + label + '</td><td>' + actions + '</td></tr>'; }).join("");
     area.innerHTML =
       '<h3>Gestión de repartidores</h3>' +
       '<section class="zd-panel">' +
@@ -181,11 +181,15 @@
         alert("No se pudo guardar: " + (error.message || String(error)));
       }
     });
-    area.querySelectorAll("button[data-email]").forEach(button => button.addEventListener("click", async () => {
+    area.querySelectorAll("button[data-user][data-status]").forEach(button => button.addEventListener("click", async () => {
+      const action = button.dataset.status;
+      const confirmation = action === "disabled" ? "¿Desactivar definitivamente el acceso de este repartidor? Se conservará su historial." : action === "paused" ? "¿Pausar temporalmente a este repartidor?" : "¿Reactivar el acceso de este repartidor?";
+      if (!window.confirm(confirmation)) return;
+      button.disabled = true;
       try {
-        await window.bellaDataRequest("/rpc/bella_rose_admin_set_driver",{method:"POST",body:{p_email:decodeURIComponent(button.dataset.email),p_is_active:button.dataset.active !== "true"}});
+        await window.bellaDataRequest("/rpc/bella_rose_admin_set_driver_status",{method:"POST",body:{p_user_id:button.dataset.user,p_status:action}});
         await openAdminDrivers();
-      } catch (error) { alert(error.message || String(error)); }
+      } catch (error) { button.disabled = false; alert(error.message || String(error)); }
     }));
   }
   const originalOpenAdmin = window.openAdmin;
