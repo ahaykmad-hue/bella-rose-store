@@ -1093,11 +1093,7 @@ body.rtl .zinrom-admin-search-result-head,body.rtl .zinrom-admin-search-order,bo
 <div class="admin-overlay" id="adminOverlay"><div class="admin-shell">
  <div class="admin-top"><div class="admin-brand-wrap"><img class="zenorium-mark admin-mark" src="zenorium-mark.svg" alt="ZENROM"></div><div class="admin-role-title"><small>ZINROM · ESPACIO DE TRABAJO</small><strong id="adminPanelRoleTitle">Panel administrativo</strong></div><div class="admin-nav-actions"><label class="admin-collaborator-language" id="adminCollaboratorLanguageControl" aria-label="Idioma"><select id="adminCollaboratorLanguage" aria-label="Idioma" onchange="setLang(this.value)"><option value="es">ES</option><option value="fr">FR</option><option value="ar">AR</option><option value="en">EN</option></select></label></div><button class="admin-nav-btn primary-nav" id="adminBackBtn" onclick="closeAdmin()">← <span id="adminBackText">Volver a la tienda</span></button><button class="admin-nav-btn logout-nav" id="adminLogoutBtn" onclick="customerLogout()">Cerrar sesión</button></div>
  <div class="admin-home" id="adminHome">
-  <section class="zinrom-admin-global-search" aria-label="Búsqueda de clientes">
-   <div class="zinrom-admin-search-heading"><span class="zinrom-admin-search-icon" aria-hidden="true">⌕</span><div><strong>Buscar en la gestión</strong><small>Encuentra rápidamente el historial de un cliente</small></div></div>
-   <div class="zinrom-admin-search-controls"><select id="zinromAdminSearchFilter" aria-label="Filtrar búsqueda"><option value="email">Correo electrónico</option><option value="phone">Teléfono</option><option value="name">Nombre del cliente</option><option value="order">Número de pedido</option></select><input id="zinromAdminSearchQuery" type="search" placeholder="Escribe un correo electrónico…" autocomplete="off" onkeydown="if(event.key==='Enter')runZinromAdminSearch()"><button type="button" onclick="runZinromAdminSearch()" aria-label="Buscar"><span aria-hidden="true">⌕</span></button></div>
-   <div id="zinromAdminSearchResults" class="zinrom-admin-search-results" hidden aria-live="polite"></div>
-  </section>
+n>
   <div class="admin-grid">
    <div class="admin-stat"><small id="ordersStatLabel">Pedidos recibidos</small><strong id="statOrders">0</strong></div>
    <div class="admin-stat"><small id="pendingStatLabel">Pendientes</small><strong id="statPending">0</strong></div>
