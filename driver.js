@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const t = (es, fr, en, ar) => ({es,fr,en,ar}[window.lang] || es);
+  function currentDriverLanguage() {\n    try { const value = localStorage.getItem("zinromLanguage"); return ["es","fr","en","ar"].includes(value) ? value : "es"; }\n    catch (_) { return "es"; }\n  }\n  const t = (es, fr, en, ar) => ({es,fr,en,ar}[currentDriverLanguage()] || es);
   window.bellaIsDriver = false;
   const originalCheck = window.bellaCheckAdminAccess;
   if (typeof originalCheck === "function") {
@@ -46,7 +46,7 @@
       deliveredState:["Entregado","Livrée","Delivered","تم التسليم"], routeState:["En camino","En livraison","On the way","في الطريق"], pendingState:["Pendiente","En attente","Pending","قيد الانتظار"],
       order:["Pedido asignado","Commande attribuée","Assigned order","طلب مخصص"], loadError:["No se pudieron cargar los pedidos","Impossible de charger les commandes","Could not load orders","تعذر تحميل الطلبات"]
     };
-    const index = ({es:0,fr:1,en:2,ar:3}[window.lang] ?? 0);
+    const index = ({es:0,fr:1,en:2,ar:3}[currentDriverLanguage()] ?? 0);
     return words[key][index];
   }
   let driverOrdersCache = [];
@@ -113,7 +113,7 @@
       <button type="button" class="account-primary" id="zinromDriverLogout" style="width:100%;margin:18px 0 8px">${driverLabel("logout")}</button>`;
     const languageSelect=host.querySelector("#zdLanguage");
     if(languageSelect){
-      languageSelect.value=window.lang||"es";
+      languageSelect.value=currentDriverLanguage();
       languageSelect.addEventListener("change",()=>{
         if(typeof window.setLang==="function") window.setLang(languageSelect.value);
         window.openDriverPanel();
