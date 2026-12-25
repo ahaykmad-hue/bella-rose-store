@@ -132,17 +132,60 @@
     if (!window.bellaIsAdmin) return;
     await loadAdminDrivers();
     const area = document.getElementById("adminContent");
-    const rows = driverRows.map(d => '<tr><td>' + (d.display_name || "—") + '<br><small>' + (d.email || "") + '</small></td><td>' + (d.is_active ? "Activo" : "Desactivado") + '</td><td><button class="admin-action" data-email="' + encodeURIComponent(d.email || "") + '" data-active="' + d.is_active + '">' + (d.is_active ? "Desactivar" : "Reactivar") + '</button></td></tr>').join("");
-    area.innerHTML = '<h3>Gestión de repartidores</h3><p class="admin-note">La persona debe registrarse primero en Zinrom. Después, introduce su correo para activar su acceso. Cada repartidor solo verá los pedidos que le asignes.</p><form id="zinromDriverAdminForm" class="admin-form"><div class="wide"><label>Correo electrónico de la cuenta registrada</label><input id="zinromDriverEmail" type="email" required placeholder="repartidor@correo.com"></div><div class="wide"><button class="admin-action" type="submit">Guardar acceso de repartidor</button></div></form><h4>Repartidores registrados</h4>' + (rows ? '<table class="admin-table"><thead><tr><th>Cuenta</th><th>Acceso</th><th>Acción</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>Todavía no hay repartidores registrados.</p>');
+    if (!document.getElementById("zinromDriverAdminStyles")) {
+      const style = document.createElement("style");
+      style.id = "zinromDriverAdminStyles";
+      style.textContent = `
+        #adminContent .zd-panel{background:var(--card-bg,#fff);border:1px solid rgba(154,121,86,.18);border-radius:16px;padding:18px;margin:14px 0 22px;box-shadow:0 8px 24px rgba(40,30,20,.045)}
+        #adminContent .zd-intro{margin:5px 0 16px;color:var(--muted,#777);line-height:1.55;font-size:13px}
+        #adminContent .zd-form{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+        #adminContent .zd-field{flex:1 1 250px;min-width:0}
+        #adminContent .zd-field label{display:block;font-size:12px;font-weight:650;margin:0 0 7px;color:var(--text,#38322d)}
+        #adminContent .zd-field input{width:100%;min-height:44px;box-sizing:border-box;border:1px solid var(--border,#ded8d1);border-radius:10px;padding:10px 12px;background:var(--input-bg,#fff);color:var(--text,#292323);font:inherit}
+        #adminContent .zd-submit{min-height:44px;border:0;border-radius:10px;padding:0 18px;background:#8b704f;color:#fff;font-weight:650;font-size:13px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 8px rgba(83,60,37,.14)}
+        #adminContent .zd-submit:hover{background:#755b3d}
+        #adminContent .zd-submit:disabled{opacity:.65;cursor:wait}
+        #adminContent .zd-section-title{margin:20px 0 10px;font-size:15px;font-weight:700}
+        @media(max-width:560px){#adminContent .zd-panel{padding:14px}#adminContent .zd-form{align-items:stretch;gap:10px}#adminContent .zd-field{flex-basis:100%}#adminContent .zd-submit{width:100%}}
+      `;
+      document.head.appendChild(style);
+    }
+    const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const rows = driverRows.map(d => '<tr><td>' + safe(d.display_name || "—") + '<br><small>' + safe(d.email || "") + '</small></td><td>' + (d.is_active ? "Activo" : "Desactivado") + '</td><td><button class="admin-action" data-email="' + encodeURIComponent(d.email || "") + '" data-active="' + d.is_active + '">' + (d.is_active ? "Desactivar" : "Reactivar") + '</button></td></tr>').join("");
+    area.innerHTML =
+      '<h3>Gestión de repartidores</h3>' +
+      '<section class="zd-panel">' +
+        '<p class="zd-intro">Añade el acceso de una persona que ya tenga una cuenta registrada en Zinrom. Solo podrá consultar los pedidos que le asignes.</p>' +
+        '<form id="zinromDriverAdminForm" class="zd-form">' +
+          '<div class="zd-field"><label for="zinromDriverEmail">Correo electrónico</label><input id="zinromDriverEmail" type="email" required autocomplete="email" placeholder="repartidor@correo.com"></div>' +
+          '<button class="zd-submit" type="submit"><span aria-hidden="true">＋</span><span>Guardar acceso</span></button>' +
+        '</form>' +
+      '</section>' +
+      '<h4 class="zd-section-title">Repartidores registrados</h4>' +
+      (rows ? '<table class="admin-table"><thead><tr><th>Cuenta</th><th>Acceso</th><th>Acción</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="admin-note">Todavía no hay repartidores registrados.</p>');
     area.querySelector("#zinromDriverAdminForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const form = e.currentTarget;
+      const button = form.querySelector("button[type=submit]");
       const email = area.querySelector("#zinromDriverEmail").value.trim();
-      try { await window.bellaDataRequest("/rpc/bella_rose_admin_set_driver",{method:"POST",body:{p_email:email,p_is_active:true}}); await openAdminDrivers(); window.showCartAddedToast?.("Acceso de repartidor guardado."); }
-      catch (error) { alert("No se pudo guardar: " + (error.message || String(error))); }
+      if (!email) return;
+      button.disabled = true;
+      button.querySelector("span:last-child").textContent = "Guardando…";
+      try {
+        await window.bellaDataRequest("/rpc/bella_rose_admin_set_driver",{method:"POST",body:{p_email:email,p_is_active:true}});
+        await openAdminDrivers();
+        window.showCartAddedToast?.("Acceso de repartidor guardado.");
+      } catch (error) {
+        button.disabled = false;
+        button.querySelector("span:last-child").textContent = "Guardar acceso";
+        alert("No se pudo guardar: " + (error.message || String(error)));
+      }
     });
     area.querySelectorAll("button[data-email]").forEach(button => button.addEventListener("click", async () => {
-      try { await window.bellaDataRequest("/rpc/bella_rose_admin_set_driver",{method:"POST",body:{p_email:decodeURIComponent(button.dataset.email),p_is_active:button.dataset.active !== "true"}}); await openAdminDrivers(); }
-      catch (error) { alert(error.message || String(error)); }
+      try {
+        await window.bellaDataRequest("/rpc/bella_rose_admin_set_driver",{method:"POST",body:{p_email:decodeURIComponent(button.dataset.email),p_is_active:button.dataset.active !== "true"}});
+        await openAdminDrivers();
+      } catch (error) { alert(error.message || String(error)); }
     }));
   }
   const originalOpenAdmin = window.openAdmin;
