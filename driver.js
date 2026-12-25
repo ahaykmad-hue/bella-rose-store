@@ -66,6 +66,15 @@
       method:["Método de retirada","Mode de retrait","Payout method","طريقة السحب"],
       cashplus:["Cash Plus","Cash Plus","Cash Plus","كاش بلوس"],
       transfer:["Transferencia bancaria","Virement bancaire","Bank transfer","تحويل بنكي"],
+      wafacash:["Wafacash","Wafacash","Wafacash","وفاكاش"],
+      payoutName:["Nombre del titular","Nom du bénéficiaire","Recipient name","اسم المستفيد"],
+      payoutContact:["Teléfono o cuenta bancaria","Téléphone ou compte bancaire","Phone or bank account","الهاتف أو الحساب البنكي"],
+      payoutSubmit:["Enviar solicitud","Envoyer la demande","Submit request","إرسال الطلب"],
+      payoutCancel:["Cancelar","Annuler","Cancel","إلغاء"],
+      payoutInvalid:["El importe supera tu saldo disponible.","Le montant dépasse votre solde disponible.","The amount exceeds your available balance.","المبلغ يتجاوز رصيدك المتاح."],
+      payoutSuccess:["Solicitud enviada y saldo reservado.","Demande envoyée et solde réservé.","Request sent and balance reserved.","تم إرسال الطلب وحجز الرصيد."],
+      payoutDetailsRequired:["Completa los datos para recibir el pago.","Renseignez les informations de paiement.","Complete the payment details.","أكمل بيانات استلام المبلغ."],
+      payoutHint:["El importe quedará reservado hasta que administración revise la solicitud.","Le montant sera réservé jusqu’à l’examen par l’administration.","The amount will be reserved until admin review.","سيتم حجز المبلغ حتى تراجعه الإدارة."],
       bank:["Cuenta bancaria","Compte bancaire","Bank account","حساب بنكي"],
       details:["Datos para recibir el pago","Coordonnées de paiement","Payment details","بيانات استلام المبلغ"],
       detailsHint:["Indica los datos necesarios para recibir el importe.","Indiquez les informations nécessaires pour recevoir le montant.","Enter the details needed to receive the payment.","أدخل البيانات اللازمة لاستلام المبلغ."],
@@ -140,6 +149,13 @@
         .zd-wallet-movement small{display:block;margin-top:4px;color:#405e68;font-size:10px;font-weight:650}
         .zd-wallet-empty{color:#70828a;font-size:11px;line-height:1.5}
         .zd-payout-box{margin-top:10px}
+        .zd-payout-open{width:100%;border:0;border-radius:10px;background:#207b78;color:#fff;padding:12px;font-weight:750;cursor:pointer}
+        .zd-payout-form[hidden]{display:none!important}
+        .zd-payout-form{margin-top:12px;padding:12px;border:1px solid #dce7e9;border-radius:12px;background:#f8fbfb}
+        .zd-payout-form input:read-only{background:#edf4f3;color:#155b61;font-weight:800}
+        .zd-payout-form .zd-payout-error{grid-column:1/-1;margin:0;padding:10px;border:1px solid #e4a2a2;border-radius:9px;background:#fff0f0;color:#a32323;font-size:11px;font-weight:750}
+        .zd-payout-form input.zd-invalid{border:2px solid #cf4545!important;background:#fff0f0!important;color:#a32323!important}
+        .zd-payout-form .zd-payout-cancel{background:#eef3f3;color:#46616a;border:1px solid #d3e0e1}
         .zd-payout-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
         .zd-payout-form label{display:grid;gap:6px;color:#536b75;font-size:11px;font-weight:700}
         .zd-payout-form input,.zd-payout-form select,.zd-payout-form textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #d6e1e3;border-radius:9px;padding:10px;background:#fff;color:#263d48;font:inherit}
@@ -186,7 +202,21 @@
             <section class="zd-wallet-box"><h4>${driverLabel("movements")}</h4><div id="zdWalletMovements" class="zd-wallet-list">${driverLabel("loading")}</div></section>
             <section class="zd-wallet-box"><h4>${driverLabel("requests")}</h4><div id="zdWalletRequests" class="zd-wallet-list">${driverLabel("loading")}</div></section>
           </div>
-          <section class="zd-wallet-box zd-payout-box"><h4>${driverLabel("request")}</h4><p class="zd-wallet-note">${driverLabel("payoutSoon")}</p></section>
+          <section class="zd-wallet-box zd-payout-box">
+            <h4>${driverLabel("request")}</h4>
+            <button type="button" class="zd-payout-open" id="zdPayoutOpen">${driverLabel("request")}</button>
+            <form id="zdPayoutForm" class="zd-payout-form" hidden>
+              <label><span>${driverLabel("available")}</span><input id="zdPayoutAvailable" type="text" readonly value="— DH"></label>
+              <label><span>${driverLabel("amount")}</span><input id="zdPayoutAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+              <label><span>${driverLabel("method")}</span><select id="zdPayoutMethod" required><option value="cash_plus">${driverLabel("cashplus")}</option><option value="wafacash">${driverLabel("wafacash")}</option><option value="bank_transfer">${driverLabel("transfer")}</option></select></label>
+              <label><span>${driverLabel("payoutName")}</span><input id="zdPayoutName" type="text" maxlength="120" required></label>
+              <label class="zd-payout-details"><span id="zdPayoutContactLabel">${driverLabel("payoutContact")}</span><input id="zdPayoutContact" type="text" maxlength="180" required></label>
+              <p id="zdPayoutError" class="zd-payout-error" role="alert" hidden></p>
+              <p class="zd-wallet-note zd-payout-details">${driverLabel("payoutHint")}</p>
+              <button type="submit" id="zdPayoutSubmit">${driverLabel("payoutSubmit")}</button>
+              <button type="button" class="zd-payout-cancel" id="zdPayoutCancel">${driverLabel("payoutCancel")}</button>
+            </form>
+          </section>
         </div>
       </div><label class="zd-language-label" for="zdLanguage">${driverLabel("language")}</label><select id="zdLanguage" class="zd-language"><option value="es">Español</option><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></section>
       <p class="zd-welcome-intro">${driverLabel("intro")}</p>
@@ -206,6 +236,39 @@
       });
     }
     host.querySelector("#zinromDriverLogout").addEventListener("click",()=>window.bellaAuthSignOut?.());
+    const payoutOpen=host.querySelector("#zdPayoutOpen"), payoutForm=host.querySelector("#zdPayoutForm");
+    const payoutAmount=host.querySelector("#zdPayoutAmount"), payoutError=host.querySelector("#zdPayoutError");
+    const payoutAvailable=host.querySelector("#zdPayoutAvailable"), payoutMethod=host.querySelector("#zdPayoutMethod");
+    const moneyPayout=value=>Number(value||0).toLocaleString(currentDriverLanguage(),{minimumFractionDigits:2,maximumFractionDigits:2})+" DH";
+    const setPayoutError=(message,invalid)=>{payoutError.textContent=message||"";payoutError.hidden=!message;payoutAmount.classList.toggle("zd-invalid",!!invalid);};
+    payoutOpen.addEventListener("click",()=>{payoutForm.hidden=false;payoutOpen.hidden=true;});
+    host.querySelector("#zdPayoutCancel").addEventListener("click",()=>{payoutForm.reset();payoutForm.hidden=true;payoutOpen.hidden=false;setPayoutError("",false);});
+    const updatePayoutAmount=()=>{
+      const available=Number((payoutAvailable.value||"").replace(/[^0-9.,-]/g,"").replace(/,/g,""))||0;
+      const amount=Number(payoutAmount.value);
+      const invalid=!!payoutAmount.value&&(!Number.isFinite(amount)||amount<=0||amount>available);
+      setPayoutError(invalid?driverLabel("payoutInvalid"):"",invalid);
+      host.querySelector("#zdPayoutSubmit").disabled=invalid||!payoutAmount.value;
+    };
+    payoutAmount.addEventListener("input",updatePayoutAmount);
+    payoutMethod.addEventListener("change",()=>{host.querySelector("#zdPayoutContactLabel").textContent=payoutMethod.value==="bank_transfer"?driverLabel("bank"):driverLabel("phone");});
+    payoutForm.addEventListener("submit",async event=>{
+      event.preventDefault();updatePayoutAmount();
+      if(payoutError.hidden===false)return;
+      const amount=Number(payoutAmount.value), name=host.querySelector("#zdPayoutName").value.trim(), contact=host.querySelector("#zdPayoutContact").value.trim();
+      if(!name||!contact){setPayoutError(driverLabel("payoutDetailsRequired"),false);return;}
+      const submit=host.querySelector("#zdPayoutSubmit");submit.disabled=true;
+      try{
+        await window.bellaDataRequest("/rpc/bella_rose_driver_request_payout",{method:"POST",body:{p_amount_mad:amount,p_request_type:"cash",p_payout_method:payoutMethod.value,p_payout_details:{recipient_name:name,phone_or_account:contact}}});
+        payoutForm.reset();payoutForm.hidden=true;payoutOpen.hidden=false;setPayoutError("",false);
+        window.showCartAddedToast?.(driverLabel("payoutSuccess"));
+        await window.loadZinromDriverWallet();
+      }catch(error){
+        const message=String(error.message||error);
+        setPayoutError(message.includes("INSUFFICIENT_AVAILABLE_BALANCE")?driverLabel("payoutInvalid"):message,false);
+        submit.disabled=false;
+      }
+    });
     await Promise.all([window.loadZinromDriverOrders(), window.loadZinromDriverWallet()]);
   };
   function driverCustomerGroups(orders) {
@@ -300,6 +363,8 @@
       const data=typeof summary==="string"?JSON.parse(summary):summary;
       const available=document.getElementById("zdWalletAvailable");
       if(available) available.textContent=money(data.available_mad);
+      const payoutAvailable=document.getElementById("zdPayoutAvailable"); if(payoutAvailable) payoutAvailable.value=money(data.available_mad);
+      const payoutAmount=document.getElementById("zdPayoutAmount"); if(payoutAmount){payoutAmount.max=String(Number(data.available_mad||0));payoutAmount.dispatchEvent(new Event("input",{bubbles:true}));}
       const cards=[[data.available_mad,driverLabel("available")],[data.earned_total_mad,driverLabel("earned")],[data.reserved_mad,driverLabel("reserved")],[data.commission_per_delivery_mad,driverLabel("perDelivery")]];
       stats.innerHTML=cards.map(([value,label],index)=>'<div class="zd-wallet-stat'+(index===0?' zd-wallet-stat-primary':'')+'"><b>'+money(value)+'</b><span>'+label+'</span></div>').join("");
       const requestRows=Array.isArray(data.requests)?data.requests:[];
@@ -442,6 +507,9 @@
   async function openAdminDrivers() {
     if (!window.bellaIsAdmin) return;
     await loadAdminDrivers();
+    let payoutRows = [];
+    try { const result = await window.bellaDataRequest("/rpc/bella_rose_admin_list_driver_payout_requests",{method:"POST",body:{}}); payoutRows = Array.isArray(result) ? result : []; }
+    catch(error) { console.warn("No se pudieron cargar solicitudes de retirada:",error); }
     let currentCommission = 0;
     try { currentCommission = Number(await window.bellaDataRequest("/rpc/bella_rose_admin_get_driver_commission",{method:"POST",body:{}})) || 0; }
     catch (error) { console.warn("No se pudo leer la comisión de repartidores:",error); }
@@ -466,8 +534,16 @@
     }
     const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
     const rows = driverRows.map(d => { const state = d.access_status || (d.is_active ? "active" : "disabled"); const label = state === "active" ? "Activo" : state === "paused" ? "Pausado" : "Desactivado"; const actions = state === "active" ? '<button class="admin-action" data-user="' + d.user_id + '" data-status="paused">Pausar</button> <button class="admin-action" data-user="' + d.user_id + '" data-status="disabled">Desactivar</button>' : state === "paused" ? '<button class="admin-action" data-user="' + d.user_id + '" data-status="active">Reanudar</button> <button class="admin-action" data-user="' + d.user_id + '" data-status="disabled">Desactivar</button>' : '<button class="admin-action" data-user="' + d.user_id + '" data-status="active">Reactivar</button>'; return '<tr><td>' + safe(d.display_name || "—") + '<br><small>' + safe(d.email || "") + '</small></td><td>' + label + '</td><td>' + actions + '</td></tr>'; }).join("");
+    const payoutCards = payoutRows.length ? payoutRows.map(r=>{
+      const details=r.payout_details||{};
+      const method=r.payout_method==="cash_plus"?"Cash Plus":r.payout_method==="wafacash"?"Wafacash":"Transferencia bancaria";
+      const status=r.status==="pending"?"Pendiente":r.status==="approved"?"Aprobada":"Rechazada";
+      const actions=r.status==="pending"?'<button type="button" class="zd-submit" data-payout-action="approve" data-payout-id="'+safe(r.request_id)+'">Aprobar y abonar</button> <button type="button" class="admin-action" data-payout-action="reject" data-payout-id="'+safe(r.request_id)+'">Rechazar</button>':"";
+      return '<article class="zd-panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>'+safe(r.driver_name||r.driver_email||"Repartidor")+'</strong><b>'+safe(Number(r.amount_mad||0).toFixed(2))+' DH</b></div><p class="zd-intro">'+safe(r.driver_email||"")+' · '+safe(method)+' · '+safe(status)+'<br>'+safe(details.recipient_name||"")+' · '+safe(details.phone_or_account||"")+'<br>Solicitud: '+safe(r.created_at?new Date(r.created_at).toLocaleString("es-ES"):"—")+'</p>'+actions+(r.admin_reason?'<p class="zd-intro">Nota: '+safe(r.admin_reason)+'</p>':"")+'</article>';
+    }).join(""):'<p class="admin-note">No hay solicitudes de retirada.</p>';
     area.innerHTML =
       '<h3>Gestión de repartidores</h3>' +
+      '<section class="zd-panel"><h4 class="zd-section-title">Solicitudes de retirada</h4><p class="zd-intro">Revisa los datos de cobro. Al aprobar, el importe se registra una sola vez en el monedero; al rechazar, se libera la reserva.</p>'+payoutCards+'</section>' +
       '<section class="zd-panel">' +
         '<h4 class="zd-section-title">Comisión por entrega</h4>' +
         '<p class="zd-intro">Importe que se abonará al repartidor por cada pedido que confirme como entregado. Los cambios solo afectan a entregas futuras.</p>' +
@@ -485,6 +561,18 @@
       '</section>' +
       '<h4 class="zd-section-title">Repartidores registrados</h4>' +
       (rows ? '<table class="admin-table"><thead><tr><th>Cuenta</th><th>Acceso</th><th>Acción</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="admin-note">Todavía no hay repartidores registrados.</p>');
+    area.querySelectorAll("button[data-payout-action]").forEach(button=>button.addEventListener("click",async()=>{
+      const action=button.dataset.payoutAction;
+      const reason=action==="reject"?window.prompt("Indica el motivo del rechazo (obligatorio):"):"";
+      if(action==="reject"&&!reason?.trim())return;
+      if(action==="approve"&&!window.confirm("¿Aprobar esta retirada y descontar el importe del monedero?"))return;
+      button.disabled=true;
+      try{
+        await window.bellaDataRequest("/rpc/bella_rose_admin_process_driver_payout",{method:"POST",body:{p_request_id:button.dataset.payoutId,p_action:action,p_reason:reason||null}});
+        window.showCartAddedToast?.(action==="approve"?"Retirada aprobada y abonada.":"Solicitud rechazada; saldo liberado.");
+        await openAdminDrivers();
+      }catch(error){button.disabled=false;alert("No se pudo procesar la solicitud: "+(error.message||String(error)));}
+    }));
     area.querySelector("#zinromDriverCommissionForm").addEventListener("submit", async e => {
       e.preventDefault();
       const form=e.currentTarget, button=form.querySelector("button[type=submit]");
