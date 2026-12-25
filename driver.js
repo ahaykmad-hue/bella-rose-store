@@ -48,6 +48,33 @@
       intro:["Consulta tus entregas y actualiza el estado de cada pedido asignado.","Consultez vos livraisons et mettez à jour le statut de chaque commande attribuée.","View your deliveries and update each assigned order.","تابع عمليات التسليم وحدّث حالة كل طلب مخصص لك."],
       all:["Todos","Toutes","All","الكل"], pending:["Pendientes","En attente","Pending","قيد الانتظار"], route:["En camino","En livraison","On the way","في الطريق"], history:["Entregados","Livrées","Delivered","تم التسليم"],
       deliveredState:["Entregado","Livrée","Delivered","تم التسليم"], routeState:["En camino","En livraison","On the way","في الطريق"], pendingState:["Pendiente","En attente","Pending","قيد الانتظار"],
+      wallet:["Saldo y ganancias","Solde et gains","Balance and earnings","الرصيد والأرباح"],
+      available:["Saldo disponible","Solde disponible","Available balance","الرصيد المتاح"],
+      earned:["Ganado por entregas","Gains des livraisons","Earned from deliveries","أرباح التوصيل"],
+      reserved:["Importe reservado","Montant réservé","Reserved amount","المبلغ المحجوز"],
+      perDelivery:["Comisión por entrega","Commission par livraison","Commission per delivery","عمولة كل توصيل"],
+      movements:["Últimos movimientos","Derniers mouvements","Recent movements","آخر الحركات"],
+      noMovements:["Todavía no hay movimientos en tu saldo.","Aucun mouvement sur votre solde pour le moment.","There are no balance movements yet.","لا توجد حركات في رصيدك حتى الآن."],
+      requests:["Solicitudes de retirada","Demandes de retrait","Payout requests","طلبات السحب"],
+      noRequests:["Todavía no has realizado solicitudes.","Vous n'avez pas encore effectué de demande.","You have not made any requests yet.","لم تقدم أي طلبات حتى الآن."],
+      amount:["Importe (DH)","Montant (DH)","Amount (MAD)","المبلغ (درهم)"],
+      method:["Método de retirada","Mode de retrait","Payout method","طريقة السحب"],
+      cashplus:["Cash Plus","Cash Plus","Cash Plus","كاش بلوس"],
+      transfer:["Transferencia bancaria","Virement bancaire","Bank transfer","تحويل بنكي"],
+      bank:["Cuenta bancaria","Compte bancaire","Bank account","حساب بنكي"],
+      details:["Datos para recibir el pago","Coordonnées de paiement","Payment details","بيانات استلام المبلغ"],
+      detailsHint:["Indica los datos necesarios para recibir el importe.","Indiquez les informations nécessaires pour recevoir le montant.","Enter the details needed to receive the payment.","أدخل البيانات اللازمة لاستلام المبلغ."],
+      request:["Solicitar retirada","Demander un retrait","Request payout","طلب سحب"],
+      pendingRequest:["Pendiente","En attente","Pending","قيد الانتظار"],
+      approvedRequest:["Aprobada","Approuvée","Approved","تمت الموافقة"],
+      rejectedRequest:["Rechazada","Refusée","Rejected","مرفوض"],
+      requestSent:["Solicitud enviada. El importe queda reservado hasta su revisión.","Demande envoyée. Le montant est réservé jusqu'à son examen.","Request sent. The amount is reserved until reviewed.","تم إرسال الطلب. تم حجز المبلغ حتى مراجعته."],
+      walletError:["No se pudo cargar el saldo.","Impossible de charger le solde.","Could not load the balance.","تعذر تحميل الرصيد."],
+      historyType:["Comisión por entrega","Commission de livraison","Delivery commission","عمولة التوصيل"],
+      withdrawalType:["Retirada","Retrait","Withdrawal","سحب"],
+      adjustmentType:["Ajuste administrativo","Ajustement administratif","Admin adjustment","تعديل إداري"],
+      storeCreditType:["Conversión a saldo de tienda","Conversion en crédit boutique","Store credit conversion","تحويل إلى رصيد المتجر"],
+      walletIntro:["Consulta tus ganancias y solicita una retirada cuando tengas saldo disponible.","Consultez vos gains et demandez un retrait lorsque votre solde est disponible.","View your earnings and request a payout when funds are available.","اطلع على أرباحك واطلب السحب عندما يتوفر الرصيد."],
       order:["Pedido asignado","Commande attribuée","Assigned order","طلب مخصص"], loadError:["No se pudieron cargar los pedidos","Impossible de charger les commandes","Could not load orders","تعذر تحميل الطلبات"]
     };
     const index = ({es:0,fr:1,en:2,ar:3}[currentDriverLanguage()] ?? 0);
@@ -82,6 +109,30 @@
         .zd-welcome h3{display:none}
         .zd-welcome p{position:relative;z-index:1;margin:0;color:#fff!important;font-size:14px;font-weight:650;line-height:1.6;max-width:440px;text-shadow:0 1px 2px #102d3b80}
         .zd-language-label{display:block;position:relative;z-index:2;margin:15px 0 6px;color:#e7f4f6;font-size:11px;font-weight:700}.zd-language{position:relative;z-index:2;width:100%;max-width:230px;min-height:40px;border:1px solid #b7d7dc;border-radius:9px;padding:8px 11px;background:#fff;color:#183b56;font:600 13px Arial,sans-serif}.zd-section-label{margin:15px 0 9px;color:#607080;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+        .zd-wallet{margin:0 0 20px;padding:15px;border:1px solid #dce7e9;border-radius:16px;background:#f7fbfb}
+        .zd-wallet-intro{margin:0 0 12px;color:#536b75;font-size:12px;line-height:1.55}
+        .zd-wallet-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+        .zd-wallet-stat{min-width:0;padding:12px;border:1px solid #e0e9e9;border-radius:12px;background:#fff}
+        .zd-wallet-stat b{display:block;color:#183b56;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+        .zd-wallet-stat span{display:block;margin-top:5px;color:#637780;font-size:10px;font-weight:650}
+        .zd-wallet-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+        .zd-wallet-box{min-width:0;padding:13px;border:1px solid #e0e9e9;border-radius:12px;background:#fff}
+        .zd-wallet-box h4{margin:0 0 10px;color:#234b5b;font-size:13px}
+        .zd-wallet-list{display:grid;gap:8px}
+        .zd-wallet-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #edf1f1;font-size:11px;color:#526873}
+        .zd-wallet-row:last-child{border-bottom:0}
+        .zd-wallet-row b{color:#183b56;white-space:nowrap}
+        .zd-wallet-empty{color:#70828a;font-size:11px;line-height:1.5}
+        .zd-payout-box{margin-top:10px}
+        .zd-payout-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .zd-payout-form label{display:grid;gap:6px;color:#536b75;font-size:11px;font-weight:700}
+        .zd-payout-form input,.zd-payout-form select,.zd-payout-form textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #d6e1e3;border-radius:9px;padding:10px;background:#fff;color:#263d48;font:inherit}
+        .zd-payout-details{grid-column:1/-1}
+        .zd-payout-form button{grid-column:1/-1;border:0;border-radius:10px;background:#207b78;color:#fff;padding:12px;font-weight:700;cursor:pointer}
+        .zd-payout-form button:disabled{opacity:.6}
+        .zd-wallet-note{margin:8px 0 0;color:#75868d;font-size:10px;line-height:1.5}
+        .zd-wallet-loading{padding:12px;color:#71838a;font-size:11px}
+        @media(max-width:560px){.zd-wallet-columns{grid-template-columns:1fr}.zd-payout-form{grid-template-columns:1fr}.zd-payout-details,.zd-payout-form button{grid-column:auto}}
         .zd-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 17px}
         .zd-stat{min-width:0;padding:13px 14px;border:1px solid #e1e8ed;border-radius:13px;background:#fff;text-align:left;box-shadow:0 3px 12px #1b35430a}
         .zd-stat b{display:block;font-size:25px;line-height:1.1;color:#183b56}
@@ -106,6 +157,26 @@
       <section class="zd-welcome"><small>ZINROM · REPARTO</small><p>${driverLabel("intro")}</p><label class="zd-language-label" for="zdLanguage">${driverLabel("language")}</label><select id="zdLanguage" class="zd-language"><option value="es">Español</option><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></section>
       <div class="zd-section-label">${driverLabel("overview")}</div>
       <div class="zd-stats" id="zdStats" aria-live="polite"></div>
+      <div class="zd-section-label">${driverLabel("wallet")}</div>
+      <section class="zd-wallet" aria-label="${driverLabel("wallet")}">
+        <p class="zd-wallet-intro">${driverLabel("walletIntro")}</p>
+        <div id="zdWalletStats" class="zd-wallet-stats"><div class="zd-wallet-loading">${driverLabel("loading")}</div></div>
+        <div class="zd-wallet-columns">
+          <section class="zd-wallet-box"><h4>${driverLabel("movements")}</h4><div id="zdWalletMovements" class="zd-wallet-list">${driverLabel("loading")}</div></section>
+          <section class="zd-wallet-box"><h4>${driverLabel("requests")}</h4><div id="zdWalletRequests" class="zd-wallet-list">${driverLabel("loading")}</div></section>
+        </div>
+        <section class="zd-wallet-box zd-payout-box">
+          <h4>${driverLabel("request")}</h4>
+          <form id="zdPayoutForm" class="zd-payout-form">
+            <label>${driverLabel("amount")}<input name="amount" type="number" min="0.01" step="0.01" required inputmode="decimal"></label>
+            <label>${driverLabel("method")}<select name="method" required><option value="cash_plus">${driverLabel("cashplus")}</option><option value="bank_transfer">${driverLabel("transfer")}</option><option value="bank_account">${driverLabel("bank")}</option></select></label>
+            <label class="zd-payout-details">${driverLabel("details")}<textarea name="details" rows="2" maxlength="1500" required placeholder="${driverLabel("detailsHint")}"></textarea></label>
+            <button type="submit">${driverLabel("request")}</button>
+          </form>
+          <p class="zd-wallet-note">${driverLabel("detailsHint")}</p>
+        </section>
+      </section>
+
       <div class="zd-section-label">${driverLabel("ordersSection")}</div>
       <div class="zd-tabs" role="group" aria-label="Filtrar pedidos">
         <button type="button" data-filter="all" aria-pressed="true"><strong>${driverLabel("assigned")}</strong><span data-count="all">0</span></button>
@@ -129,7 +200,7 @@
       renderDriverOrders();
     }));
     host.querySelector("#zinromDriverLogout").addEventListener("click",()=>window.bellaAuthSignOut?.());
-    await window.loadZinromDriverOrders();
+    await Promise.all([window.loadZinromDriverOrders(), window.loadZinromDriverWallet()]);
   };
   function renderDriverOrders() {
     const host=document.getElementById("zinromDriverOrders");
@@ -180,6 +251,46 @@
       driverOrdersCache=Array.isArray(rows)?rows:[];
       renderDriverOrders();
     }catch(error){host.textContent=driverLabel("loadError")+": "+(error.message||String(error))}
+  };
+  window.loadZinromDriverWallet = async function() {
+    const stats=document.getElementById("zdWalletStats"), movements=document.getElementById("zdWalletMovements"), requests=document.getElementById("zdWalletRequests");
+    if(!stats||!movements||!requests||!window.bellaIsDriver||!window.bellaCurrentUser?.id)return;
+    try{
+      const summary=await window.bellaDataRequest("/rpc/bella_rose_driver_wallet_summary",{method:"POST",body:{}});
+      const data=typeof summary==="string"?JSON.parse(summary):summary;
+      const money=value=>Number(value||0).toLocaleString(currentDriverLanguage(),{minimumFractionDigits:2,maximumFractionDigits:2})+" DH";
+      const cards=[[data.available_mad,driverLabel("available")],[data.earned_total_mad,driverLabel("earned")],[data.reserved_mad,driverLabel("reserved")],[data.commission_per_delivery_mad,driverLabel("perDelivery")]];
+      stats.innerHTML=cards.map(([value,label])=>'<div class="zd-wallet-stat"><b>'+money(value)+'</b><span>'+label+'</span></div>').join("");
+      const rows=await window.bellaDataRequest("/driver_earnings_ledger?select=id,amount_mad,movement_type,reason,created_at&order=created_at.desc&limit=12");
+      const typeLabel=type=>type==="delivery_commission"?driverLabel("historyType"):type==="cash_withdrawal"?driverLabel("withdrawalType"):type==="store_credit_conversion"?driverLabel("storeCreditType"):driverLabel("adjustmentType");
+      movements.innerHTML=Array.isArray(rows)&&rows.length?rows.map(row=>'<div class="zd-wallet-row"><span>'+typeLabel(row.movement_type)+'<br><small>'+new Date(row.created_at).toLocaleDateString(currentDriverLanguage())+'</small></span><b>'+(Number(row.amount_mad)>0?"+":"")+money(row.amount_mad)+'</b></div>').join(""):'<div class="zd-wallet-empty">'+driverLabel("noMovements")+'</div>';
+      const requestRows=Array.isArray(data.requests)?data.requests:[];
+      requests.innerHTML=requestRows.length?requestRows.map(row=>{
+        const status=row.status==="approved"?driverLabel("approvedRequest"):row.status==="rejected"?driverLabel("rejectedRequest"):driverLabel("pendingRequest");
+        return '<div class="zd-wallet-row"><span>'+status+'<br><small>'+new Date(row.created_at).toLocaleDateString(currentDriverLanguage())+'</small></span><b>'+money(row.amount_mad)+'</b></div>';
+      }).join(""):'<div class="zd-wallet-empty">'+driverLabel("noRequests")+'</div>';
+      const form=document.getElementById("zdPayoutForm");
+      if(form&&!form.dataset.bound){
+        form.dataset.bound="1";
+        form.addEventListener("submit",async event=>{
+          event.preventDefault();
+          const button=form.querySelector("button[type=submit]"), amount=Number(form.elements.amount.value), method=form.elements.method.value, details=form.elements.details.value.trim();
+          if(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100||!details){alert(driverLabel("walletError"));return}
+          button.disabled=true;
+          try{
+            await window.bellaDataRequest("/rpc/bella_rose_driver_request_payout",{method:"POST",body:{p_amount_mad:amount,p_request_type:"cash",p_payout_method:method,p_payout_details:{details}}});
+            window.showCartAddedToast?.(driverLabel("requestSent"));
+            form.reset();
+            await window.loadZinromDriverWallet();
+          }catch(error){alert(error.message||String(error));button.disabled=false}
+        });
+      }
+    }catch(error){
+      stats.innerHTML='<div class="zd-wallet-empty">'+driverLabel("walletError")+'</div>';
+      movements.innerHTML='<div class="zd-wallet-empty">'+driverLabel("walletError")+'</div>';
+      requests.innerHTML='<div class="zd-wallet-empty">'+driverLabel("walletError")+'</div>';
+      console.warn("Zinrom driver wallet:",error);
+    }
   };
   window.confirmZinromDriverDelivery = async function(orderId) {
     if (!window.bellaIsDriver) return;
