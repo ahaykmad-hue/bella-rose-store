@@ -323,13 +323,85 @@
       console.warn("Zinrom driver movement history:",error);
     }
   };
+  function showZinromDriverConfirmation(message, customerName, orderCount) {
+    return new Promise(resolve => {
+      if (!document.getElementById("zd-confirmation-styles")) {
+        const style = document.createElement("style");
+        style.id = "zd-confirmation-styles";
+        style.textContent = `
+          .zd-confirm-overlay{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:20px;background:rgba(24,43,49,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+          .zd-confirm-dialog{width:min(100%,390px);padding:22px;border:1px solid #dce9e5;border-radius:20px;background:linear-gradient(160deg,#fff 0%,#f5faf7 100%);box-shadow:0 22px 65px rgba(20,47,45,.22);color:#263f3a;font-family:inherit}
+          .zd-confirm-mark{width:42px;height:42px;display:grid;place-items:center;margin-bottom:14px;border-radius:14px;background:#e3f1e9;color:#39775c;font-size:21px;font-weight:800}
+          .zd-confirm-dialog h3{margin:0 0 9px;color:#234b40;font-size:18px;font-weight:800}
+          .zd-confirm-message{margin:0;color:#536b63;font-size:14px;line-height:1.6}
+          .zd-confirm-customer{margin-top:14px;padding:11px 12px;border:1px solid #e0ebe4;border-radius:12px;background:#f0f6f1;color:#355b4b;font-size:13px;font-weight:700;line-height:1.5}
+          .zd-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+          .zd-confirm-actions button{min-height:44px;border-radius:11px;padding:10px 12px;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+          .zd-confirm-cancel{border:1px solid #d7e2dc;background:#fff;color:#53665e}
+          .zd-confirm-accept{border:1px solid #397b61;background:#397b61;color:#fff;box-shadow:0 4px 10px rgba(57,123,97,.16)}
+          .zd-confirm-actions button:focus-visible{outline:3px solid #9ac9ae;outline-offset:2px}
+          @media(prefers-reduced-motion:no-preference){.zd-confirm-dialog{animation:zdConfirmIn .16s ease-out}@keyframes zdConfirmIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
+        `;
+        document.head.appendChild(style);
+      }
+      const overlay = document.createElement("div");
+      overlay.className = "zd-confirm-overlay";
+      const dialog = document.createElement("section");
+      dialog.className = "zd-confirm-dialog";
+      dialog.setAttribute("role", "alertdialog");
+      dialog.setAttribute("aria-modal", "true");
+      dialog.setAttribute("aria-labelledby", "zd-confirm-title");
+      dialog.setAttribute("aria-describedby", "zd-confirm-message");
+      const mark = document.createElement("div");
+      mark.className = "zd-confirm-mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "✓";
+      const title = document.createElement("h3");
+      title.id = "zd-confirm-title";
+      title.textContent = t("Confirmación", "Confirmation", "Confirmation", "تأكيد");
+      const copy = document.createElement("p");
+      copy.className = "zd-confirm-message";
+      copy.id = "zd-confirm-message";
+      copy.textContent = message;
+      const detail = document.createElement("div");
+      detail.className = "zd-confirm-customer";
+      detail.textContent = customerName + " · " + orderCount + " " + (orderCount === 1 ? t("pedido", "commande", "order", "طلب") : t("pedidos", "commandes", "orders", "طلبات"));
+      const actions = document.createElement("div");
+      actions.className = "zd-confirm-actions";
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "zd-confirm-cancel";
+      cancel.textContent = t("Cancelar", "Annuler", "Cancel", "إلغاء");
+      const accept = document.createElement("button");
+      accept.type = "button";
+      accept.className = "zd-confirm-accept";
+      accept.textContent = t("Sí, confirmar", "Oui, confirmer", "Yes, confirm", "نعم، تأكيد");
+      actions.append(cancel, accept);
+      dialog.append(mark, title, copy, detail, actions);
+      overlay.appendChild(dialog);
+      document.body.appendChild(overlay);
+      const finish = value => {
+        document.removeEventListener("keydown", onKeyDown);
+        overlay.remove();
+        resolve(value);
+      };
+      const onKeyDown = event => {
+        if (event.key === "Escape") finish(false);
+        if (event.key === "Enter") finish(true);
+      };
+      cancel.addEventListener("click", () => finish(false));
+      accept.addEventListener("click", () => finish(true));
+      document.addEventListener("keydown", onKeyDown);
+      accept.focus();
+    });
+  }
   window.confirmZinromDriverCustomerAction = async function(group,action,button) {
     if(!window.bellaIsDriver||!group||!["departure","delivery"].includes(action)) return;
     const eligible=group.orders.filter(o=>action==="departure"?["pending","confirmed","preparing"].includes(String(o.status||"").toLowerCase()):["shipped","arrived"].includes(String(o.status||"").toLowerCase()));
     if(!eligible.length) return;
     const customerName=group.orders[0].customer_name||driverLabel("customer");
     const prompt=action==="departure"?driverLabel("confirmDeparture"):driverLabel("confirmDelivery");
-    if(!window.confirm(prompt+"\n"+customerName+" · "+eligible.length+" "+(eligible.length===1?"pedido":"pedidos"))) return;
+    if(!await showZinromDriverConfirmation(prompt,customerName,eligible.length)) return;
     if(button)button.disabled=true;
     try {
       const body={p_customer_id:group.customerId,p_customer_email:group.email,p_order_id:eligible[0].id};
