@@ -288,8 +288,8 @@
       host.querySelector("#zdBankHolder").required=isBank;
       host.querySelector("#zdBankExtraType").required=isBank;
       host.querySelector("#zdBankIban").required=isBank;
-      host.querySelector("#zdBankExtraLabel").textContent=host.querySelector("#zdBankExtraType").value==="rib"?"RIB (24 cifras)":"Número de cuenta (solo cifras)";
-      host.querySelector("#zdBankIban").placeholder=host.querySelector("#zdBankExtraType").value==="rib"?"24 cifras":"Número de cuenta";
+      host.querySelector("#zdBankExtraLabel").textContent="Introduce el dato bancario elegido";
+      host.querySelector("#zdBankIban").placeholder=host.querySelector("#zdBankExtraType").value==="rib"?"RIB de 24 cifras":"Número de cuenta";
       host.querySelector("#zdBankIban").maxLength=host.querySelector("#zdBankExtraType").value==="rib"?24:34;
       host.querySelector("#zdBankConfirm").required=isBank;
     };
