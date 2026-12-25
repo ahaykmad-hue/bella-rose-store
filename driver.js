@@ -219,6 +219,9 @@
   async function openAdminDrivers() {
     if (!window.bellaIsAdmin) return;
     await loadAdminDrivers();
+    let currentCommission = 0;
+    try { currentCommission = Number(await window.bellaDataRequest("/rpc/bella_rose_admin_get_driver_commission",{method:"POST",body:{}})) || 0; }
+    catch (error) { console.warn("No se pudo leer la comisión de repartidores:",error); }
     const area = document.getElementById("adminContent");
     if (!document.getElementById("zinromDriverAdminStyles")) {
       const style = document.createElement("style");
@@ -243,6 +246,14 @@
     area.innerHTML =
       '<h3>Gestión de repartidores</h3>' +
       '<section class="zd-panel">' +
+        '<h4 class="zd-section-title">Comisión por entrega</h4>' +
+        '<p class="zd-intro">Importe que se abonará al repartidor por cada pedido que confirme como entregado. Los cambios solo afectan a entregas futuras.</p>' +
+        '<form id="zinromDriverCommissionForm" class="zd-form">' +
+          '<div class="zd-field"><label for="zinromDriverCommission">Comisión por pedido (DH)</label><input id="zinromDriverCommission" type="number" min="0" max="100000" step="0.01" required value="' + safe(currentCommission.toFixed(2)) + '"></div>' +
+          '<button class="zd-submit" type="submit">Guardar comisión</button>' +
+        '</form>' +
+      '</section>' +
+      '<section class="zd-panel">' +
         '<p class="zd-intro">Añade el acceso de una persona que ya tenga una cuenta registrada en Zinrom. Solo podrá consultar los pedidos que le asignes.</p>' +
         '<form id="zinromDriverAdminForm" class="zd-form">' +
           '<div class="zd-field"><label for="zinromDriverEmail">Correo electrónico</label><input id="zinromDriverEmail" type="email" required autocomplete="email" placeholder="repartidor@correo.com"></div>' +
@@ -251,6 +262,23 @@
       '</section>' +
       '<h4 class="zd-section-title">Repartidores registrados</h4>' +
       (rows ? '<table class="admin-table"><thead><tr><th>Cuenta</th><th>Acceso</th><th>Acción</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="admin-note">Todavía no hay repartidores registrados.</p>');
+    area.querySelector("#zinromDriverCommissionForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const form=e.currentTarget, button=form.querySelector("button[type=submit]");
+      const amount=Number(area.querySelector("#zinromDriverCommission").value);
+      if (!Number.isFinite(amount) || amount<0 || amount>100000 || Math.round(amount*100)!==amount*100) {
+        alert("Introduce una comisión válida en DH (máximo dos decimales)."); return;
+      }
+      button.disabled=true; button.textContent="Guardando…";
+      try {
+        await window.bellaDataRequest("/rpc/bella_rose_admin_set_driver_commission",{method:"POST",body:{p_commission_mad:amount}});
+        window.showCartAddedToast?.("Comisión por entrega actualizada.");
+        await openAdminDrivers();
+      } catch(error) {
+        button.disabled=false; button.textContent="Guardar comisión";
+        alert("No se pudo guardar la comisión: "+(error.message||String(error)));
+      }
+    });
     area.querySelector("#zinromDriverAdminForm").addEventListener("submit", async e => {
       e.preventDefault();
       const form = e.currentTarget;
