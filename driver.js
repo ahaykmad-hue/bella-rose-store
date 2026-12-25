@@ -1,6 +1,10 @@
 (() => {
   "use strict";
-  function currentDriverLanguage() {\n    try { const value = localStorage.getItem("zinromLanguage"); return ["es","fr","en","ar"].includes(value) ? value : "es"; }\n    catch (_) { return "es"; }\n  }\n  const t = (es, fr, en, ar) => ({es,fr,en,ar}[currentDriverLanguage()] || es);
+  function currentDriverLanguage() {
+    try { const value = localStorage.getItem("zinromLanguage"); return ["es","fr","en","ar"].includes(value) ? value : "es"; }
+    catch (_) { return "es"; }
+  }
+  const t = (es, fr, en, ar) => ({es,fr,en,ar}[currentDriverLanguage()] || es);
   window.bellaIsDriver = false;
   const originalCheck = window.bellaCheckAdminAccess;
   if (typeof originalCheck === "function") {
