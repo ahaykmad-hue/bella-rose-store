@@ -81,7 +81,7 @@
       storeCreditType:["Conversión a saldo de tienda","Conversion en crédit boutique","Store credit conversion","تحويل إلى رصيد المتجر"],
       walletIntro:["Consulta tus ganancias y el saldo disponible de tus entregas.","Consultez vos gains et le solde disponible de vos livraisons.","View your earnings and available delivery balance.","اطلع على أرباحك ورصيد التوصيل المتاح."],
       payoutSoon:["Las solicitudes de retirada se activarán cuando esté lista la revisión y aprobación desde administración. Tu saldo no se descontará antes de esa aprobación.","Les demandes de retrait seront activées lorsque la validation par l’administration sera prête. Votre solde ne sera pas débité avant cette validation.","Payout requests will be enabled once admin review and approval are ready. Your balance will not be deducted before approval.","سيتم تفعيل طلبات السحب بعد تجهيز مراجعة وموافقة الإدارة. لن يتم خصم رصيدك قبل الموافقة."],
-      order:["Pedido asignado","Commande attribuée","Assigned order","طلب مخصص"], loadError:["No se pudieron cargar los pedidos","Impossible de charger les commandes","Could not load orders","تعذر تحميل الطلبات"]
+      order:["Pedido asignado","Commande attribuée","Assigned order","طلب مخصص"], noEligibleOrders:["No hay pedidos disponibles para confirmar.","Aucune commande disponible à confirmer.","No orders are available to confirm.","لا توجد طلبات متاحة للتأكيد."], loadError:["No se pudieron cargar los pedidos","Impossible de charger les commandes","Could not load orders","تعذر تحميل الطلبات"]
     };
     const index = ({es:0,fr:1,en:2,ar:3}[currentDriverLanguage()] ?? 0);
     return words[key][index];
@@ -209,6 +209,17 @@
     host.querySelector("#zinromDriverLogout").addEventListener("click",()=>window.bellaAuthSignOut?.());
     await Promise.all([window.loadZinromDriverOrders(), window.loadZinromDriverWallet()]);
   };
+  function driverCustomerGroups(orders) {
+    const groups=new Map();
+    orders.forEach(order=>{
+      const customerId=order.customer_id?String(order.customer_id):"";
+      const email=String(order.customer_email||"").trim().toLowerCase();
+      const key=customerId?"customer:"+customerId:email?"email:"+email:"order:"+order.id;
+      if(!groups.has(key)) groups.set(key,{key,customerId:customerId||null,email:email||null,orders:[]});
+      groups.get(key).orders.push(order);
+    });
+    return [...groups.values()];
+  }
   function renderDriverOrders() {
     const host=document.getElementById("zinromDriverOrders");
     const stats=document.getElementById("zdStats");
@@ -223,34 +234,52 @@
       [route.length,driverLabel("route")],
       [delivered.length,driverLabel("history")]
     ].map(([n,label])=>'<div class="zd-stat"><b>'+n+'</b><span>'+label+'</span></div>').join("");
-    const list=orders;
     host.innerHTML="";
-    if(!list.length){host.innerHTML='<div class="zd-empty">'+driverLabel("empty")+'</div>';return}
-    list.forEach(order=>{
-      const card=document.createElement("article");card.className="zd-order";
-      const status=String(order.status||"").toLowerCase();
-      const statusText=["delivered","completed"].includes(status)?driverLabel("deliveredState"):["shipped","arrived"].includes(status)?driverLabel("routeState"):driverLabel("pendingState");
-      const head=document.createElement("div");head.className="zd-order-head";
-      const title=document.createElement("strong");title.textContent=driverLabel("order");
-      const pill=document.createElement("span");pill.className="zd-pill"+(["delivered","completed"].includes(status)?" is-delivered":"");pill.textContent=statusText;
-      head.append(title,pill);card.appendChild(head);
-      const fields=[
-        [driverLabel("customer"),order.customer_name],
-        [driverLabel("phone"),order.customer_phone],
-        [driverLabel("address"),[order.delivery_address,order.city].filter(Boolean).join(", ")],
-        [driverLabel("items"),(order.order_items||[]).map(x=>(x.product_name||"")+( " × "+Number(x.quantity||0))).join(", ")]
-      ];
-      fields.forEach(([label,value])=>{if(!value)return;const p=document.createElement("p");p.textContent=label+": "+value;card.appendChild(p)});
-      if(["pending","confirmed","preparing"].includes(status)){
-        const button=document.createElement("button");button.type="button";button.className="zd-order-action";button.textContent=driverLabel("departure");
-        button.addEventListener("click",()=>window.confirmZinromDriverDeparture(order.id,button));card.appendChild(button);
-      } else if(["shipped","arrived"].includes(status)){
-        const button=document.createElement("button");button.type="button";button.className="zd-order-action";button.textContent=driverLabel("delivered");
-        button.addEventListener("click",()=>window.confirmZinromDriverDelivery(order.id,button));card.appendChild(button);
-      } else if(["delivered","completed"].includes(status)){
-        const complete=document.createElement("div");complete.className="zd-order-complete";complete.textContent=driverLabel("deliveredState");card.appendChild(complete);
+    const groups=driverCustomerGroups(orders);
+    if(!groups.length){
+      const actions=document.createElement("section");actions.className="zd-order zd-driver-actions-empty";
+      const title=document.createElement("strong");title.textContent=driverLabel("ordersSection");actions.appendChild(title);
+      const empty=document.createElement("div");empty.className="zd-empty";empty.textContent=driverLabel("empty");actions.appendChild(empty);
+      [["departure","departure"],["delivered","delivered"]].forEach(([key,label])=>{
+        const button=document.createElement("button");button.type="button";button.className="zd-order-action";button.textContent=driverLabel(label);button.disabled=true;button.setAttribute("aria-disabled","true");button.title=driverLabel("noEligibleOrders");actions.appendChild(button);
+      });
+      host.appendChild(actions);return;
+    }
+    groups.forEach(group=>{
+      const eligibleDeparture=group.orders.filter(o=>["pending","confirmed","preparing"].includes(String(o.status||"").toLowerCase()));
+      const eligibleDelivery=group.orders.filter(o=>["shipped","arrived"].includes(String(o.status||"").toLowerCase()));
+      const wrapper=document.createElement("section");wrapper.className="zd-order zd-customer-group";
+      const groupHead=document.createElement("div");groupHead.className="zd-order-head";
+      const groupTitle=document.createElement("strong");groupTitle.textContent=(group.orders[0].customer_name||driverLabel("customer"))+" · "+group.orders.length+" "+(group.orders.length===1?"pedido":"pedidos");
+      groupHead.appendChild(groupTitle);wrapper.appendChild(groupHead);
+      const groupPhone=group.orders.find(o=>o.customer_phone)?.customer_phone;
+      const groupAddress=group.orders.find(o=>o.delivery_address||o.city);
+      if(groupPhone){const p=document.createElement("p");p.textContent=driverLabel("phone")+": "+groupPhone;wrapper.appendChild(p)}
+      if(groupAddress){const p=document.createElement("p");p.textContent=driverLabel("address")+": "+[groupAddress.delivery_address,groupAddress.city].filter(Boolean).join(", ");wrapper.appendChild(p)}
+      const action=document.createElement("button");action.type="button";action.className="zd-order-action";
+      if(eligibleDeparture.length){
+        action.textContent=driverLabel("departure")+" · "+eligibleDeparture.length;
+        action.addEventListener("click",()=>window.confirmZinromDriverCustomerAction(group,"departure",action));
+      } else if(eligibleDelivery.length){
+        action.textContent=driverLabel("delivered")+" · "+eligibleDelivery.length;
+        action.addEventListener("click",()=>window.confirmZinromDriverCustomerAction(group,"delivery",action));
+      } else {
+        action.disabled=true;action.textContent=driverLabel("deliveredState");action.setAttribute("aria-disabled","true");
       }
-      host.appendChild(card);
+      wrapper.appendChild(action);
+      group.orders.forEach(order=>{
+        const card=document.createElement("article");card.className="zd-order";
+        const status=String(order.status||"").toLowerCase();
+        const statusText=["delivered","completed"].includes(status)?driverLabel("deliveredState"):["shipped","arrived"].includes(status)?driverLabel("routeState"):driverLabel("pendingState");
+        const head=document.createElement("div");head.className="zd-order-head";
+        const title=document.createElement("strong");title.textContent=driverLabel("order")+" · "+String(order.order_number||order.id||"");
+        const pill=document.createElement("span");pill.className="zd-pill"+(["delivered","completed"].includes(status)?" is-delivered":"");pill.textContent=statusText;
+        head.append(title,pill);card.appendChild(head);
+        const items=(order.order_items||[]).map(x=>(x.product_name||"")+( " × "+Number(x.quantity||0))).join(", ");
+        if(items){const p=document.createElement("p");p.textContent=driverLabel("items")+": "+items;card.appendChild(p)}
+        wrapper.appendChild(card);
+      });
+      host.appendChild(wrapper);
     });
   }
   window.loadZinromDriverOrders = async function() {
@@ -293,28 +322,23 @@
       console.warn("Zinrom driver movement history:",error);
     }
   };
-  window.confirmZinromDriverDeparture = async function(orderId,button) {
-    if (!window.bellaIsDriver || !window.confirm(driverLabel("confirmDeparture"))) return;
-    if(button) button.disabled=true;
+  window.confirmZinromDriverCustomerAction = async function(group,action,button) {
+    if(!window.bellaIsDriver||!group||!["departure","delivery"].includes(action)) return;
+    const eligible=group.orders.filter(o=>action==="departure"?["pending","confirmed","preparing"].includes(String(o.status||"").toLowerCase()):["shipped","arrived"].includes(String(o.status||"").toLowerCase()));
+    if(!eligible.length) return;
+    const customerName=group.orders[0].customer_name||driverLabel("customer");
+    const prompt=action==="departure"?driverLabel("confirmDeparture"):driverLabel("confirmDelivery");
+    if(!window.confirm(prompt+"\n"+customerName+" · "+eligible.length+" "+(eligible.length===1?"pedido":"pedidos"))) return;
+    if(button)button.disabled=true;
     try {
-      await window.bellaDataRequest("/rpc/bella_rose_driver_start_delivery", {method:"POST",body:{p_order_id:orderId}});
+      const body={p_customer_id:group.customerId,p_customer_email:group.email,p_order_id:eligible[0].id};
+      const endpoint=action==="departure"?"/rpc/bella_rose_driver_start_customer_deliveries":"/rpc/bella_rose_driver_complete_customer_deliveries";
+      await window.bellaDataRequest(endpoint,{method:"POST",body});
       await window.loadZinromDriverOrders();
-      window.showCartAddedToast?.(driverLabel("departureDone"));
-    } catch (error) {
-      if(button) button.disabled=false;
-      window.alert("No se pudo confirmar la salida: " + (error.message || String(error)));
-    }
-  };
-  window.confirmZinromDriverDelivery = async function(orderId,button) {
-    if (!window.bellaIsDriver || !window.confirm(driverLabel("confirmDelivery"))) return;
-    if(button) button.disabled=true;
-    try {
-      await window.bellaDataRequest("/rpc/bella_rose_driver_update_delivery", {method:"POST",body:{p_order_id:orderId}});
-      await window.loadZinromDriverOrders();
-      window.showCartAddedToast?.(driverLabel("done"));
-    } catch (error) {
-      if(button) button.disabled=false;
-      window.alert("No se pudo confirmar la entrega: " + (error.message || String(error)));
+      window.showCartAddedToast?.(action==="departure"?driverLabel("departureDone"):driverLabel("done"));
+    } catch(error) {
+      if(button)button.disabled=false;
+      window.alert("No se pudo confirmar: "+(error.message||String(error)));
     }
   };
   // El panel de repartidor pertenece exclusivamente a la sección "Tú".
