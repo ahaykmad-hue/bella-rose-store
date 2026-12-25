@@ -1530,9 +1530,9 @@ async function openProductDetail(id,fromFavorites=false,fromPromo=false){
  const suggestions=related.length?related:(fromPromo?(promoSuggestions.length?promoSuggestions:items.filter(x=>String(x.id)!==String(product.id)&&x.c===product.c).slice(0,4)):items.filter(x=>String(x.id)!==String(product.id)).slice(0,4));
  const relatedHeading=fromPromo?(lang==="en"?"More special offers":lang==="fr"?"Autres offres similaires":lang==="ar"?"عروض أخرى مشابهة":"Otras promociones similares"):productDetailText("related");
  document.getElementById("favoriteProductCategory").textContent=category;document.getElementById("favoriteProductHeading").textContent=name;
- target.innerHTML='<div class="bella-product-detail"><div class="bella-detail-main"><div><div class="favorite-product-image">'+photo+'</div>'+
+ target.innerHTML='<div class="bella-product-detail"><div class="bella-detail-main"><div><div class="favorite-product-image">'+photo+
  (images.length>1?'<div class="bella-detail-progress" id="bellaDetailProgress">'+images.map((src,i)=>'<button type="button" class="bella-detail-progress-item" aria-label="Foto '+(i+1)+'" onclick="bellaGoToDetailImage('+i+')"><span class="'+(i===0?'active':'')+'"></span></button>').join("")+'</div>':'<div id="bellaDetailProgress" class="bella-detail-progress" hidden></div>')+
- '</div><div class="bella-detail-info"><div class="category">'+escapeText(category)+'</div><h2>'+escapeText(name)+'</h2>'+
+ '</div></div><div class="bella-detail-info"><div class="category">'+escapeText(category)+'</div><h2>'+escapeText(name)+'</h2>'+
  (product.brand?'<p><strong>'+productDetailText("brand")+':</strong> '+escapeText(product.brand)+'</p>':'')+'<p>'+escapeText(desc||"")+'</p>'+
  '<div class="favorite-product-price">'+price+' MAD '+(price<Number(product.p)?'<del>'+Number(product.p)+' MAD</del>':'')+'</div>'+
  '<p class="bella-detail-stock">'+productDetailText("availability")+': <strong>'+stock+'</strong></p>'+variantMarkup+
@@ -2357,5 +2357,28 @@ body.rtl .zinrom-variant-picker{text-align:right;direction:rtl}
     transform:scale(.98)!important;
     transform-origin:center center!important;
   }
+}
+</style>
+
+<style id="zinrom-detail-clean-gallery-indicators">
+/* Indicadores discretos dentro de la fotografía; cabecera limpia en móvil */
+#favoriteProductContent .favorite-product-image{position:relative!important}
+#favoriteProductContent .bella-detail-progress{
+  position:absolute!important;top:auto!important;bottom:9px!important;left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;width:min(104px,30%)!important;display:flex!important;
+  align-items:center!important;gap:3px!important;z-index:3!important;direction:ltr!important;
+}
+#favoriteProductContent .bella-detail-progress[hidden]{display:none!important}
+#favoriteProductContent .bella-detail-progress-item{
+  flex:1 1 0!important;min-width:0!important;width:auto!important;height:7px!important;
+  padding:2px 0!important;border:0!important;background:transparent!important;cursor:pointer!important;
+}
+#favoriteProductContent .bella-detail-progress-item span{
+  display:block!important;width:100%!important;height:2px!important;border-radius:3px!important;
+  background:rgba(55,45,48,.28)!important;transition:background .2s!important;
+}
+#favoriteProductContent .bella-detail-progress-item span.active{background:#8d704d!important}
+@media(max-width:650px){
+  #favoriteProductOverlay .favorite-product-panel>.collection-head{display:none!important}
 }
 </style>
