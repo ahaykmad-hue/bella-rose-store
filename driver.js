@@ -150,6 +150,10 @@
         .zd-wallet-row{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:8px 9px;border:1px solid #c5d5d5;border-radius:9px;background:#e4eeee;font-size:10px;color:#294b55}
         .zd-wallet-row:last-child{border-bottom:1px solid #c5d5d5}
         .zd-wallet-row b{color:#163d49;white-space:nowrap;font-size:11px}
+        .zd-wallet-request-row{background:#244b57;border:1px solid #163b46;border-radius:11px;padding:11px 12px;color:#fff;box-shadow:0 2px 7px rgba(16,45,55,.14)}
+        .zd-wallet-request-row span{color:#fff;font-size:12px;font-weight:800;line-height:1.4}
+        .zd-wallet-request-row small{display:inline-block;margin-top:5px;color:#d5e6e9!important;font-size:11px;font-weight:650}
+        .zd-wallet-request-row b{color:#fff;font-size:13px;font-weight:850}
         .zd-wallet-movement small{display:block;margin-top:4px;color:#405e68;font-size:10px;font-weight:650}
         .zd-wallet-empty{color:#70828a;font-size:11px;line-height:1.5}
         .zd-payout-box{margin-top:10px}
@@ -423,7 +427,7 @@
       const requestRows=Array.isArray(data.requests)?data.requests:[];
       requests.innerHTML=requestRows.length?requestRows.map(row=>{
         const status=row.status==="approved"?driverLabel("approvedRequest"):row.status==="rejected"?driverLabel("rejectedRequest"):driverLabel("pendingRequest");
-        return '<div class="zd-wallet-row"><span>'+status+'<br><small>'+new Date(row.created_at).toLocaleDateString(currentDriverLanguage())+'</small></span><b>'+money(row.amount_mad)+'</b></div>';
+        return '<div class="zd-wallet-row zd-wallet-request-row"><span>'+status+'<br><small>'+new Date(row.created_at).toLocaleDateString(currentDriverLanguage())+'</small></span><b>'+money(row.amount_mad)+'</b></div>';
       }).join(""):'<div class="zd-wallet-empty">'+driverLabel("noRequests")+'</div>';
     } catch(error) {
       stats.innerHTML='<div class="zd-wallet-empty">'+driverLabel("walletError")+'</div>';
