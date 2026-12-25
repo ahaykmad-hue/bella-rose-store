@@ -27,7 +27,7 @@
   }
   function driverLabel(key) {
     const words = {
-      title:["Panel del repartidor","Espace livreur","Driver panel","لوحة الموزع"],
+      title:["Panel del repartidor","Espace livreur","Driver panel","لوحة الموزع"], overview:["Resumen de actividad","Vue d’ensemble","Activity overview","ملخص النشاط"], ordersSection:["Gestión de pedidos","Gestion des commandes","Order management","إدارة الطلبات"],
       assigned:["Pedidos asignados","Commandes attribuées","Assigned orders","الطلبات المخصصة"],
       empty:["No tienes pedidos asignados.","Aucune commande ne vous est attribuée.","No orders are assigned to you.","لا توجد طلبات مخصصة لك."],
       customer:["Cliente","Client","Customer","العميل"],
@@ -69,34 +69,44 @@
     host.dataset.driverPanel = "true";
     host.innerHTML = `
       <style>
-        #accountContent[data-driver-panel="true"]{color:#30272b}
-        .zd-welcome{padding:18px;border-radius:16px;background:linear-gradient(135deg,#35282f,#57424a);color:#fff;margin:4px 0 18px}
-        .zd-welcome small{display:block;color:#ead9d0;font-size:11px;letter-spacing:1.5px}
-        .zd-welcome h3{margin:7px 0 5px;font:600 22px Georgia,serif;color:#fff}
-        .zd-welcome p{margin:0;color:#f3e9e5;font-size:13px;line-height:1.5}
-        .zd-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
-        .zd-stat{padding:13px 8px;border:1px solid #e8ded9;border-radius:12px;background:#fff;text-align:center}
-        .zd-stat b{display:block;font-size:22px;color:#48343d}
-        .zd-stat span{display:block;font-size:11px;color:#71636a;margin-top:4px}
-        .zd-tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}
-        .zd-tabs button{white-space:nowrap;border:1px solid #d9c9c5;border-radius:22px;background:#fff;color:#51434a;padding:9px 13px;font-size:12px}
-        .zd-tabs button[aria-pressed="true"]{background:#49343e;color:#fff;border-color:#49343e}
-        .zd-order{border:1px solid #e9dfdb;border-radius:14px;background:#fff;padding:15px;margin:10px 0;box-shadow:0 3px 12px #30202708}
+        #accountContent[data-driver-panel="true"]{color:#263445;padding-bottom:18px}
+        #accountContent[data-driver-panel="true"] *{box-sizing:border-box}
+        .zd-welcome{position:relative;overflow:hidden;padding:22px 20px;border-radius:18px;background:linear-gradient(125deg,#183b56 0%,#245b70 58%,#287d82 100%);color:#fff;margin:4px 0 16px;box-shadow:0 10px 26px #173b5626}
+        .zd-welcome:after{content:"";position:absolute;width:150px;height:150px;border:22px solid #ffffff12;border-radius:50%;right:-48px;top:-65px}
+        .zd-welcome small{display:block;color:#c8e6e8;font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+        .zd-welcome h3{position:relative;z-index:1;margin:8px 0 7px;font:700 23px Arial,sans-serif;color:#fff!important;line-height:1.2}
+        .zd-welcome p{position:relative;z-index:1;margin:0;color:#e6f1f4;font-size:13px;line-height:1.55;max-width:440px}
+        .zd-section-label{margin:18px 0 9px;color:#607080;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+        .zd-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 17px}
+        .zd-stat{min-width:0;padding:13px 14px;border:1px solid #e1e8ed;border-radius:13px;background:#fff;text-align:left;box-shadow:0 3px 12px #1b35430a}
+        .zd-stat b{display:block;font-size:25px;line-height:1.1;color:#183b56}
+        .zd-stat span{display:block;font-size:11px;font-weight:650;color:#637383;margin-top:5px}
+        .zd-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 0 13px}
+        .zd-tabs button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;white-space:normal;text-align:left;border:1px solid #dce5ea;border-radius:12px;background:#fff;color:#34495a;padding:12px;font-size:12px;font-weight:700;box-shadow:0 2px 8px #1b354308}
+        .zd-tabs button span{display:inline-grid;place-items:center;min-width:25px;height:25px;padding:0 6px;border-radius:8px;background:#edf3f6;color:#31566b;font-size:12px}
+        .zd-tabs button[aria-pressed="true"]{background:#eaf4f5;border-color:#287d82;color:#174b5c;box-shadow:inset 0 0 0 1px #287d8230}
+        .zd-tabs button[aria-pressed="true"] span{background:#287d82;color:#fff}
+        .zd-order{border:1px solid #e3eaf0;border-radius:15px;background:#fff;padding:15px;margin:10px 0;box-shadow:0 5px 16px #20384a0b}
         .zd-order-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-        .zd-order-head strong{font-size:14px;color:#33282d}
-        .zd-pill{font-size:11px;border-radius:20px;padding:6px 9px;background:#f2ece9;color:#66545c}
-        .zd-order p{margin:9px 0;color:#5d5056;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
-        .zd-order button{width:100%;border:0;border-radius:9px;background:#49343e;color:#fff;padding:12px;font-weight:600;margin-top:7px}
-        .zd-empty{padding:22px 14px;border:1px dashed #d9c9c5;border-radius:13px;text-align:center;color:#766970;background:#fff}
-        @media(max-width:360px){.zd-stats{gap:5px}.zd-stat{padding:11px 4px}.zd-stat span{font-size:10px}}
+        .zd-order-head strong{font-size:14px;color:#263b4b}
+        .zd-pill{font-size:11px;font-weight:700;border-radius:20px;padding:6px 10px;background:#edf3f6;color:#476273}
+        .zd-order p{margin:9px 0;color:#526575;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+        .zd-order button{width:100%;border:0;border-radius:10px;background:#207b78;color:#fff;padding:13px;font-weight:700;margin-top:9px;cursor:pointer}
+        .zd-order button:active{background:#155e5c}
+        .zd-empty{padding:24px 16px;border:1px dashed #cbd9e1;border-radius:14px;text-align:center;color:#637687;background:#f8fbfc;font-size:13px;line-height:1.5}
+        #zinromDriverLogout{background:#fff!important;color:#526575!important;border:1px solid #dce5ea!important;border-radius:10px!important}
+        @media(min-width:600px){.zd-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.zd-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+        @media(max-width:360px){.zd-stats,.zd-tabs{gap:6px}.zd-stat{padding:11px}.zd-tabs button{padding:10px 9px;font-size:11px}}
       </style>
       <section class="zd-welcome"><small>ZINROM · REPARTO</small><h3>${driverLabel("title")}</h3><p>${driverLabel("intro")}</p></section>
+      <div class="zd-section-label">${driverLabel("overview")}</div>
       <div class="zd-stats" id="zdStats" aria-live="polite"></div>
+      <div class="zd-section-label">${driverLabel("ordersSection")}</div>
       <div class="zd-tabs" role="group" aria-label="Filtrar pedidos">
-        <button type="button" data-filter="all" aria-pressed="true">${driverLabel("all")}</button>
-        <button type="button" data-filter="pending" aria-pressed="false">${driverLabel("pending")}</button>
-        <button type="button" data-filter="route" aria-pressed="false">${driverLabel("route")}</button>
-        <button type="button" data-filter="delivered" aria-pressed="false">${driverLabel("history")}</button>
+        <button type="button" data-filter="all" aria-pressed="true"><strong>${driverLabel("assigned")}</strong><span data-count="all">0</span></button>
+        <button type="button" data-filter="pending" aria-pressed="false"><strong>${driverLabel("pending")}</strong><span data-count="pending">0</span></button>
+        <button type="button" data-filter="route" aria-pressed="false"><strong>${driverLabel("route")}</strong><span data-count="route">0</span></button>
+        <button type="button" data-filter="delivered" aria-pressed="false"><strong>${driverLabel("history")}</strong><span data-count="delivered">0</span></button>
       </div>
       <div id="zinromDriverOrders" aria-live="polite" class="zd-orders">${driverLabel("loading")}</div>
       <button type="button" class="account-primary" id="zinromDriverLogout" style="width:100%;margin:18px 0 8px">${driverLabel("logout")}</button>`;
@@ -118,9 +128,12 @@
     const delivered=orders.filter(o=>["delivered","completed"].includes(String(o.status||"").toLowerCase()));
     stats.innerHTML=[
       [orders.length,driverLabel("assigned")],
+      [pending.length,driverLabel("pending")],
       [route.length,driverLabel("route")],
       [delivered.length,driverLabel("history")]
     ].map(([n,label])=>'<div class="zd-stat"><b>'+n+'</b><span>'+label+'</span></div>').join("");
+    const counts={all:orders.length,pending:pending.length,route:route.length,delivered:delivered.length};
+    Object.entries(counts).forEach(([key,value])=>{const badge=document.querySelector('[data-count="'+key+'"]');if(badge)badge.textContent=value});
     let list=driverOrdersFilter==="pending"?pending:driverOrdersFilter==="route"?route:driverOrdersFilter==="delivered"?delivered:orders;
     host.innerHTML="";
     if(!list.length){host.innerHTML='<div class="zd-empty">'+driverLabel("empty")+'</div>';return}
@@ -254,6 +267,16 @@
       } catch (error) { button.disabled = false; alert(error.message || String(error)); }
     }));
   }
+  // La barra inferior conserva la navegación normal de Zinrom.
+  [["zinromGoHome"],["openZinromCategories"],["zinromOpenCart"]].forEach(([name])=>{
+    const original=window[name];
+    if(typeof original==="function"){
+      window[name]=function(...args){
+        window.closeDriverPanel();
+        return original.apply(this,args);
+      };
+    }
+  });
   const originalOpenAdmin = window.openAdmin;
   if (typeof originalOpenAdmin === "function") {
     window.openAdmin = async function(...args) {
