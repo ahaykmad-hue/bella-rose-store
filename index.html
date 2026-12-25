@@ -2529,22 +2529,30 @@ body.rtl .zinrom-variant-picker{text-align:right;direction:rtl}
 </style>
 
 <style id="zinrom-collaborator-logout-position">
-/* Cerrar sesión en esquina independiente; idioma y volver conservan su espacio */
-#adminOverlay.collaborator-mode .admin-top{position:relative!important;padding-right:145px!important}
-#adminOverlay.collaborator-mode #adminLogoutBtn{position:absolute!important;top:12px!important;right:14px!important;z-index:5!important;width:auto!important;min-width:112px!important;max-width:132px!important;margin:0!important;white-space:nowrap!important}
-#adminOverlay.collaborator-mode .admin-nav-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:8px!important;width:auto!important;min-width:0!important}
-#adminOverlay.collaborator-mode #adminBackBtn,#adminOverlay.collaborator-mode #adminCollaboratorLanguageControl{position:relative!important;order:0!important;margin:0!important}
+/* Cabecera colaborador: idioma arriba a la derecha; navegación abajo */
+#adminOverlay.collaborator-mode .admin-section-heading{display:none!important}
+#adminOverlay.collaborator-mode .admin-top{position:relative!important;min-height:126px!important;padding:14px 16px 60px!important;box-sizing:border-box!important}
+#adminOverlay.collaborator-mode .admin-nav-actions{display:contents!important}
+#adminOverlay.collaborator-mode #adminCollaboratorLanguageControl{position:absolute!important;top:12px!important;right:14px!important;left:auto!important;z-index:6!important;margin:0!important}
+#adminOverlay.collaborator-mode #adminBackBtn{position:absolute!important;bottom:12px!important;left:14px!important;right:auto!important;z-index:5!important;margin:0!important}
+#adminOverlay.collaborator-mode #adminLogoutBtn{position:absolute!important;top:auto!important;bottom:12px!important;right:14px!important;left:auto!important;z-index:5!important;width:auto!important;min-width:112px!important;max-width:132px!important;margin:0!important;white-space:nowrap!important}
+#adminOverlay.collaborator-mode #adminBackBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:38px!important}
 @media(max-width:700px){
- #adminOverlay.collaborator-mode .admin-top{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;padding:12px!important;gap:10px!important}
+ #adminOverlay.collaborator-mode .admin-top{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;min-height:126px!important;padding:12px 12px 60px!important;gap:10px!important}
  #adminOverlay.collaborator-mode .admin-brand-wrap{grid-row:1!important;grid-column:1!important}
- #adminOverlay.collaborator-mode .admin-role-title{grid-row:1!important;grid-column:2!important;padding-right:112px!important}
- #adminOverlay.collaborator-mode #adminLogoutBtn{top:10px!important;right:10px!important;min-width:94px!important;max-width:108px!important;padding:8px 9px!important;font-size:11px!important}
- #adminOverlay.collaborator-mode .admin-nav-actions{grid-row:2!important;grid-column:1/-1!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;gap:8px!important}
- #adminOverlay.collaborator-mode #adminCollaboratorLanguageControl{flex:0 0 auto!important;min-height:38px!important}
- #adminOverlay.collaborator-mode #adminBackBtn{flex:0 1 auto!important;width:auto!important;min-width:0!important;min-height:38px!important}
+ #adminOverlay.collaborator-mode .admin-role-title{grid-row:1!important;grid-column:2!important;padding-right:0!important;padding-left:0!important}
+ #adminOverlay.collaborator-mode #adminCollaboratorLanguageControl{top:10px!important;right:10px!important;left:auto!important}
+ #adminOverlay.collaborator-mode #adminBackBtn{bottom:10px!important;left:10px!important;right:auto!important;min-height:38px!important;padding:8px 10px!important;font-size:11px!important}
+ #adminOverlay.collaborator-mode #adminLogoutBtn{top:auto!important;bottom:10px!important;right:10px!important;left:auto!important;min-width:94px!important;max-width:108px!important;padding:8px 9px!important;font-size:11px!important}
 }
-body.rtl #adminOverlay.collaborator-mode #adminLogoutBtn{right:auto!important;left:14px!important}
-@media(max-width:700px){body.rtl #adminOverlay.collaborator-mode #adminLogoutBtn{left:10px!important;right:auto!important}body.rtl #adminOverlay.collaborator-mode .admin-role-title{padding-right:0!important;padding-left:112px!important}}
+body.rtl #adminOverlay.collaborator-mode #adminCollaboratorLanguageControl{right:14px!important;left:auto!important}
+body.rtl #adminOverlay.collaborator-mode #adminBackBtn{left:14px!important;right:auto!important}
+body.rtl #adminOverlay.collaborator-mode #adminLogoutBtn{right:14px!important;left:auto!important}
+@media(max-width:700px){
+ body.rtl #adminOverlay.collaborator-mode #adminCollaboratorLanguageControl{right:10px!important;left:auto!important}
+ body.rtl #adminOverlay.collaborator-mode #adminBackBtn{left:10px!important;right:auto!important}
+ body.rtl #adminOverlay.collaborator-mode #adminLogoutBtn{right:10px!important;left:auto!important}
+}
 </style>
 
 <style id="zinrom-collaborator-language-plain">
