@@ -112,13 +112,16 @@
       if (window.showCartAddedToast) window.showCartAddedToast(driverLabel("done"));
     } catch (error) { window.alert("No se pudo confirmar la entrega: " + (error.message || String(error))); }
   };
-  const originalOpenAccount = window.openAccount;
-  if (typeof originalOpenAccount === "function") {
-    window.openAccount = async function(...args) {
-      const result = await originalOpenAccount.apply(this,args);
-      if (window.bellaIsDriver) {
+  // El flujo de inicio de sesión llama directamente a renderAccount().
+  // Interceptarlo garantiza que una cuenta driver abra su panel al entrar,
+  // sin depender de que el usuario vuelva a pulsar "Tú".
+  const originalRenderAccount = window.renderAccount;
+  if (typeof originalRenderAccount === "function") {
+    window.renderAccount = function(...args) {
+      const result = originalRenderAccount.apply(this,args);
+      if (window.bellaIsDriver && window.bellaCurrentUser?.id) {
         window.closeAccount?.();
-        await window.openDriverPanel();
+        Promise.resolve().then(() => window.openDriverPanel());
       }
       return result;
     };
