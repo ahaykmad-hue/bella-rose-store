@@ -74,7 +74,8 @@
       withdrawalType:["Retirada","Retrait","Withdrawal","سحب"],
       adjustmentType:["Ajuste administrativo","Ajustement administratif","Admin adjustment","تعديل إداري"],
       storeCreditType:["Conversión a saldo de tienda","Conversion en crédit boutique","Store credit conversion","تحويل إلى رصيد المتجر"],
-      walletIntro:["Consulta tus ganancias y solicita una retirada cuando tengas saldo disponible.","Consultez vos gains et demandez un retrait lorsque votre solde est disponible.","View your earnings and request a payout when funds are available.","اطلع على أرباحك واطلب السحب عندما يتوفر الرصيد."],
+      walletIntro:["Consulta tus ganancias y el saldo disponible de tus entregas.","Consultez vos gains et le solde disponible de vos livraisons.","View your earnings and available delivery balance.","اطلع على أرباحك ورصيد التوصيل المتاح."],
+      payoutSoon:["Las solicitudes de retirada se activarán cuando esté lista la revisión y aprobación desde administración. Tu saldo no se descontará antes de esa aprobación.","Les demandes de retrait seront activées lorsque la validation par l’administration sera prête. Votre solde ne sera pas débité avant cette validation.","Payout requests will be enabled once admin review and approval are ready. Your balance will not be deducted before approval.","سيتم تفعيل طلبات السحب بعد تجهيز مراجعة وموافقة الإدارة. لن يتم خصم رصيدك قبل الموافقة."],
       order:["Pedido asignado","Commande attribuée","Assigned order","طلب مخصص"], loadError:["No se pudieron cargar los pedidos","Impossible de charger les commandes","Could not load orders","تعذر تحميل الطلبات"]
     };
     const index = ({es:0,fr:1,en:2,ar:3}[currentDriverLanguage()] ?? 0);
@@ -165,16 +166,7 @@
           <section class="zd-wallet-box"><h4>${driverLabel("movements")}</h4><div id="zdWalletMovements" class="zd-wallet-list">${driverLabel("loading")}</div></section>
           <section class="zd-wallet-box"><h4>${driverLabel("requests")}</h4><div id="zdWalletRequests" class="zd-wallet-list">${driverLabel("loading")}</div></section>
         </div>
-        <section class="zd-wallet-box zd-payout-box">
-          <h4>${driverLabel("request")}</h4>
-          <form id="zdPayoutForm" class="zd-payout-form">
-            <label>${driverLabel("amount")}<input name="amount" type="number" min="0.01" step="0.01" required inputmode="decimal"></label>
-            <label>${driverLabel("method")}<select name="method" required><option value="cash_plus">${driverLabel("cashplus")}</option><option value="bank_transfer">${driverLabel("transfer")}</option><option value="bank_account">${driverLabel("bank")}</option></select></label>
-            <label class="zd-payout-details">${driverLabel("details")}<textarea name="details" rows="2" maxlength="1500" required placeholder="${driverLabel("detailsHint")}"></textarea></label>
-            <button type="submit">${driverLabel("request")}</button>
-          </form>
-          <p class="zd-wallet-note">${driverLabel("detailsHint")}</p>
-        </section>
+        <section class="zd-wallet-box zd-payout-box"><h4>${driverLabel("request")}</h4><p class="zd-wallet-note">${driverLabel("payoutSoon")}</p></section>
       </section>
 
       <div class="zd-section-label">${driverLabel("ordersSection")}</div>
@@ -269,23 +261,7 @@
         const status=row.status==="approved"?driverLabel("approvedRequest"):row.status==="rejected"?driverLabel("rejectedRequest"):driverLabel("pendingRequest");
         return '<div class="zd-wallet-row"><span>'+status+'<br><small>'+new Date(row.created_at).toLocaleDateString(currentDriverLanguage())+'</small></span><b>'+money(row.amount_mad)+'</b></div>';
       }).join(""):'<div class="zd-wallet-empty">'+driverLabel("noRequests")+'</div>';
-      const form=document.getElementById("zdPayoutForm");
-      if(form&&!form.dataset.bound){
-        form.dataset.bound="1";
-        form.addEventListener("submit",async event=>{
-          event.preventDefault();
-          const button=form.querySelector("button[type=submit]"), amount=Number(form.elements.amount.value), method=form.elements.method.value, details=form.elements.details.value.trim();
-          if(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100||!details){alert(driverLabel("walletError"));return}
-          button.disabled=true;
-          try{
-            await window.bellaDataRequest("/rpc/bella_rose_driver_request_payout",{method:"POST",body:{p_amount_mad:amount,p_request_type:"cash",p_payout_method:method,p_payout_details:{details}}});
-            window.showCartAddedToast?.(driverLabel("requestSent"));
-            form.reset();
-            button.disabled=false;
-            await window.loadZinromDriverWallet();
-          }catch(error){alert(error.message||String(error));button.disabled=false}
-        });
-      }
+
     }catch(error){
       stats.innerHTML='<div class="zd-wallet-empty">'+driverLabel("walletError")+'</div>';
       movements.innerHTML='<div class="zd-wallet-empty">'+driverLabel("walletError")+'</div>';
