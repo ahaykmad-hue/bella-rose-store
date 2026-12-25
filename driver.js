@@ -473,6 +473,7 @@
       const endpoint=action==="departure"?"/rpc/bella_rose_driver_start_customer_deliveries":"/rpc/bella_rose_driver_complete_customer_deliveries";
       await window.bellaDataRequest(endpoint,{method:"POST",body});
       await window.loadZinromDriverOrders();
+      if(action==="delivery") await window.loadZinromDriverWallet();
       window.showCartAddedToast?.(action==="departure"?driverLabel("departureDone"):driverLabel("done"));
     } catch(error) {
       if(button)button.disabled=false;
