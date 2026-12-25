@@ -39,75 +39,121 @@
       ready:["El pedido todavía no está listo para entrega.","La commande n'est pas encore prête.","This order is not ready for delivery yet.","الطلب غير جاهز للتسليم بعد."],
       confirm:["¿Confirmas que has entregado este pedido al cliente?","Confirmez-vous avoir remis cette commande au client ?","Confirm that you handed this order to the customer?","هل تؤكد أنك سلمت هذا الطلب إلى العميل؟"],
       done:["Entrega confirmada.","Livraison confirmée.","Delivery confirmed.","تم تأكيد التسليم."],
-      loading:["Cargando pedidos…","Chargement des commandes…","Loading orders…","جارٍ تحميل الطلبات…"]
+      loading:["Cargando pedidos…","Chargement des commandes…","Loading orders…","جارٍ تحميل الطلبات…"],
+      intro:["Consulta tus entregas y actualiza el estado de cada pedido asignado.","Consultez vos livraisons et mettez à jour le statut de chaque commande attribuée.","View your deliveries and update each assigned order.","تابع عمليات التسليم وحدّث حالة كل طلب مخصص لك."],
+      all:["Todos","Toutes","All","الكل"], pending:["Pendientes","En attente","Pending","قيد الانتظار"], route:["En camino","En livraison","On the way","في الطريق"], history:["Entregados","Livrées","Delivered","تم التسليم"],
+      deliveredState:["Entregado","Livrée","Delivered","تم التسليم"], routeState:["En camino","En livraison","On the way","في الطريق"], pendingState:["Pendiente","En attente","Pending","قيد الانتظار"],
+      order:["Pedido asignado","Commande attribuée","Assigned order","طلب مخصص"], loadError:["No se pudieron cargar los pedidos","Impossible de charger les commandes","Could not load orders","تعذر تحميل الطلبات"]
     };
     const index = ({es:0,fr:1,en:2,ar:3}[window.lang] ?? 0);
     return words[key][index];
   }
+  let driverOrdersCache = [];
+  let driverOrdersFilter = "all";
   function ensureDriverPanel() {
-    let panel = document.getElementById("zinromDriverOverlay");
-    if (!panel) {
-      panel = document.createElement("section");
-      panel.id = "zinromDriverOverlay";
-      panel.dir = window.lang === "ar" ? "rtl" : "ltr";
-      panel.style.cssText = "display:none;position:fixed;inset:0;z-index:10030;overflow:auto;background:#f8f5f1;color:#292323;padding:20px;box-sizing:border-box";
-      document.body.appendChild(panel);
-    }
-    return panel;
+    const host = document.getElementById("accountContent");
+    return host || null;
   }
   window.closeDriverPanel = function() {
-    const panel = document.getElementById("zinromDriverOverlay");
-    if (panel) panel.style.display = "none";
+    const host = document.getElementById("accountContent");
+    if (host) delete host.dataset.driverPanel;
+    const title = document.getElementById("accountTitle");
+    if (title) title.textContent = (window.ct ? window.ct("profile") : "Mi cuenta");
   };
   window.openDriverPanel = async function() {
     if (!window.bellaIsDriver || !window.bellaCurrentUser?.id) return;
-    const panel = ensureDriverPanel();
-    panel.style.display = "block";
-    panel.dir = window.lang === "ar" ? "rtl" : "ltr";
-    panel.innerHTML = '<main style="max-width:850px;margin:0 auto"><header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><small style="letter-spacing:2px;color:#9a7956">ZINROM</small><h2 style="margin:6px 0">' + driverLabel("title") + '</h2></div><button type="button" class="admin-action" id="zinromDriverLogout">' + driverLabel("logout") + '</button></header><div id="zinromDriverOrders" aria-live="polite" style="margin-top:20px">' + driverLabel("loading") + '</div></main>';
-    panel.querySelector("#zinromDriverLogout").addEventListener("click", () => window.bellaAuthSignOut?.());
+    const host = ensureDriverPanel();
+    if (!host) return;
+    const title = document.getElementById("accountTitle");
+    if (title) title.textContent = driverLabel("title");
+    host.dataset.driverPanel = "true";
+    host.innerHTML = `
+      <style>
+        #accountContent[data-driver-panel="true"]{color:#30272b}
+        .zd-welcome{padding:18px;border-radius:16px;background:linear-gradient(135deg,#35282f,#57424a);color:#fff;margin:4px 0 18px}
+        .zd-welcome small{display:block;color:#ead9d0;font-size:11px;letter-spacing:1.5px}
+        .zd-welcome h3{margin:7px 0 5px;font:600 22px Georgia,serif;color:#fff}
+        .zd-welcome p{margin:0;color:#f3e9e5;font-size:13px;line-height:1.5}
+        .zd-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+        .zd-stat{padding:13px 8px;border:1px solid #e8ded9;border-radius:12px;background:#fff;text-align:center}
+        .zd-stat b{display:block;font-size:22px;color:#48343d}
+        .zd-stat span{display:block;font-size:11px;color:#71636a;margin-top:4px}
+        .zd-tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}
+        .zd-tabs button{white-space:nowrap;border:1px solid #d9c9c5;border-radius:22px;background:#fff;color:#51434a;padding:9px 13px;font-size:12px}
+        .zd-tabs button[aria-pressed="true"]{background:#49343e;color:#fff;border-color:#49343e}
+        .zd-order{border:1px solid #e9dfdb;border-radius:14px;background:#fff;padding:15px;margin:10px 0;box-shadow:0 3px 12px #30202708}
+        .zd-order-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+        .zd-order-head strong{font-size:14px;color:#33282d}
+        .zd-pill{font-size:11px;border-radius:20px;padding:6px 9px;background:#f2ece9;color:#66545c}
+        .zd-order p{margin:9px 0;color:#5d5056;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+        .zd-order button{width:100%;border:0;border-radius:9px;background:#49343e;color:#fff;padding:12px;font-weight:600;margin-top:7px}
+        .zd-empty{padding:22px 14px;border:1px dashed #d9c9c5;border-radius:13px;text-align:center;color:#766970;background:#fff}
+        @media(max-width:360px){.zd-stats{gap:5px}.zd-stat{padding:11px 4px}.zd-stat span{font-size:10px}}
+      </style>
+      <section class="zd-welcome"><small>ZINROM · REPARTO</small><h3>${driverLabel("title")}</h3><p>${driverLabel("intro")}</p></section>
+      <div class="zd-stats" id="zdStats" aria-live="polite"></div>
+      <div class="zd-tabs" role="group" aria-label="Filtrar pedidos">
+        <button type="button" data-filter="all" aria-pressed="true">${driverLabel("all")}</button>
+        <button type="button" data-filter="pending" aria-pressed="false">${driverLabel("pending")}</button>
+        <button type="button" data-filter="route" aria-pressed="false">${driverLabel("route")}</button>
+        <button type="button" data-filter="delivered" aria-pressed="false">${driverLabel("history")}</button>
+      </div>
+      <div id="zinromDriverOrders" aria-live="polite" class="zd-orders">${driverLabel("loading")}</div>
+      <button type="button" class="account-primary" id="zinromDriverLogout" style="width:100%;margin:18px 0 8px">${driverLabel("logout")}</button>`;
+    host.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
+      driverOrdersFilter=button.dataset.filter;
+      host.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+      renderDriverOrders();
+    }));
+    host.querySelector("#zinromDriverLogout").addEventListener("click",()=>window.bellaAuthSignOut?.());
     await window.loadZinromDriverOrders();
   };
+  function renderDriverOrders() {
+    const host=document.getElementById("zinromDriverOrders");
+    const stats=document.getElementById("zdStats");
+    if(!host||!stats)return;
+    const orders=driverOrdersCache;
+    const pending=orders.filter(o=>!["shipped","arrived","delivered","completed"].includes(String(o.status||"").toLowerCase()));
+    const route=orders.filter(o=>["shipped","arrived"].includes(String(o.status||"").toLowerCase()));
+    const delivered=orders.filter(o=>["delivered","completed"].includes(String(o.status||"").toLowerCase()));
+    stats.innerHTML=[
+      [orders.length,driverLabel("assigned")],
+      [route.length,driverLabel("route")],
+      [delivered.length,driverLabel("history")]
+    ].map(([n,label])=>'<div class="zd-stat"><b>'+n+'</b><span>'+label+'</span></div>').join("");
+    let list=driverOrdersFilter==="pending"?pending:driverOrdersFilter==="route"?route:driverOrdersFilter==="delivered"?delivered:orders;
+    host.innerHTML="";
+    if(!list.length){host.innerHTML='<div class="zd-empty">'+driverLabel("empty")+'</div>';return}
+    list.forEach(order=>{
+      const card=document.createElement("article");card.className="zd-order";
+      const status=String(order.status||"").toLowerCase();
+      const statusText=["delivered","completed"].includes(status)?driverLabel("deliveredState"):["shipped","arrived"].includes(status)?driverLabel("routeState"):driverLabel("pendingState");
+      const head=document.createElement("div");head.className="zd-order-head";
+      const title=document.createElement("strong");title.textContent=driverLabel("order");
+      const pill=document.createElement("span");pill.className="zd-pill";pill.textContent=statusText;
+      head.append(title,pill);card.appendChild(head);
+      const fields=[
+        [driverLabel("customer"),order.customer_name],
+        [driverLabel("phone"),order.customer_phone],
+        [driverLabel("address"),[order.delivery_address,order.city].filter(Boolean).join(", ")],
+        [driverLabel("items"),(order.order_items||[]).map(x=>(x.product_name||"")+( " × "+Number(x.quantity||0))).join(", ")]
+      ];
+      fields.forEach(([label,value])=>{if(!value)return;const p=document.createElement("p");p.textContent=label+": "+value;card.appendChild(p)});
+      if(["shipped","arrived"].includes(status)){
+        const button=document.createElement("button");button.type="button";button.textContent=driverLabel("delivered");
+        button.addEventListener("click",()=>window.confirmZinromDriverDelivery(order.id));card.appendChild(button);
+      }
+      host.appendChild(card);
+    });
+  }
   window.loadZinromDriverOrders = async function() {
-    const host = document.getElementById("zinromDriverOrders");
-    if (!host || !window.bellaIsDriver || !window.bellaCurrentUser?.id) return;
-    try {
-      const rows = await window.bellaDataRequest("/orders?select=*,order_items(*)&assigned_driver_id=eq." + encodeURIComponent(window.bellaCurrentUser.id) + "&order=created_at.desc");
-      const orders = Array.isArray(rows) ? rows : [];
-      host.innerHTML = '<h3>' + driverLabel("assigned") + ' (' + orders.length + ')</h3>';
-      if (!orders.length) { host.insertAdjacentHTML("beforeend", "<p>" + driverLabel("empty") + "</p>"); return; }
-      orders.forEach(order => {
-        const card = document.createElement("article");
-        card.style.cssText = "background:#fff;border:1px solid #e7ddd3;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 5px 18px #34251a0a";
-        const p = document.createElement("p");
-        p.textContent = driverLabel("customer") + ": " + (order.customer_name || "");
-        card.appendChild(p);
-        const phone = document.createElement("p");
-        phone.textContent = driverLabel("phone") + ": " + (order.customer_phone || "");
-        card.appendChild(phone);
-        const address = document.createElement("p");
-        address.textContent = driverLabel("address") + ": " + (order.delivery_address || "") + ", " + (order.city || "");
-        card.appendChild(address);
-        const items = document.createElement("p");
-        items.textContent = driverLabel("items") + ": " + (order.order_items || []).map(x => (x.product_name || "") + " × " + Number(x.quantity || 0)).join(", ");
-        card.appendChild(items);
-        const status = document.createElement("p");
-        status.textContent = order.status;
-        status.style.fontWeight = "700";
-        card.appendChild(status);
-        if (["shipped","arrived"].includes(order.status)) {
-          const button = document.createElement("button");
-          button.type = "button"; button.className = "checkout"; button.textContent = driverLabel("delivered");
-          button.addEventListener("click", () => window.confirmZinromDriverDelivery(order.id));
-          card.appendChild(button);
-        } else if (order.status === "delivered") {
-          const done = document.createElement("strong"); done.textContent = "✓ " + driverLabel("delivered"); done.style.color = "#28784a"; card.appendChild(done);
-        } else {
-          const note = document.createElement("small"); note.textContent = driverLabel("ready"); card.appendChild(note);
-        }
-        host.appendChild(card);
-      });
-    } catch (error) { host.textContent = "No se pudieron cargar los pedidos: " + (error.message || String(error)); }
+    const host=document.getElementById("zinromDriverOrders");
+    if(!host||!window.bellaIsDriver||!window.bellaCurrentUser?.id)return;
+    try{
+      const rows=await window.bellaDataRequest("/orders?select=*,order_items(*)&assigned_driver_id=eq."+encodeURIComponent(window.bellaCurrentUser.id)+"&order=created_at.desc");
+      driverOrdersCache=Array.isArray(rows)?rows:[];
+      renderDriverOrders();
+    }catch(error){host.textContent=driverLabel("loadError")+": "+(error.message||String(error))}
   };
   window.confirmZinromDriverDelivery = async function(orderId) {
     if (!window.bellaIsDriver) return;
@@ -125,7 +171,6 @@
     window.openAccount = async function(...args) {
       const result = await originalOpenAccount.apply(this,args);
       if (window.bellaIsDriver && window.bellaCurrentUser?.id) {
-        window.closeAccount?.();
         await window.openDriverPanel();
       }
       return result;
