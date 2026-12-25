@@ -281,6 +281,7 @@
             await window.bellaDataRequest("/rpc/bella_rose_driver_request_payout",{method:"POST",body:{p_amount_mad:amount,p_request_type:"cash",p_payout_method:method,p_payout_details:{details}}});
             window.showCartAddedToast?.(driverLabel("requestSent"));
             form.reset();
+            button.disabled=false;
             await window.loadZinromDriverWallet();
           }catch(error){alert(error.message||String(error));button.disabled=false}
         });
