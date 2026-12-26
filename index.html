@@ -2133,26 +2133,26 @@ function showBellaWelcome(user) {
     toast.style.cssText = "position:fixed;z-index:99999;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(24,17,20,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity 1.8s ease;";
     const card = document.createElement("div");
     card.id = "bellaWelcomeCard";
-    card.style.cssText = "position:relative;box-sizing:border-box;width:min(440px,100%);padding:42px 28px 34px;border:1px solid rgba(198,164,111,.7);border-radius:22px;background:linear-gradient(145deg,#fffdf9,#f4ece5);color:#34252b;text-align:center;box-shadow:0 22px 70px rgba(25,12,18,.24);transform:scale(.94);opacity:0;transition:transform 3.2s cubic-bezier(.2,.75,.25,1),opacity 2.2s ease;";
+    card.style.cssText = "position:relative;box-sizing:border-box;width:min(440px,100%);padding:42px 28px 34px;border:1px solid #dce8ec;border-radius:22px;background:linear-gradient(145deg,#ffffff,#f3f8fa);color:#183b56;text-align:center;box-shadow:0 22px 70px rgba(24,59,86,.20);transform:scale(.94);opacity:0;transition:transform 3.2s cubic-bezier(.2,.75,.25,1),opacity 2.2s ease;";
     const close = document.createElement("button");
     close.type = "button";
     close.setAttribute("aria-label","Fermer");
     close.textContent = "×";
-    close.style.cssText = "position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#8b7478;font:300 28px/1 Arial,sans-serif;cursor:pointer;";
+    close.style.cssText = "position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#eef5f6;color:#183b56;font:300 28px/1 Arial,sans-serif;cursor:pointer;";
     close.addEventListener("click",window.closeBellaWelcome);
     card.appendChild(close);
     const line = document.createElement("div");
     line.textContent = "✦  ZENROM  ✦";
-    line.style.cssText = "margin-bottom:18px;color:#a77d52;font:600 12px/1.4 Georgia,serif;letter-spacing:4px;";
+    line.style.cssText = "margin-bottom:18px;color:#287d82;font:600 12px/1.4 Georgia,serif;letter-spacing:4px;";
     const heading = document.createElement("div");
     heading.textContent = "Bienvenue chez ZENROM";
-    heading.style.cssText = "font:500 clamp(23px,5vw,30px)/1.25 Georgia,'Times New Roman',serif;letter-spacing:.2px;";
+    heading.style.cssText = "font:600 clamp(23px,5vw,30px)/1.25 Georgia,'Times New Roman',serif;letter-spacing:.2px;color:#183b56;";
     const sub = document.createElement("div");
     sub.id = "bellaWelcomeSub";
-    sub.style.cssText = "margin-top:13px;color:#78666b;font:400 15px/1.7 Georgia,serif;";
+    sub.style.cssText = "margin-top:13px;color:#607783;font:400 15px/1.7 Georgia,serif;";
     const ornament = document.createElement("div");
     ornament.textContent = "—  ♥  —";
-    ornament.style.cssText = "margin-top:21px;color:#b18a68;font-size:14px;letter-spacing:5px;";
+    ornament.style.cssText = "margin-top:21px;color:#287d82;font-size:14px;letter-spacing:5px;";
     card.append(line,heading,sub,ornament);
     toast.appendChild(card);
     document.body.appendChild(toast);
@@ -2740,4 +2740,25 @@ body.rtl #adminOverlay:not(.collaborator-mode) #adminCollaboratorLanguageControl
 #adminOverlay.collaborator-mode #adminLogoutBtn:hover{background:#f2f7fa!important}
 @media(max-width:700px){#adminOverlay.collaborator-mode .admin-top{min-height:126px!important;padding:12px 12px 60px!important}#adminOverlay.collaborator-mode #adminBackBtn{left:10px!important;right:auto!important;bottom:10px!important;min-height:38px!important;padding:8px 10px!important;font-size:11px!important}#adminOverlay.collaborator-mode #adminLogoutBtn{right:10px!important;left:auto!important;bottom:10px!important;min-width:94px!important;max-width:108px!important;min-height:38px!important;padding:8px 9px!important;font-size:11px!important}}
 body.rtl #adminOverlay.collaborator-mode #adminBackBtn{left:10px!important;right:auto!important}body.rtl #adminOverlay.collaborator-mode #adminLogoutBtn{right:10px!important;left:auto!important}
+</style>
+
+<style id="zinrom-auth-welcome-blue-green">
+#accountOverlay .auth-tabs{background:#f1f6f7!important;border:1px solid #dce8ec!important;border-radius:14px!important}
+#accountOverlay .auth-tab{background:#fff!important;color:#183b56!important;border:1px solid #dce8ec!important;border-radius:10px!important;font-weight:650!important}
+#accountOverlay .auth-tab.active{background:linear-gradient(125deg,#183b56 0%,#245b70 58%,#287d82 100%)!important;color:#fff!important;border-color:#245b70!important;box-shadow:0 4px 12px rgba(24,59,86,.16)!important}
+#accountOverlay .bella-auth-form label{color:#183b56!important}
+#accountOverlay .bella-auth-form input{border-color:#dce8ec!important;color:#183b56!important;background:#fff!important}
+#accountOverlay .bella-auth-form input:focus{border-color:#287d82!important;box-shadow:0 0 0 3px rgba(40,125,130,.13)!important}
+#accountOverlay .bella-auth-form .account-primary{background:linear-gradient(125deg,#183b56 0%,#245b70 58%,#287d82 100%)!important;color:#fff!important;border:1px solid #245b70!important;border-radius:10px!important;font-weight:750!important;box-shadow:0 5px 14px rgba(24,59,86,.15)!important}
+#accountOverlay .auth-secure-note,#accountOverlay .auth-feedback{color:#607783!important}
+#accountOverlay .auth-feedback.error{color:#a33d4c!important}
+#accountOverlay .auth-feedback.success{color:#287d82!important}
+#bellaWelcomeCard{background:linear-gradient(145deg,#ffffff 0%,#f3f8fa 100%)!important;border:1px solid #dce8ec!important;color:#183b56!important;box-shadow:0 22px 70px rgba(24,59,86,.20)!important}
+#bellaWelcomeCard:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,#183b56 0%,#245b70 58%,#287d82 100%)}
+#bellaWelcomeCard>div:nth-of-type(1){color:#287d82!important}
+#bellaWelcomeCard>div:nth-of-type(2){color:#183b56!important}
+#bellaWelcomeCard #bellaWelcomeSub{color:#607783!important}
+#bellaWelcomeCard>div:last-child{color:#287d82!important}
+#bellaWelcomeCard button{color:#183b56!important;background:#eef5f6!important}
+@media(max-width:600px){#bellaWelcomeCard{padding:38px 22px 30px!important;border-radius:18px!important}}
 </style>
