@@ -1587,12 +1587,19 @@ function renderAccount(detail=''){accountCurrentDetail='home';accountDetailStack
  }
  const orders=getOrders();
  const favs=items.filter(x=>x.dbId&&window.bellaFavoriteIds.includes(String(x.dbId)));
- root.innerHTML=`<p>${ct('welcome')} · <b>${escapeText(currentCustomerName||currentCustomerEmail)}</b></p>
- <div class="account-message">${ct('secureAccount')}<br>${escapeText(currentCustomerEmail)}</div>
- <div class="account-feature-grid">
- <button class="account-feature-card" type="button" onclick="showAccountDetail('balance')"><span class="account-feature-icon">◉</span><b>${lang==='fr'?'Votre solde':lang==='ar'?'رصيدك':lang==='en'?'Your balance':'Tu saldo'}</b><strong id="accountFeatureBalance" style="display:block;margin-top:8px;font-size:20px">Consultando…</strong></button>
- <label class="lang-control account-language-control" aria-label="Cambiar idioma"><span class="lang-globe" aria-hidden="true">🌐</span><select class="lang" id="accountLanguageQuick" aria-label="Cambiar idioma" onchange="setLang(this.value)"><option value="es" ${lang==='es'?'selected':''}>ES</option><option value="fr" ${lang==='fr'?'selected':''}>FR</option><option value="ar" ${lang==='ar'?'selected':''}>AR</option><option value="en" ${lang==='en'?'selected':''}>EN</option></select></label>
+ root.innerHTML=`<section class="zd-welcome zd-customer-welcome">
+ <small>ZINROM · MI CUENTA</small>
+ <h3>${ct('welcome')} · ${escapeText(currentCustomerName||currentCustomerEmail)}</h3>
+ <div class="zd-wallet">
+ <button class="zd-wallet-toggle account-feature-card" type="button" onclick="showAccountDetail('balance')" aria-label="${lang==='fr'?'Votre solde':lang==='ar'?'رصيدك':lang==='en'?'Your balance':'Tu saldo'}">
+ <span class="zd-wallet-toggle-main"><span class="zd-wallet-toggle-label">${lang==='fr'?'Votre solde':lang==='ar'?'رصيدك':lang==='en'?'Your balance':'Tu saldo'}</span><strong class="zd-wallet-toggle-amount" id="accountFeatureBalance">Consultando…</strong></span>
+ <span class="zd-wallet-toggle-action">${lang==='fr'?'Voir les détails':lang==='ar'?'عرض التفاصيل':lang==='en'?'View details':'Ver detalles'} <span class="zd-wallet-chevron">⌄</span></span>
+ </button>
  </div>
+ <label class="zd-language-label" for="accountLanguageQuick">${lang==='fr'?'Langue':lang==='ar'?'اللغة':lang==='en'?'Language':'Idioma'}</label>
+ <select class="zd-language" id="accountLanguageQuick" aria-label="Cambiar idioma" onchange="setLang(this.value)"><option value="es" ${lang==='es'?'selected':''}>Español</option><option value="fr" ${lang==='fr'?'selected':''}>Français</option><option value="en" ${lang==='en'?'selected':''}>English</option><option value="ar" ${lang==='ar'?'selected':''}>العربية</option></select>
+ </section>
+ <p class="zd-welcome-intro">${ct('secureAccount')} · ${escapeText(currentCustomerEmail)}</p>
  <div class="account-shortcuts">
  <button class="account-shortcut" type="button" onclick="showAccountDetail('help')"><span>♡</span>${ct('help')}</button>
  <button class="account-shortcut" type="button" onclick="showAccountDetail('settings')"><span>⚙</span>${lang==='fr'?'Paramètres':lang==='ar'?'الإعدادات':lang==='en'?'Settings':'Configuración'}</button>
@@ -2816,6 +2823,47 @@ ar:["تعرض صفحة المنتج المقاسات والألوان المتا
   #accountOverlay .account-feature-grid>.account-language-control{min-width:72px!important;padding:5px 8px!important}
 }
 body.rtl #accountOverlay .account-feature-grid{direction:rtl}
+</style>
+
+<style id="zinrom-customer-profile-driver-design">
+/* El perfil del cliente reutiliza el lenguaje visual real del panel de repartidor. */
+#accountOverlay #accountContent{color:#263445!important;padding-bottom:18px}
+#accountOverlay #accountContent *{box-sizing:border-box}
+#accountOverlay .zd-customer-welcome{position:relative;overflow:hidden;margin:4px 0 16px;padding:18px 20px 20px;border-radius:18px;background:linear-gradient(125deg,#183b56 0%,#245b70 58%,#287d82 100%)!important;color:#fff!important;box-shadow:0 10px 26px #173b5626}
+#accountOverlay .zd-customer-welcome:after{content:"";position:absolute;width:150px;height:150px;border:22px solid #ffffff12;border-radius:50%;right:-48px;top:-65px;pointer-events:none}
+#accountOverlay .zd-customer-welcome>small{position:relative;z-index:1;display:block;color:#c8e6e8;font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+#accountOverlay .zd-customer-welcome h3{position:relative;z-index:1;margin:8px 0 14px;color:#fff;font-size:18px;line-height:1.35;font-weight:800}
+#accountOverlay .zd-customer-welcome .zd-wallet{position:relative;z-index:1;margin:12px 0 0;padding:10px;border:1px solid #ffffff45;border-radius:16px;background:#ffffffeb;color:#183b56}
+#accountOverlay .zd-customer-welcome .zd-wallet-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px;border:0;background:transparent;color:#183b56;text-align:left;cursor:pointer}
+#accountOverlay .zd-customer-welcome .zd-wallet-toggle-main{display:grid;gap:4px;min-width:0}
+#accountOverlay .zd-customer-welcome .zd-wallet-toggle-label{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#536b75}
+#accountOverlay .zd-customer-welcome .zd-wallet-toggle-amount{display:block;margin:0!important;color:#155b61!important;font-size:25px!important;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
+#accountOverlay .zd-customer-welcome .zd-wallet-toggle-action{display:flex;align-items:center;gap:7px;flex:0 0 auto;color:#287d82;font-size:11px;font-weight:750}
+#accountOverlay .zd-customer-welcome .zd-language-label{position:relative;z-index:1;display:block;margin:15px 0 6px;color:#e7f4f6;font-size:11px;font-weight:700}
+#accountOverlay .zd-customer-welcome .zd-language{position:relative;z-index:1;width:100%;max-width:230px;min-height:40px;border:1px solid #b7d7dc;border-radius:9px;padding:8px 11px;background:#fff;color:#183b56;font:600 13px Arial,sans-serif}
+#accountOverlay .zd-welcome-intro{margin:0 2px 14px;color:#536b75;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+#accountOverlay .account-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+#accountOverlay .account-shortcut{display:flex;align-items:center;gap:9px;min-width:0;min-height:48px;padding:12px;border:1px solid #dce5ea;border-radius:12px;background:#fff;color:#34495a;font-size:12px;font-weight:700;text-align:start;box-shadow:0 2px 8px #1b354308}
+#accountOverlay .account-shortcut span{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:#edf3f6;color:#31566b}
+#accountOverlay .account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 14px}
+#accountOverlay .account-card{display:grid;gap:7px;min-width:0;min-height:86px;padding:13px 14px;border:1px solid #dce5ea;border-radius:13px;background:#fff;color:#263b4b;text-align:start;box-shadow:0 3px 12px #1b354308}
+#accountOverlay .account-card b{font-size:13px;color:#244b5d}
+#accountOverlay .account-card span{font-size:11px;color:#637687;overflow-wrap:anywhere}
+#accountOverlay .account-detail{margin:10px 0;padding:14px;border:1px solid #dce5ea;border-radius:13px;background:#fff;color:#263445;box-shadow:0 3px 12px #1b354308}
+#accountOverlay .account-detail section{border:1px solid #dce5ea!important;border-radius:12px!important;background:#fff!important}
+#accountOverlay .account-primary{width:100%;min-height:46px;margin:14px 0 8px;border:0;border-radius:12px;background:linear-gradient(135deg,#244f6b 0%,#17384f 100%)!important;color:#fff!important;font-size:13px;font-weight:750;box-shadow:0 5px 14px #17384f2b}
+@media(max-width:560px){
+ #accountOverlay .zd-customer-welcome{padding:16px 15px 17px;border-radius:16px}
+ #accountOverlay .zd-customer-welcome h3{font-size:16px}
+ #accountOverlay .account-shortcuts{gap:7px}
+ #accountOverlay .account-shortcut{padding:10px 9px;font-size:11px}
+ #accountOverlay .account-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #accountOverlay .account-card{padding:11px;min-height:82px}
+}
+@media(max-width:360px){#accountOverlay .account-shortcuts{grid-template-columns:1fr}#accountOverlay .account-grid{grid-template-columns:1fr}}
+body.rtl #accountOverlay .zd-customer-welcome{direction:rtl}
+body.rtl #accountOverlay .zd-customer-welcome:after{right:auto;left:-48px}
+body.rtl #accountOverlay .zd-customer-welcome .zd-wallet-toggle{text-align:right}
 </style>
 </body></html><style id="zinrom-independent-variant-visibility">.zinrom-variant-visibility{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;padding:13px;border:1px solid #e5dce1;border-radius:12px;background:#fbf8fa}.zinrom-variant-visibility label{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #dfd2d9;border-radius:9px;background:#fff;color:#493a42;font-size:13px;font-weight:650;cursor:pointer}.zinrom-variant-visibility input{width:18px;height:18px;accent-color:#987184}.zinrom-variant-visibility label span{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#f4eaf0;color:#765568;font-size:17px}@media(max-width:480px){.zinrom-variant-visibility{display:grid;grid-template-columns:1fr}.zinrom-variant-visibility label{min-width:0}}</style>
 <style id="zinrom-variant-selector-ui">
