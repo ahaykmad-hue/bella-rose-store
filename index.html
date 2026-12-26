@@ -1975,7 +1975,7 @@ async function submitCheckout(event){
  const customer=document.getElementById("checkoutName").value.trim(),phone=document.getElementById("checkoutPhone").value.trim(),city=document.getElementById("checkoutCity").value.trim(),address=document.getElementById("checkoutAddress").value.trim(),paymentMethod=document.getElementById("checkoutPaymentMethod").value;
  if(!customer||!phone||!city||!address)return;
  const total=bag.reduce((sum,x)=>sum+x.q*x.p,0);
- const paymentLabels={cash_on_delivery:{es:"Pago al recibir el pedido",fr:"Paiement à la livraison",ar:"الدفع عند استلام الطلب",en:"Cash on delivery"},cash_plus:{es:"Transferencia por Cash Plus",fr:"Transfert via Cash Plus",ar:"تحويل عبر كاش بلاس",en:"Transfer via Cash Plus"},wafacash:{es:"Transferencia por Wafacash",fr:"Transfert via Wafacash",ar:"تحويل عبر وفاكاش",en:"Transfer via Wafacash"}};
+ const paymentLabels={cash_on_delivery:{es:"Pago al recibir el pedido",fr:"Paiement à la livraison",ar:"الدفع عند استلام الطلب",en:"Cash on delivery"},cash_plus:{es:"Transferencia por Cash Plus",fr:"Transfert via Cash Plus",ar:"تحويل عبر كاش بلاس",en:"Transfer via Cash Plus"},wafacash:{es:"Transferencia por Wafacash",fr:"Transfert via Wafacash",ar:"تحويل عبر وفاكاش",en:"Transfer via Wafacash"},bank_transfer:{es:"Transferencia bancaria",fr:"Virement bancaire",ar:"تحويل بنكي",en:"Bank transfer"}};
  const paymentText=paymentLabels[paymentMethod]?.[lang]||paymentLabels.cash_on_delivery.es;
  const copy={es:{hello:"Hola ZINROM, quiero realizar este pedido:",total:"Subtotal de productos",customer:"Nombre",phone:"Teléfono",city:"Ciudad",address:"Dirección",delivery:"Coste de entrega: por confirmar",payment:"Método de pago"},fr:{hello:"Bonjour ZINROM, je souhaite passer cette commande :",total:"Sous-total des produits",customer:"Nom",phone:"Téléphone",city:"Ville",address:"Adresse",delivery:"Frais de livraison : à confirmer",payment:"Mode de paiement"},ar:{hello:"مرحباً ZINROM، أود تقديم هذا الطلب:",total:"المجموع الفرعي للمنتجات",customer:"الاسم",phone:"الهاتف",city:"المدينة",address:"العنوان",delivery:"تكلفة التوصيل: سيتم تأكيدها",payment:"طريقة الدفع"},en:{hello:"Hello ZINROM, I would like to place this order:",total:"Product subtotal",customer:"Name",phone:"Phone",city:"City",address:"Address",delivery:"Delivery cost: to be confirmed",payment:"Payment method"}}[lang];
  const lines=bag.map(x=>`• ${lang==="ar"?x.ar||x.n:lang==="fr"?x.fr||x.n:x.n}${x.variantColor?" — "+(lang==="fr"?"Couleur":lang==="ar"?"اللون":"Color")+": "+x.variantColor:""}${x.variantSize?" / "+(lang==="fr"?"Taille":lang==="ar"?"المقاس":"Talla")+": "+x.variantSize:""} — ${x.q} × ${x.p} MAD = ${x.q*x.p} MAD`).join("\n");
@@ -2888,6 +2888,117 @@ body.rtl #accountOverlay .account-section>summary{direction:rtl;text-align:right
 </style>
 
 <style id="zinrom-balance-details-no-duplicate-heading">#accountOverlay #accountPanelBalance>summary{display:none!important}#accountOverlay #accountPanelBalance[hidden]{display:none!important}</style>
+<script id="zinrom-payment-settings-module">
+(function(){
+"use strict";
+const langs={
+es:{title:"Datos de pago",desc:"Configura los datos que verá el cliente al elegir cada método.",save:"Guardar método",saved:"Datos guardados correctamente.",error:"No se pudieron guardar los datos: ",enabled:"Activar este método",holder:"Titular",phone:"Teléfono",ref:"Referencia / número de operación",bank:"Banco",iban:"IBAN",swift:"SWIFT / BIC",notes:"Instrucciones para el cliente",required:"Completa los datos obligatorios antes de activar este método.",details:"Datos para realizar el pago",missing:"Este método no está configurado o no está disponible. Elige otro.",cod:"Pago al recibir el pedido"},
+fr:{title:"Coordonnées de paiement",desc:"Configurez les informations visibles par le client.",save:"Enregistrer",saved:"Coordonnées enregistrées.",error:"Impossible d’enregistrer : ",enabled:"Activer ce mode",holder:"Titulaire",phone:"Téléphone",ref:"Référence / numéro d’opération",bank:"Banque",iban:"IBAN",swift:"SWIFT / BIC",notes:"Instructions pour le client",required:"Complétez les champs obligatoires avant activation.",details:"Coordonnées de paiement",missing:"Ce mode n’est pas configuré ou disponible. Choisissez-en un autre.",cod:"Paiement à la livraison"},
+en:{title:"Payment details",desc:"Set the information customers will see for each payment method.",save:"Save method",saved:"Payment details saved.",error:"Could not save: ",enabled:"Enable this method",holder:"Account holder",phone:"Phone",ref:"Reference / transaction number",bank:"Bank",iban:"IBAN",swift:"SWIFT / BIC",notes:"Instructions for the customer",required:"Complete the required details before enabling.",details:"Payment details",missing:"This method is not configured or available. Choose another.",cod:"Cash on delivery"},
+ar:{title:"بيانات الدفع",desc:"أدخل المعلومات التي ستظهر للعميل لكل طريقة دفع.",save:"حفظ الطريقة",saved:"تم حفظ البيانات بنجاح.",error:"تعذر الحفظ: ",enabled:"تفعيل هذه الطريقة",holder:"صاحب الحساب",phone:"الهاتف",ref:"المرجع / رقم العملية",bank:"البنك",iban:"IBAN",swift:"SWIFT / BIC",notes:"تعليمات للعميل",required:"أكمل البيانات المطلوبة قبل التفعيل.",details:"بيانات الدفع",missing:"هذه الطريقة غير مهيأة أو غير متاحة. اختر طريقة أخرى.",cod:"الدفع عند الاستلام"}
+};
+const L=()=>langs[window.lang]||langs.es;
+const defs={cash_plus:{required:["holder_name","phone_number","reference_number"]},wafacash:{required:["holder_name","phone_number","reference_number"]},bank_transfer:{required:["holder_name","bank_name","iban"]}};
+const names={cash_plus:"Cash Plus",wafacash:"Wafacash",bank_transfer:"Transferencia bancaria"};
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let publicRows=[],adminRows=[];
+async function loadPublic(){
+ try{const r=await bellaDataRequest("/payment_settings?select=method,holder_name,phone_number,reference_number,bank_name,iban,swift_bic,instructions,is_enabled&is_enabled=eq.true",{auth:false});publicRows=Array.isArray(r)?r.filter(x=>defs[x.method]&&x.is_enabled):[]}
+ catch(e){console.warn("Payment settings unavailable",e);publicRows=[]}
+ updateSelect();
+}
+function updateSelect(){
+ const sel=document.getElementById("checkoutPaymentMethod");if(!sel)return;
+ const prior=sel.value,c=L();
+ sel.innerHTML='<option value="cash_on_delivery">'+c.cod+'</option>'+publicRows.map(x=>'<option value="'+x.method+'">'+(names[x.method]||x.method)+'</option>').join("");
+ sel.value=publicRows.some(x=>x.method===prior)?prior:"cash_on_delivery";
+ showDetails();
+}
+function showDetails(){
+ const sel=document.getElementById("checkoutPaymentMethod"),box=document.getElementById("zinromCheckoutPaymentDetails");if(!sel||!box)return;
+ const row=publicRows.find(x=>x.method===sel.value),c=L();
+ if(!row){box.hidden=true;box.innerHTML="";return}
+ const fields=[[c.holder,row.holder_name],[c.phone,row.phone_number],[c.ref,row.reference_number],[c.bank,row.bank_name],[c.iban,row.iban],[c.swift,row.swift_bic],[c.notes,row.instructions]].filter(x=>x[1]);
+ box.innerHTML="<strong>"+c.details+"</strong><div class='zinrom-payment-detail-grid'>"+fields.map(x=>"<div><small>"+safe(x[0])+"</small><b>"+safe(x[1])+"</b></div>").join("")+"</div>";
+ box.hidden=false;
+}
+async function loadAdmin(){
+ if(window.bellaIsAdmin!==true)throw new Error("Acceso reservado al administrador.");
+ const r=await bellaDataRequest("/payment_settings?select=*&order=method.asc",{auth:true});
+ adminRows=Array.isArray(r)?r:[];return adminRows;
+}
+function field(method,key,label,value,type){
+ return "<div><label for='zp_"+method+"_"+key+"'>"+label+"</label><input id='zp_"+method+"_"+key+"' type='"+(type||"text")+"' value='"+safe(value||"")+"' autocomplete='off'></div>";
+}
+function renderAdmin(){
+ const c=L(),by=Object.fromEntries(adminRows.map(x=>[x.method,x]));
+ const cards=Object.keys(defs).map(method=>{
+  const r=by[method]||{},bank=method==="bank_transfer";
+  let html="<section class='zinrom-payment-card'><h3>"+names[method]+"</h3><label class='zinrom-payment-enabled'><input id='zp_"+method+"_enabled' type='checkbox' "+(r.is_enabled?"checked":"")+"> "+c.enabled+"</label><form data-payment-form='"+method+"'>";
+  html+=field(method,"holder_name",c.holder,r.holder_name);
+  html+=bank?field(method,"bank_name",c.bank,r.bank_name):field(method,"phone_number",c.phone,r.phone_number,"tel");
+  html+=bank?field(method,"iban",c.iban,r.iban):field(method,"reference_number",c.ref,r.reference_number);
+  if(bank){html+=field(method,"swift_bic",c.swift,r.swift_bic);html+=field(method,"phone_number",c.phone,r.phone_number,"tel");html+=field(method,"reference_number",c.ref,r.reference_number)}
+  html+="<div><label for='zp_"+method+"_instructions'>"+c.notes+"</label><textarea id='zp_"+method+"_instructions'>"+safe(r.instructions)+"</textarea></div><button type='submit'>"+c.save+"</button><p class='zinrom-payment-status' id='zp_"+method+"_status' role='status'></p></form></section>";
+  return html;
+ }).join("");
+ return "<style id='zinrom-payment-admin-style'>.zinrom-payment-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:16px 0}.zinrom-payment-card{min-width:0;background:#fff;border:1px solid #d8e6e8;border-radius:14px;padding:16px}.zinrom-payment-card h3{margin:0 0 12px;color:#183b56}.zinrom-payment-card label{display:block;font-size:12px;font-weight:700;color:#355568;margin:6px 0}.zinrom-payment-card input,.zinrom-payment-card textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #cbdde3;border-radius:8px;padding:10px;background:#fff;color:#183b56;font:inherit}.zinrom-payment-card textarea{min-height:75px}.zinrom-payment-enabled{display:flex!important;align-items:center;gap:8px}.zinrom-payment-enabled input{width:auto}.zinrom-payment-card button{width:100%;min-height:42px;border:0;border-radius:9px;background:linear-gradient(125deg,#183b56,#245b70 58%,#287d82);color:#fff;font-weight:700}.zinrom-payment-status{min-height:18px;color:#287d82;font-size:12px}.zinrom-checkout-payment-details{margin:8px 0 12px;padding:13px;border:1px solid #c9e0df;border-radius:10px;background:#f2f8f7;color:#183b56}.zinrom-checkout-payment-details[hidden]{display:none}.zinrom-payment-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:9px}.zinrom-payment-detail-grid div{min-width:0;padding:8px;background:#fff;border-radius:8px;overflow-wrap:anywhere}.zinrom-payment-detail-grid small,.zinrom-payment-detail-grid b{display:block}.zinrom-payment-detail-grid small{color:#607783;margin-bottom:4px}@media(max-width:700px){.zinrom-payment-card{padding:13px}.zinrom-payment-detail-grid{grid-template-columns:1fr 1fr}}</style><h3>"+c.title+"</h3><p class='admin-note'>"+c.desc+"</p><p class='admin-note'>"+(window.lang==="en"?"Customers only see methods that are enabled and fully configured.":window.lang==="fr"?"Les clients ne voient que les modes activés et entièrement configurés.":window.lang==="ar"?"لا تظهر للعملاء إلا الطرق المفعّلة والمكتملة البيانات.":"Los clientes solo verán métodos activados y con los datos completos.")+"</p><div class='zinrom-payment-methods'>"+cards+"</div>";
+}
+async function saveMethod(event,method){
+ event.preventDefault();if(window.bellaIsAdmin!==true||!defs[method])return;
+ const c=L(),get=k=>document.getElementById("zp_"+method+"_"+k),val=k=>(get(k)?.value||"").trim();
+ const row={holder_name:val("holder_name"),phone_number:val("phone_number"),reference_number:val("reference_number"),bank_name:val("bank_name"),iban:val("iban").replace(/\s+/g,"").toUpperCase(),swift_bic:val("swift_bic").replace(/\s+/g,"").toUpperCase(),instructions:val("instructions"),is_enabled:!!get("enabled")?.checked};
+ const status=document.getElementById("zp_"+method+"_status");
+ if(row.is_enabled&&defs[method].required.some(k=>!row[k])){status.textContent=c.required;return}
+ status.textContent=window.lang==="en"?"Saving…":window.lang==="fr"?"Enregistrement…":window.lang==="ar"?"جارٍ الحفظ…":"Guardando…";
+ try{
+  const result=await bellaDataRequest("/payment_settings?method=eq."+encodeURIComponent(method),{method:"PATCH",auth:true,headers:{Prefer:"return=representation"},body:{...row,updated_at:new Date().toISOString()}});
+  if(!Array.isArray(result)||!result.length)throw new Error("No se confirmó el guardado.");
+  status.textContent=c.saved;await loadPublic();
+ }catch(e){status.textContent=c.error+(e.message||String(e))}
+}
+const oldAdminTab=window.adminTab;
+window.adminTab=async function(tab,btn){
+ if(tab!=="payments")return oldAdminTab.apply(this,arguments);
+ if(window.bellaIsAdmin!==true)return;
+ const home=document.getElementById("adminHome"),section=document.getElementById("adminSection"),tabs=document.getElementById("adminTabs"),area=document.getElementById("adminContent");
+ if(home)home.hidden=true;if(section)section.hidden=false;if(tabs)tabs.hidden=true;
+ document.getElementById("adminSectionTitle").textContent=L().title;
+ document.getElementById("adminSectionDescription").textContent=L().desc;
+ document.querySelectorAll(".admin-tabs button").forEach(b=>b.classList.remove("active"));
+ try{await loadAdmin();area.innerHTML=renderAdmin();area.querySelectorAll("[data-payment-form]").forEach(form=>form.addEventListener("submit",e=>saveMethod(e,form.dataset.paymentForm)))}
+ catch(e){area.innerHTML="<p class='admin-note'>"+safe(e.message||String(e))+"</p>"}
+ document.getElementById("adminOverlay")?.scrollTo({top:0,behavior:"instant"});
+};
+function install(){
+ const driver=document.getElementById("adminCardDrivers")?.closest(".admin-module-card");
+ if(driver&&!document.getElementById("adminCardPayments")){
+  const b=document.createElement("button");b.type="button";b.className="admin-module-card";b.id="adminCardPayments";
+  b.innerHTML="<span class='admin-module-icon'>💳</span><strong>Datos de pago</strong><small>Cash Plus, Wafacash y transferencia bancaria</small><span class='admin-module-arrow'>→</span>";
+  b.addEventListener("click",()=>window.adminTab("payments"));driver.insertAdjacentElement("afterend",b);
+ }
+ const select=document.getElementById("checkoutPaymentMethod");
+ if(select&&!document.getElementById("zinromCheckoutPaymentDetails")){
+  const box=document.createElement("div");box.id="zinromCheckoutPaymentDetails";box.className="zinrom-checkout-payment-details";box.hidden=true;select.insertAdjacentElement("afterend",box);select.addEventListener("change",showDetails);
+ }
+ if(select)loadPublic();
+}
+const originalSubmit=window.submitCheckout;
+if(typeof originalSubmit==="function"){
+ window.submitCheckout=async function(event){
+  const method=document.getElementById("checkoutPaymentMethod")?.value||"cash_on_delivery";
+  if(method!=="cash_on_delivery"){
+   await loadPublic();
+   if(!publicRows.some(r=>r.method===method)){alert(L().missing);updateSelect();return}
+  }
+  return originalSubmit.apply(this,arguments);
+ };
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+window.zinromReloadPaymentSettings=loadPublic;
+})();
+</script>
+
 </body></html><style id="zinrom-independent-variant-visibility">.zinrom-variant-visibility{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;padding:13px;border:1px solid #e5dce1;border-radius:12px;background:#fbf8fa}.zinrom-variant-visibility label{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #dfd2d9;border-radius:9px;background:#fff;color:#493a42;font-size:13px;font-weight:650;cursor:pointer}.zinrom-variant-visibility input{width:18px;height:18px;accent-color:#987184}.zinrom-variant-visibility label span{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#f4eaf0;color:#765568;font-size:17px}@media(max-width:480px){.zinrom-variant-visibility{display:grid;grid-template-columns:1fr}.zinrom-variant-visibility label{min-width:0}}</style>
 <style id="zinrom-variant-selector-ui">
 .p-variant-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(80px,.7fr) 48px 82px auto auto;gap:8px;align-items:center;margin:9px 0;padding:10px;border:1px solid #e6dfe1;border-radius:12px;background:#fff}
