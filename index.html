@@ -1086,7 +1086,7 @@ body.rtl .zinrom-admin-search-result-head,body.rtl .zinrom-admin-search-order,bo
 <style id="zinrom-main-header-brand-layout">
 header nav{position:relative}
 header nav .brand-menu-stack{
-  order:3!important;margin-left:auto!important;margin-right:0!important;
+  order:3!important;position:static!important;margin-left:auto!important;margin-right:0!important;
   align-items:center!important;justify-content:flex-start!important;
   gap:2px!important;transform:translateY(-5px)!important;
 }
@@ -1095,8 +1095,9 @@ header nav .brand-menu-stack .header-mark{
 }
 header nav .brand-menu-stack .menu-toggle{
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  position:absolute!important;left:12px!important;top:8px!important;
   width:65px!important;height:48px!important;min-width:65px!important;
-  padding:0!important;margin-top:-2px!important;box-sizing:border-box!important;
+  padding:0!important;margin:0!important;box-sizing:border-box!important;
   font-size:27px!important;line-height:1!important;border-radius:9px!important;
 }
 header nav .brand-menu-stack .zinrom-header-language{
@@ -1114,7 +1115,7 @@ header nav .brand-menu-stack #headerLanguage{
   header nav{padding:7px 12px!important;gap:8px!important}
   header nav .brand-menu-stack{transform:translateY(-4px)!important}
   header nav .brand-menu-stack .header-mark{width:64px!important;height:64px!important}
-  header nav .brand-menu-stack .menu-toggle{width:65px!important;height:48px!important}
+  header nav .brand-menu-stack .menu-toggle{left:12px!important;top:7px!important;width:65px!important;height:48px!important}
   header nav .navlinks{margin-right:auto!important}
 }
 </style>
