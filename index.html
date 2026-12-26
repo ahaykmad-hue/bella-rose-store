@@ -2136,6 +2136,7 @@ function showBellaWelcome(user) {
     card.style.cssText = "position:relative;box-sizing:border-box;width:min(440px,100%);padding:42px 28px 34px;border:1px solid #dce8ec;border-radius:22px;background:linear-gradient(145deg,#ffffff,#f3f8fa);color:#183b56;text-align:center;box-shadow:0 22px 70px rgba(24,59,86,.20);transform:scale(.94);opacity:0;transition:transform 3.2s cubic-bezier(.2,.75,.25,1),opacity 2.2s ease;";
     const close = document.createElement("button");
     close.type = "button";
+    close.id = "bellaWelcomeClose";
     close.setAttribute("aria-label","Fermer");
     close.textContent = "×";
     close.style.cssText = "position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#eef5f6;color:#183b56;font:300 28px/1 Arial,sans-serif;cursor:pointer;";
@@ -2145,7 +2146,8 @@ function showBellaWelcome(user) {
     line.textContent = "✦  ZENROM  ✦";
     line.style.cssText = "margin-bottom:18px;color:#287d82;font:600 12px/1.4 Georgia,serif;letter-spacing:4px;";
     const heading = document.createElement("div");
-    heading.textContent = "Bienvenue chez ZENROM";
+    heading.id = "bellaWelcomeHeading";
+    heading.textContent = "Bienvenue chez ZINROM";
     heading.style.cssText = "font:600 clamp(23px,5vw,30px)/1.25 Georgia,'Times New Roman',serif;letter-spacing:.2px;color:#183b56;";
     const sub = document.createElement("div");
     sub.id = "bellaWelcomeSub";
@@ -2157,9 +2159,22 @@ function showBellaWelcome(user) {
     toast.appendChild(card);
     document.body.appendChild(toast);
   }
+  const welcomeLang = (document.documentElement.lang || window.lang || "es").toLowerCase().slice(0,2);
+  const welcomeCopy = {
+    es:{title:"Te damos la bienvenida a ZINROM",message:name ? "Nos alegra tenerte aquí, " + name + "." : "Nos alegra tenerte aquí.",close:"Cerrar"},
+    fr:{title:"Bienvenue chez ZINROM",message:name ? "Nous sommes ravis de vous accueillir, " + name + "." : "Nous sommes ravis de vous accueillir.",close:"Fermer"},
+    en:{title:"Welcome to ZINROM",message:name ? "We're delighted to have you here, " + name + "." : "We're delighted to have you here.",close:"Close"},
+    ar:{title:"مرحباً بك في ZINROM",message:name ? "يسعدنا وجودك معنا، " + name + "." : "يسعدنا وجودك معنا.",close:"إغلاق"}
+  };
+  const copy = welcomeCopy[welcomeLang] || welcomeCopy.es;
   const sub = document.getElementById("bellaWelcomeSub");
-  if (sub) sub.textContent = name ? `Nous sommes ravis de vous accueillir, ${name}.` : "Nous sommes ravis de vous accueillir.";
+  if (sub) sub.textContent = copy.message;
+  const heading = document.getElementById("bellaWelcomeHeading");
+  if (heading) heading.textContent = copy.title;
+  const closeButton = document.getElementById("bellaWelcomeClose");
+  if (closeButton) closeButton.setAttribute("aria-label",copy.close);
   const card = document.getElementById("bellaWelcomeCard");
+  if (card) card.dir = welcomeLang === "ar" ? "rtl" : "ltr";
   toast.style.display = "flex";
   toast.style.opacity = "0";
   if (card) { card.style.transition = "none"; card.style.transform = "scale(.94)"; card.style.opacity = "0"; }
