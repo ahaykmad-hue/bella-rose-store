@@ -1067,6 +1067,20 @@ body.rtl #adminOverlay .admin-top:after{right:auto;left:-42px}
 @media(max-width:700px){.zinrom-admin-global-search{padding:12px;margin-bottom:14px}.zinrom-admin-search-controls{grid-template-columns:minmax(0,1fr) 42px}.zinrom-admin-search-controls select{grid-column:1/-1}.zinrom-admin-search-controls input{grid-column:1}.zinrom-admin-search-controls button{grid-column:2;grid-row:2}.zinrom-admin-search-results{padding:9px}.zinrom-admin-search-order>div{align-items:flex-start;flex-direction:column;gap:3px}}
 body.rtl .zinrom-admin-search-result-head,body.rtl .zinrom-admin-search-order,body.rtl .zinrom-admin-search-order footer{direction:rtl}
 </style>
+
+<style id="zinrom-profile-back-arrow-visible">
+#accountOverlay .panel-heading .account-back{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;
+  padding:0!important;border:1px solid #183b56!important;border-radius:12px!important;
+  background:linear-gradient(135deg,#183b56 0%,#245b70 62%,#287d82 100%)!important;
+  color:#fff!important;font-family:Arial,sans-serif!important;font-size:34px!important;
+  font-weight:700!important;line-height:1!important;opacity:1!important;
+  box-shadow:0 3px 10px rgba(24,59,86,.22)!important;
+}
+#accountOverlay .panel-heading .account-back:hover{background:#183b56!important;color:#fff!important;transform:translateY(-1px)}
+#accountOverlay .panel-heading .account-back:focus-visible{outline:3px solid #287d82!important;outline-offset:3px!important}
+</style>
 </head>
 <body>
 <header><nav><div class="brand-menu-stack"><img class="zenorium-mark header-mark" src="zenorium-mark.svg" alt="ZENROM"><button class="icon-btn menu-toggle" type="button" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button></div><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"></div></nav><div class="zinrom-header-search"><div class="shop-search"><input id="productSearch" type="search" placeholder="Buscar productos…" onfocus="showCategoryFilters()" oninput="searchProducts(this.value)" aria-label="Buscar productos"><button type="button" onclick="showCategoryFilters();focusShopSearch()" aria-label="Buscar productos" title="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button></div><button type="button" class="zinrom-filter-toggle" id="zinromFilterToggle" onclick="toggleAdvancedFilters()">⚙ Filtros</button></div><div id="zinromAdvancedFilters" class="zinrom-advanced-filters" hidden><label><span id="zinromFilterCategoryLabel">Categoría</span><select id="zinromFilterCategory" onchange="applyAdvancedFilters()"><option value="all">Todas las categorías</option></select></label><label><span id="zinromMinPriceLabel">Precio mínimo (MAD)</span><input id="zinromMinPrice" type="number" min="0" step="0.01" oninput="applyAdvancedFilters()" placeholder="0"></label><label><span id="zinromMaxPriceLabel">Precio máximo (MAD)</span><input id="zinromMaxPrice" type="number" min="0" step="0.01" oninput="applyAdvancedFilters()" placeholder="Sin límite"></label><label><span id="zinromAvailabilityLabel">Disponibilidad</span><select id="zinromAvailability" onchange="applyAdvancedFilters()"><option value="all">Todos</option><option value="available">Disponibles</option><option value="unavailable">Agotados</option></select></label><label class="zinrom-offers-filter"><input id="zinromOffersOnly" type="checkbox" onchange="applyAdvancedFilters()"><span id="zinromOffersOnlyLabel">Solo ofertas</span></label><button type="button" class="admin-action" id="zinromClearFilters" onclick="clearAdvancedFilters()">Limpiar filtros</button></div></header>
