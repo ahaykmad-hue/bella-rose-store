@@ -2903,7 +2903,7 @@ const names={cash_plus:"Cash Plus",wafacash:"Wafacash",bank_transfer:"Transferen
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let publicRows=[],adminRows=[];
 async function loadPublic(){
- try{const r=await bellaDataRequest("/payment_settings?select=method,holder_name,phone_number,reference_number,bank_name,iban,swift_bic,instructions,is_enabled&is_enabled=eq.true",{auth:false});publicRows=Array.isArray(r)?r.filter(x=>defs[x.method]&&x.is_enabled):[]}
+ try{const r=await bellaDataRequest("/payment_settings?select=method,holder_name,phone_number,reference_number,bank_name,iban,swift_bic,instructions,is_enabled,is_visible&is_enabled=eq.true&is_visible=eq.true",{auth:false});publicRows=Array.isArray(r)?r.filter(x=>defs[x.method]&&x.is_enabled):[]}
  catch(e){console.warn("Payment settings unavailable",e);publicRows=[]}
  updateSelect();
 }
@@ -2934,7 +2934,7 @@ function renderAdmin(){
  const c=L(),by=Object.fromEntries(adminRows.map(x=>[x.method,x]));
  const cards=Object.keys(defs).map(method=>{
   const r=by[method]||{},bank=method==="bank_transfer";
-  let html="<section class='zinrom-payment-card'><h3>"+names[method]+"</h3><label class='zinrom-payment-enabled'><input id='zp_"+method+"_enabled' type='checkbox' "+(r.is_enabled?"checked":"")+"> "+c.enabled+"</label><form data-payment-form='"+method+"'>";
+  let html="<section class='zinrom-payment-card'><h3>"+names[method]+"</h3><label class='zinrom-payment-enabled'><input id='zp_"+method+"_enabled' type='checkbox' "+(r.is_enabled?"checked":"")+"> "+c.enabled+"</label><label class='zinrom-payment-enabled'><input id='zp_"+method+"_visible' type='checkbox' "+(r.is_visible!==false?"checked":"")+"> "+(window.lang==="en"?"Show to customers":window.lang==="fr"?"Afficher aux clients":window.lang==="ar"?"إظهار للعملاء":"Mostrar a los clientes")+"</label><form data-payment-form='"+method+"'>";
   html+=field(method,"holder_name",c.holder,r.holder_name);
   html+=bank?field(method,"bank_name",c.bank,r.bank_name):field(method,"phone_number",c.phone,r.phone_number,"tel");
   html+=bank?field(method,"iban",c.iban,r.iban):field(method,"reference_number",c.ref,r.reference_number);
@@ -2947,7 +2947,7 @@ function renderAdmin(){
 async function saveMethod(event,method){
  event.preventDefault();if(window.bellaIsAdmin!==true||!defs[method])return;
  const c=L(),get=k=>document.getElementById("zp_"+method+"_"+k),val=k=>(get(k)?.value||"").trim();
- const row={holder_name:val("holder_name"),phone_number:val("phone_number"),reference_number:val("reference_number"),bank_name:val("bank_name"),iban:val("iban").replace(/\s+/g,"").toUpperCase(),swift_bic:val("swift_bic").replace(/\s+/g,"").toUpperCase(),instructions:val("instructions"),is_enabled:!!get("enabled")?.checked};
+ const row={holder_name:val("holder_name"),phone_number:val("phone_number"),reference_number:val("reference_number"),bank_name:val("bank_name"),iban:val("iban").replace(/\s+/g,"").toUpperCase(),swift_bic:val("swift_bic").replace(/\s+/g,"").toUpperCase(),instructions:val("instructions"),is_enabled:!!get("enabled")?.checked,is_visible:!!get("visible")?.checked};
  const status=document.getElementById("zp_"+method+"_status");
  if(row.is_enabled&&defs[method].required.some(k=>!row[k])){status.textContent=c.required;return}
  status.textContent=window.lang==="en"?"Saving…":window.lang==="fr"?"Enregistrement…":window.lang==="ar"?"جارٍ الحفظ…":"Guardando…";
