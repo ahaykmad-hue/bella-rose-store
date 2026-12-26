@@ -1517,7 +1517,7 @@ async function submitPasswordResetRequest(){
 }
 function renderPasswordResetOtp(){
  const root=document.getElementById("accountContent");if(!root)return;
- root.innerHTML=`<div class="password-reset-view"><p>${passwordResetText("sent")}</p><form class="bella-auth-form" onsubmit="event.preventDefault();submitPasswordResetOtp()"><label for="passwordResetOtp">${passwordResetText("code")}</label><input id="passwordResetOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="••••••" required><button class="account-primary" type="submit">${passwordResetText("verify")}</button><div id="passwordResetOtpFeedback" class="auth-feedback" role="status" aria-live="polite"></div></form><button class="forgot-password-link" type="button" onclick="resendPasswordResetOtp()">${passwordResetText("resend")}</button><button class="forgot-password-link" type="button" onclick="showPasswordReset()">${passwordResetText("back")}</button></div>`;
+ root.innerHTML=`<div class="password-reset-view"><p>${passwordResetText("sent")}</p><form class="bella-auth-form" onsubmit="event.preventDefault();submitPasswordResetOtp()"><label for="passwordResetOtp">${passwordResetText("code")}</label><input id="passwordResetOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="••••••" oninput="if(this.value.length===6)submitPasswordResetOtp()" required><button class="account-primary" type="submit" style="display:none" aria-hidden="true" tabindex="-1">${passwordResetText("verify")}</button><div id="passwordResetOtpFeedback" class="auth-feedback" role="status" aria-live="polite"></div></form><button class="forgot-password-link" type="button" onclick="resendPasswordResetOtp()">${passwordResetText("resend")}</button><button class="forgot-password-link" type="button" onclick="showPasswordReset()">${passwordResetText("back")}</button></div>`;
 }
 async function resendPasswordResetOtp(){
  const email=window.bellaPasswordResetEmail;if(!email){showPasswordReset();return;}const bs=document.querySelectorAll("#accountContent .forgot-password-link");bs.forEach(b=>b.disabled=true);
@@ -1528,10 +1528,10 @@ async function resendPasswordResetOtp(){
 async function submitPasswordResetOtp(){
  const email=window.bellaPasswordResetEmail,otp=(document.getElementById("passwordResetOtp")?.value||"").replace(/\D/g,""),feedback=document.getElementById("passwordResetOtpFeedback"),button=document.querySelector("#accountContent form button[type=submit]");
  const say=(v,k="")=>{if(feedback){feedback.textContent=v;feedback.className="auth-feedback"+(k?" "+k:"");}};
- if(!email){showPasswordReset();return;}if(!/^\d{6}$/.test(otp)){say(passwordResetText("invalid"),"error");return;}if(button){button.disabled=true;button.textContent=passwordResetText("checking");}
+ if(!email){showPasswordReset();return;}if(button?.disabled)return;if(!/^\d{6}$/.test(otp)){say(passwordResetText("invalid"),"error");return;}if(button){button.disabled=true;}
  try{const r=await window.bellaAuthClient.emailOtp.checkVerificationOtp({email,otp,type:"forget-password"});if(r?.error||r?.data?.success===false)throw new Error("invalid");window.bellaPasswordResetOtp=otp;renderPasswordResetNewPassword();}
  catch(e){say(passwordResetText("invalid"),"error");}
- finally{if(button&&button.isConnected){button.disabled=false;button.textContent=passwordResetText("verify");}}
+ finally{if(button&&button.isConnected){button.disabled=false;}}
 }
 function renderPasswordResetNewPassword(){
  const root=document.getElementById("accountContent");if(!root)return;
@@ -1542,7 +1542,7 @@ async function submitPasswordResetNewPassword(){
  const say=(v,k="")=>{if(feedback){feedback.textContent=v;feedback.className="auth-feedback"+(k?" "+k:"");}};
  if(password.length<8){say(lang==="fr"?"Le mot de passe doit contenir au moins 8 caractères.":lang==="ar"?"يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.":lang==="en"?"The password must contain at least 8 characters.":"La contraseña debe tener al menos 8 caracteres.","error");return;}
  if(password!==confirm){say(passwordResetText("mismatch"),"error");return;}if(!email||!otp){say(passwordResetText("invalid"),"error");return;}if(button){button.disabled=true;button.textContent=passwordResetText("saving");}
- try{const r=await window.bellaAuthClient.emailOtp.resetPassword({email,otp,password});if(r?.error)throw r.error;window.bellaPasswordResetEmail=null;window.bellaPasswordResetOtp=null;say(passwordResetText("success"),"success");const form=document.querySelector("#accountContent form");if(form){const b=document.createElement("button");b.type="button";b.className="account-primary";b.textContent=lang==="fr"?"Se connecter":lang==="ar"?"تسجيل الدخول":lang==="en"?"Sign in":"Iniciar sesión";b.onclick=()=>setBellaAuthMode("login");form.appendChild(b);}}
+ try{const r=await window.bellaAuthClient.emailOtp.resetPassword({email,otp,password});if(r?.error)throw r.error;window.bellaPasswordResetEmail=null;window.bellaPasswordResetOtp=null;setBellaAuthMode("login");const loginFeedback=document.getElementById("authFeedback");if(loginFeedback){loginFeedback.textContent=passwordResetText("success");loginFeedback.className="auth-feedback success";}}
  catch(e){say(passwordResetText("invalid"),"error");}
  finally{if(button&&button.isConnected){button.disabled=false;button.textContent=passwordResetText("save");}}
 }
