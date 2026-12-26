@@ -1478,50 +1478,73 @@ async function submitCustomerEmail(){
  }
 }
 function passwordResetText(key){
- const words={
-  email:{es:"Tu correo electrónico",fr:"Votre adresse e-mail",ar:"بريدك الإلكتروني"},
-  send:{es:"Enviar enlace de recuperación",fr:"Envoyer le lien de récupération",ar:"إرسال رابط استعادة كلمة المرور"},
-  back:{es:"Volver a iniciar sesión",fr:"Retour à la connexion",ar:"العودة إلى تسجيل الدخول"},
-  sent:{es:"Si existe una cuenta verificada con ese correo, recibirás un mensaje con el enlace para cambiar tu contraseña. Revisa también la carpeta de spam.",fr:"Si un compte vérifié existe avec cette adresse, vous recevrez un e-mail contenant le lien pour modifier votre mot de passe. Vérifiez également les courriers indésirables.",ar:"إذا كان هناك حساب موثّق بهذا البريد، فستتلقى رسالة تحتوي على رابط لتغيير كلمة المرور. تحقق أيضاً من البريد غير المرغوب فيه."},
-  newPassword:{es:"Nueva contraseña",fr:"Nouveau mot de passe",ar:"كلمة المرور الجديدة"},
-  confirm:{es:"Confirmar contraseña",fr:"Confirmer le mot de passe",ar:"تأكيد كلمة المرور"},
-  save:{es:"Guardar nueva contraseña",fr:"Enregistrer le nouveau mot de passe",ar:"حفظ كلمة المرور الجديدة"},
-  mismatch:{es:"Las contraseñas no coinciden.",fr:"Les mots de passe ne correspondent pas.",ar:"كلمتا المرور غير متطابقتين."},
-  invalid:{es:"El enlace no es válido o ha caducado. Solicita uno nuevo.",fr:"Le lien est invalide ou expiré. Demandez-en un nouveau.",ar:"الرابط غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً."},
-  success:{es:"Tu contraseña se ha actualizado. Ya puedes iniciar sesión.",fr:"Votre mot de passe a été mis à jour. Vous pouvez vous connecter.",ar:"تم تحديث كلمة المرور. يمكنك الآن تسجيل الدخول."}
+ const w={
+ email:{es:"Tu correo electrónico",fr:"Votre adresse e-mail",en:"Your email address",ar:"بريدك الإلكتروني"},
+ send:{es:"Enviar código de recuperación",fr:"Envoyer le code de récupération",en:"Send recovery code",ar:"إرسال رمز الاستعادة"},
+ back:{es:"Volver a iniciar sesión",fr:"Retour à la connexion",en:"Back to sign in",ar:"العودة إلى تسجيل الدخول"},
+ sent:{es:"Si existe una cuenta asociada a ese correo, recibirás un código de seis dígitos. Revisa también la carpeta de spam.",fr:"Si un compte est associé à cette adresse, vous recevrez un code à six chiffres. Vérifiez également les courriers indésirables.",en:"If an account is associated with this email, you’ll receive a six-digit code. Check your spam folder too.",ar:"إذا كان هناك حساب مرتبط بهذا البريد، فستتلقى رمزاً مكوناً من ستة أرقام. تحقق أيضاً من البريد غير المرغوب فيه."},
+ code:{es:"Código de seis dígitos",fr:"Code à six chiffres",en:"Six-digit code",ar:"رمز مكوّن من ستة أرقام"},
+ verify:{es:"Verificar código",fr:"Vérifier le code",en:"Verify code",ar:"تحقق من الرمز"},
+ resend:{es:"Reenviar código",fr:"Renvoyer le code",en:"Resend code",ar:"إعادة إرسال الرمز"},
+ codeSuccess:{es:"Código verificado correctamente. Ya puedes crear tu nueva contraseña.",fr:"Code vérifié avec succès. Vous pouvez maintenant créer votre nouveau mot de passe.",en:"Code verified successfully. You can now create your new password.",ar:"تم التحقق من الرمز بنجاح. يمكنك الآن إنشاء كلمة مرور جديدة."},
+ newPassword:{es:"Nueva contraseña",fr:"Nouveau mot de passe",en:"New password",ar:"كلمة المرور الجديدة"},
+ confirm:{es:"Confirmar contraseña",fr:"Confirmer le mot de passe",en:"Confirm password",ar:"تأكيد كلمة المرور"},
+ save:{es:"Guardar nueva contraseña",fr:"Enregistrer le nouveau mot de passe",en:"Save new password",ar:"حفظ كلمة المرور الجديدة"},
+ mismatch:{es:"Las contraseñas no coinciden.",fr:"Les mots de passe ne correspondent pas.",en:"The passwords do not match.",ar:"كلمتا المرور غير متطابقتين."},
+ invalid:{es:"El código no es válido o ha caducado. Solicita uno nuevo.",fr:"Le code est invalide ou expiré. Demandez-en un nouveau.",en:"The code is invalid or has expired. Request a new one.",ar:"الرمز غير صالح أو انتهت صلاحيته. اطلب رمزاً جديداً."},
+ success:{es:"Tu contraseña se ha actualizado. Ya puedes iniciar sesión.",fr:"Votre mot de passe a été mis à jour. Vous pouvez vous connecter.",en:"Your password has been updated. You can now sign in.",ar:"تم تحديث كلمة المرور. يمكنك الآن تسجيل الدخول."},
+ sending:{es:"Enviando…",fr:"Envoi…",en:"Sending…",ar:"جارٍ الإرسال…"},
+ checking:{es:"Verificando…",fr:"Vérification…",en:"Verifying…",ar:"جارٍ التحقق…"},
+ saving:{es:"Guardando…",fr:"Enregistrement…",en:"Saving…",ar:"جارٍ الحفظ…"}
  };
- return (words[key]||{})[lang]||words[key]?.es||key;
+ return (w[key]||{})[lang]||w[key]?.es||key;
 }
 function showPasswordReset(){
  const root=document.getElementById("accountContent");if(!root)return;
- root.innerHTML=`<div class="password-reset-view">
-  <p>${lang==="fr"?"Saisissez l’adresse e-mail associée à votre compte.":lang==="ar"?"أدخل البريد الإلكتروني المرتبط بحسابك.":"Escribe el correo electrónico asociado a tu cuenta."}</p>
-  <form class="bella-auth-form" onsubmit="event.preventDefault();submitPasswordResetRequest()">
-   <label for="passwordResetEmail">${passwordResetText("email")}</label>
-   <input id="passwordResetEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
-   <button class="account-primary" type="submit">${passwordResetText("send")}</button>
-   <div id="passwordResetFeedback" class="auth-feedback" role="status" aria-live="polite"></div>
-  </form>
-  <button class="forgot-password-link" type="button" onclick="setBellaAuthMode('login')">${passwordResetText("back")}</button>
- </div>`;
+ window.bellaPasswordResetEmail=null;window.bellaPasswordResetOtp=null;
+ root.innerHTML=`<div class="password-reset-view"><p>${lang==="fr"?"Saisissez l’adresse e-mail associée à votre compte.":lang==="ar"?"أدخل البريد الإلكتروني المرتبط بحسابك.":lang==="en"?"Enter the email address associated with your account.":"Escribe el correo electrónico asociado a tu cuenta."}</p>
+ <form class="bella-auth-form" onsubmit="event.preventDefault();submitPasswordResetRequest()"><label for="passwordResetEmail">${passwordResetText("email")}</label><input id="passwordResetEmail" type="email" autocomplete="email" placeholder="name@example.com" required><button class="account-primary" type="submit">${passwordResetText("send")}</button><div id="passwordResetFeedback" class="auth-feedback" role="status" aria-live="polite"></div></form>
+ <button class="forgot-password-link" type="button" onclick="setBellaAuthMode('login')">${passwordResetText("back")}</button></div>`;
 }
 async function submitPasswordResetRequest(){
- const email=document.getElementById("passwordResetEmail")?.value.trim().toLowerCase()||"";
- const feedback=document.getElementById("passwordResetFeedback");
- const button=document.querySelector("#accountContent form button[type=submit]");
+ const email=document.getElementById("passwordResetEmail")?.value.trim().toLowerCase()||"",feedback=document.getElementById("passwordResetFeedback"),button=document.querySelector("#accountContent form button[type=submit]");
  const say=(v,k="")=>{if(feedback){feedback.textContent=v;feedback.className="auth-feedback"+(k?" "+k:"");}};
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){say(lang==="fr"?"Saisissez une adresse e-mail valide.":lang==="ar"?"أدخل بريداً إلكترونياً صالحاً.":"Introduce un correo electrónico válido.","error");return;}
- if(button){button.disabled=true;button.textContent=lang==="fr"?"Envoi…":lang==="ar"?"جارٍ الإرسال…":"Enviando…";}
- try{
-  if(!window.bellaAuthClient&&window.bellaAuthInit)await window.bellaAuthInit;
-  const auth=window.bellaAuthClient;
-  if(!auth?.requestPasswordReset)throw new Error("El servicio de recuperación no está disponible. Inténtalo de nuevo más tarde.");
-  const redirectTo=window.location.origin+window.location.pathname+"?resetPassword=1";
-  const result=await auth.requestPasswordReset({email,redirectTo});
-  if(result?.error)throw result.error;
-  say(passwordResetText("sent"),"success");
- }catch(error){say(error?.message||"No se pudo enviar el enlace. Inténtalo de nuevo.","error");}
- finally{if(button){button.disabled=false;button.textContent=passwordResetText("send");}}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say(lang==="fr"?"Saisissez une adresse e-mail valide.":lang==="ar"?"أدخل بريداً إلكترونياً صالحاً.":lang==="en"?"Enter a valid email address.":"Introduce un correo electrónico válido.","error");return;}
+ if(button){button.disabled=true;button.textContent=passwordResetText("sending");}
+ try{if(!window.bellaAuthClient&&window.bellaAuthInit)await window.bellaAuthInit;const r=await window.bellaAuthClient.forgetPassword.emailOtp({email});if(r?.error)throw r.error;window.bellaPasswordResetEmail=email;window.bellaPasswordResetOtp=null;renderPasswordResetOtp();}
+ catch(e){say(e?.message||passwordResetText("invalid"),"error");}
+ finally{if(button&&button.isConnected){button.disabled=false;button.textContent=passwordResetText("send");}}
+}
+function renderPasswordResetOtp(){
+ const root=document.getElementById("accountContent");if(!root)return;
+ root.innerHTML=`<div class="password-reset-view"><p>${passwordResetText("sent")}</p><form class="bella-auth-form" onsubmit="event.preventDefault();submitPasswordResetOtp()"><label for="passwordResetOtp">${passwordResetText("code")}</label><input id="passwordResetOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" minlength="6" placeholder="••••••" required><button class="account-primary" type="submit">${passwordResetText("verify")}</button><div id="passwordResetOtpFeedback" class="auth-feedback" role="status" aria-live="polite"></div></form><button class="forgot-password-link" type="button" onclick="resendPasswordResetOtp()">${passwordResetText("resend")}</button><button class="forgot-password-link" type="button" onclick="showPasswordReset()">${passwordResetText("back")}</button></div>`;
+}
+async function resendPasswordResetOtp(){
+ const email=window.bellaPasswordResetEmail;if(!email){showPasswordReset();return;}const bs=document.querySelectorAll("#accountContent .forgot-password-link");bs.forEach(b=>b.disabled=true);
+ try{const r=await window.bellaAuthClient.forgetPassword.emailOtp({email});if(r?.error)throw r.error;const f=document.getElementById("passwordResetOtpFeedback");if(f){f.textContent=passwordResetText("sent");f.className="auth-feedback success";}}
+ catch(e){const f=document.getElementById("passwordResetOtpFeedback");if(f){f.textContent=passwordResetText("invalid");f.className="auth-feedback error";}}
+ finally{bs.forEach(b=>b.disabled=false);}
+}
+async function submitPasswordResetOtp(){
+ const email=window.bellaPasswordResetEmail,otp=(document.getElementById("passwordResetOtp")?.value||"").replace(/\D/g,""),feedback=document.getElementById("passwordResetOtpFeedback"),button=document.querySelector("#accountContent form button[type=submit]");
+ const say=(v,k="")=>{if(feedback){feedback.textContent=v;feedback.className="auth-feedback"+(k?" "+k:"");}};
+ if(!email){showPasswordReset();return;}if(!/^\d{6}$/.test(otp)){say(passwordResetText("invalid"),"error");return;}if(button){button.disabled=true;button.textContent=passwordResetText("checking");}
+ try{const r=await window.bellaAuthClient.emailOtp.checkVerificationOtp({email,otp,type:"forget-password"});if(r?.error||r?.data?.success===false)throw new Error("invalid");window.bellaPasswordResetOtp=otp;renderPasswordResetNewPassword();}
+ catch(e){say(passwordResetText("invalid"),"error");}
+ finally{if(button&&button.isConnected){button.disabled=false;button.textContent=passwordResetText("verify");}}
+}
+function renderPasswordResetNewPassword(){
+ const root=document.getElementById("accountContent");if(!root)return;
+ root.innerHTML=`<div class="password-reset-view"><div class="auth-feedback success" role="status" aria-live="polite">${passwordResetText("codeSuccess")}</div><form class="bella-auth-form" onsubmit="event.preventDefault();submitPasswordResetNewPassword()"><label for="newAccountPassword">${passwordResetText("newPassword")}</label><div class="bella-password-wrap"><input id="newAccountPassword" type="password" minlength="8" autocomplete="new-password" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" onclick="toggleBellaPassword('newAccountPassword',this)">&#128065;</button></div><label for="confirmNewAccountPassword">${passwordResetText("confirm")}</label><div class="bella-password-wrap"><input id="confirmNewAccountPassword" type="password" minlength="8" autocomplete="new-password" required><button class="bella-password-toggle" type="button" aria-label="Mostrar contraseña" onclick="toggleBellaPassword('confirmNewAccountPassword',this)">&#128065;</button></div><button class="account-primary" type="submit">${passwordResetText("save")}</button><div id="newPasswordFeedback" class="auth-feedback" role="status" aria-live="polite"></div></form></div>`;
+}
+async function submitPasswordResetNewPassword(){
+ const email=window.bellaPasswordResetEmail,otp=window.bellaPasswordResetOtp,password=document.getElementById("newAccountPassword")?.value||"",confirm=document.getElementById("confirmNewAccountPassword")?.value||"",feedback=document.getElementById("newPasswordFeedback"),button=document.querySelector("#accountContent form button[type=submit]");
+ const say=(v,k="")=>{if(feedback){feedback.textContent=v;feedback.className="auth-feedback"+(k?" "+k:"");}};
+ if(password.length<8){say(lang==="fr"?"Le mot de passe doit contenir au moins 8 caractères.":lang==="ar"?"يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.":lang==="en"?"The password must contain at least 8 characters.":"La contraseña debe tener al menos 8 caracteres.","error");return;}
+ if(password!==confirm){say(passwordResetText("mismatch"),"error");return;}if(!email||!otp){say(passwordResetText("invalid"),"error");return;}if(button){button.disabled=true;button.textContent=passwordResetText("saving");}
+ try{const r=await window.bellaAuthClient.emailOtp.resetPassword({email,otp,password});if(r?.error)throw r.error;window.bellaPasswordResetEmail=null;window.bellaPasswordResetOtp=null;say(passwordResetText("success"),"success");const form=document.querySelector("#accountContent form");if(form){const b=document.createElement("button");b.type="button";b.className="account-primary";b.textContent=lang==="fr"?"Se connecter":lang==="ar"?"تسجيل الدخول":lang==="en"?"Sign in":"Iniciar sesión";b.onclick=()=>setBellaAuthMode("login");form.appendChild(b);}}
+ catch(e){say(passwordResetText("invalid"),"error");}
+ finally{if(button&&button.isConnected){button.disabled=false;button.textContent=passwordResetText("save");}}
 }
 function renderPasswordReset(token){
  const root=document.getElementById("accountContent");if(!root)return;
@@ -2222,7 +2245,12 @@ try {
     getSession:async()=>({data:await neonRequest("/get-session"),error:null}),
     signOut:async()=>({data:await neonRequest("/sign-out","POST",{}),error:null}),
     requestPasswordReset:async input=>({data:await neonRequest("/request-password-reset","POST",input),error:null}),
-    resetPassword:async input=>({data:await neonRequest("/reset-password","POST",input),error:null})
+    resetPassword:async input=>({data:await neonRequest("/reset-password","POST",input),error:null}),
+    forgetPassword:{emailOtp:async input=>({data:await neonRequest("/forget-password/email-otp","POST",input),error:null})},
+    emailOtp:{
+      checkVerificationOtp:async input=>({data:await neonRequest("/email-otp/check-verification-otp","POST",input),error:null}),
+      resetPassword:async input=>({data:await neonRequest("/email-otp/reset-password","POST",input),error:null})
+    }
   };
   window.bellaAuthClient = auth;
 } catch (loadError) {
