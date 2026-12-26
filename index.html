@@ -2967,7 +2967,7 @@ if(typeof originalSetLang==="function"){
  window.setLang=function(value){
   const result=originalSetLang.apply(this,arguments);
   const card=document.getElementById("adminCardPayments");
-  if(card){card.querySelector("strong").textContent=L().title;card.querySelector("small").textContent=window.lang==="en"?"Cash Plus, Wafacash and bank transfer":window.lang==="fr"?"Cash Plus, Wafacash et virement bancaire":window.lang==="ar"?"Cash Plus وWafacash والتحويل البنكي":"Cash Plus, Wafacash y transferencia bancaria"}
+  if(card){card.querySelector("strong").textContent=L().title;card.querySelector("small").textContent=window.lang==="en"?"Cash on delivery, Cash Plus, Wafacash and bank transfer":window.lang==="fr"?"Paiement à la livraison, Cash Plus, Wafacash et virement bancaire":window.lang==="ar"?"الدفع عند الاستلام وCash Plus وWafacash والتحويل البنكي":"Pago al recibir, Cash Plus, Wafacash y transferencia bancaria"}
   const select=document.getElementById("checkoutPaymentMethod");if(select){const current=select.value;updateSelect();if(publicRows.some(x=>x.method===current))select.value=current;showDetails()}
   if(window.adminTab&&document.getElementById("adminSectionTitle")?.textContent===langs.es.title||document.getElementById("adminSectionTitle")?.textContent===langs.fr.title||document.getElementById("adminSectionTitle")?.textContent===langs.en.title||document.getElementById("adminSectionTitle")?.textContent===langs.ar.title){document.getElementById("adminSectionTitle").textContent=L().title;document.getElementById("adminSectionDescription").textContent=L().desc}
   return result;
