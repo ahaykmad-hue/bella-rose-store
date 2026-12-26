@@ -1093,9 +1093,7 @@ body.rtl .zinrom-admin-search-result-head,body.rtl .zinrom-admin-search-order,bo
 <div class="admin-overlay" id="adminOverlay"><div class="admin-shell">
  <div class="admin-top"><div class="admin-brand-wrap"><img class="zenorium-mark admin-mark" src="zenorium-mark.svg" alt="ZENROM"></div><div class="admin-role-title"><small>ZINROM · ESPACIO DE TRABAJO</small><strong id="adminPanelRoleTitle">Panel administrativo</strong></div><div class="admin-nav-actions"><label class="admin-collaborator-language" id="adminCollaboratorLanguageControl" aria-label="Idioma"><select id="adminCollaboratorLanguage" aria-label="Idioma" onchange="setLang(this.value)"><option value="es">ES</option><option value="fr">FR</option><option value="ar">AR</option><option value="en">EN</option></select></label></div><button class="admin-nav-btn primary-nav" id="adminBackBtn" onclick="closeAdmin()">← <span id="adminBackText">Volver a la tienda</span></button><button class="admin-nav-btn logout-nav" id="adminLogoutBtn" onclick="customerLogout()">Cerrar sesión</button></div>
  <div class="admin-home" id="adminHome">
-n>
   <section class="zinrom-admin-global-search" aria-label="Buscar en la gestión">
-   <div class="zinrom-admin-search-heading"><span class="zinrom-admin-search-icon" aria-hidden="true">⌕</span><div><strong>Buscar en la gestión</strong><small>Encuentra rápidamente el historial de un cliente</small></div></div>
    <div class="zinrom-admin-search-controls">
     <select id="zinromAdminSearchFilter" aria-label="Tipo de búsqueda">
      <option value="email">Correo electrónico</option><option value="phone">Teléfono</option><option value="name">Nombre del cliente</option><option value="order">Número de pedido</option>
@@ -2689,4 +2687,10 @@ body.rtl .menu-panel .menu-category-list{
 .menu-panel .icon-btn,.menu-panel button{
  accent-color:#287d82;
 }
+</style>
+<style id="zinrom-admin-header-color-cards">
+#adminOverlay:not(.collaborator-mode) .admin-grid>.admin-stat,#adminOverlay:not(.collaborator-mode) .admin-dashboard-grid>.admin-module-card{background:linear-gradient(125deg,#183b56 0%,#245b70 58%,#287d82 100%)!important;border:1px solid #245b70!important;color:#fff!important;box-shadow:0 5px 16px rgba(24,59,86,.13)!important}
+#adminOverlay:not(.collaborator-mode) .admin-grid>.admin-stat small,#adminOverlay:not(.collaborator-mode) .admin-grid>.admin-stat strong,#adminOverlay:not(.collaborator-mode) .admin-dashboard-grid>.admin-module-card strong,#adminOverlay:not(.collaborator-mode) .admin-dashboard-grid>.admin-module-card small,#adminOverlay:not(.collaborator-mode) .admin-dashboard-grid>.admin-module-card .admin-module-arrow{color:#fff!important}
+#adminOverlay:not(.collaborator-mode) .admin-dashboard-grid>.admin-module-card .admin-module-icon{background:rgba(255,255,255,.16)!important;color:#fff!important}
+#adminOverlay:not(.collaborator-mode) .admin-dashboard-grid>.admin-module-card:hover{border-color:#a9d6d0!important;box-shadow:0 9px 22px rgba(24,59,86,.2)!important}
 </style>
