@@ -2548,7 +2548,7 @@ body.rtl #zinromSupportToggle{right:auto;left:85px}
 @media(max-width:700px){#zinromSupportPanel{top:64px;right:8px;max-height:calc(100dvh - 78px)}body.rtl #zinromSupportPanel{left:8px}}
 </style>
 <section id="zinromSupportPanel" aria-label="Atención al cliente" aria-live="polite">
- <div class="zs-head"><div><strong id="zsTitle">Asistente Zinrom</strong><small id="zsSubtitle">Respuestas rápidas · Gratis</small></div><button type="button" class="zs-close" onclick="zinromSupportToggle(false)" aria-label="Cerrar">×</button></div>
+ <div class="zs-head"><div><strong id="zsTitle">Asistente Zinrom</strong><small id="zsSubtitle" hidden></small></div><button type="button" class="zs-close" onclick="zinromSupportToggle(false)" aria-label="Cerrar">×</button></div>
  <div class="zs-body" id="zsMessages"><div class="zs-msg" id="zsWelcome">¡Hola! Escribe tu pregunta con tus propias palabras y haré lo posible por ayudarte.</div>
   <div class="zs-quick" id="zsQuick" hidden>
    <button type="button" onclick="zinromSupportAsk('orders')">Mis pedidos</button><button type="button" onclick="zinromSupportAsk('delivery')">Entrega</button><button type="button" onclick="zinromSupportAsk('payment')">Pagos</button><button type="button" onclick="zinromSupportAsk('returns')">Devoluciones</button><button type="button" onclick="zinromSupportAsk('account')">Mi cuenta</button><button type="button" onclick="zinromSupportAsk('products')">Productos</button>
