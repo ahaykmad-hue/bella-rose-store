@@ -2538,6 +2538,7 @@ body.rtl .zinrom-variant-picker{text-align:right;direction:rtl}
 #zinromSupportPanel .zs-msg{max-width:94%;padding:10px 12px;border-radius:12px;background:#e7f1f2;color:#183b56;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 #zinromSupportPanel .zs-msg.user{align-self:flex-end;background:#dcefe5}
 #zinromSupportPanel .zs-quick{display:grid;grid-template-columns:1fr 1fr;gap:7px}.zs-quick[hidden]{display:none!important}
+#zinromSupportPanel .zs-subquestions{display:grid;gap:7px}#zinromSupportPanel .zs-subquestions[hidden]{display:none!important}#zinromSupportPanel .zs-subquestions>div{display:grid;gap:7px}#zinromSupportPanel .zs-subquestions button{width:100%;text-align:start;white-space:normal;padding:9px 10px;border:1px solid #c9dce0;border-radius:9px;background:#fff;color:#245b70;font-size:12px;font-weight:600;cursor:pointer}#zinromSupportPanel .zs-subquestions .zs-faq-back{background:#e7f1f2;color:#183b56;font-weight:700}
 #zinromSupportPanel .zs-quick button,#zinromSupportPanel .zs-actions button{min-width:0;padding:9px 8px;border:1px solid #c9dce0;border-radius:9px;background:#fff;color:#245b70;font-size:12px;font-weight:650;cursor:pointer}
 #zinromSupportPanel .zs-actions{display:flex;gap:8px;flex-wrap:wrap}
 #zinromSupportPanel .zs-actions .zs-wa{background:#287d62;border-color:#287d62;color:#fff}#zinromSupportPanel .zs-actions [hidden]{display:none!important}
@@ -2551,9 +2552,9 @@ body.rtl #zinromSupportToggle{right:auto;left:85px}
 <section id="zinromSupportPanel" aria-label="Atención al cliente" aria-live="polite">
  <div class="zs-head"><div><strong id="zsTitle">Asistente Zinrom</strong><small id="zsSubtitle" hidden></small></div><button type="button" class="zs-close" onclick="zinromSupportToggle(false)" aria-label="Cerrar">×</button></div>
  <div class="zs-body" id="zsMessages"><div class="zs-msg" id="zsWelcome">¡Hola! Escribe tu pregunta con tus propias palabras y haré lo posible por ayudarte.</div>
-  <div class="zs-quick" id="zsQuick" hidden>
-   <button type="button" onclick="zinromSupportAsk('orders')">Mis pedidos</button><button type="button" onclick="zinromSupportAsk('delivery')">Entrega</button><button type="button" onclick="zinromSupportAsk('payment')">Pagos</button><button type="button" onclick="zinromSupportAsk('returns')">Devoluciones</button><button type="button" onclick="zinromSupportAsk('account')">Mi cuenta</button><button type="button" onclick="zinromSupportAsk('products')">Productos</button>
-  </div><div class="zs-actions"><button type="button" class="zs-wa" id="zsWhatsApp" onclick="zinromSupportWhatsApp()" hidden>Hablar con una persona por WhatsApp</button></div>
+  <div class="zs-quick" id="zsQuick">
+   <button type="button" onclick="zinromSupportShowQuestions('orders')">Mis pedidos</button><button type="button" onclick="zinromSupportShowQuestions('delivery')">Entrega</button><button type="button" onclick="zinromSupportShowQuestions('payment')">Pagos</button><button type="button" onclick="zinromSupportShowQuestions('returns')">Devoluciones</button><button type="button" onclick="zinromSupportShowQuestions('account')">Mi cuenta</button><button type="button" onclick="zinromSupportShowQuestions('products')">Productos</button>
+  </div><div id="zsSubquestions" class="zs-subquestions" hidden><button type="button" class="zs-faq-back" id="zsFaqBack" onclick="zinromSupportShowCategories()">← Volver a temas</button><div id="zsSubquestionList"></div></div><div class="zs-actions"><button type="button" class="zs-wa" id="zsWhatsApp" onclick="zinromSupportWhatsApp()" hidden>Hablar con una persona por WhatsApp</button></div>
  </div>
  <form class="zs-compose" onsubmit="zinromSupportSend(event)"><input id="zsInput" type="text" autocomplete="off" placeholder="Escribe tu pregunta…" aria-label="Escribe tu pregunta"><button type="submit" id="zsSend">Enviar</button></form>
 </section>
