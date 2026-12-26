@@ -2527,26 +2527,26 @@ body.rtl .zinrom-variant-picker{text-align:right;direction:rtl}
 #adminOverlay:not(.collaborator-mode) .admin-module-arrow{color:#287d82!important}
 </style>
 <style id="zinrom-free-support-assistant">
-#zinromSupportPanel{position:fixed;top:68px;right:12px;width:min(360px,calc(100vw - 24px));max-height:min(570px,calc(100dvh - 90px));display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #c9dce0;border-radius:17px;box-shadow:0 14px 42px rgba(24,59,86,.2);z-index:10020;color:#183b56}
+#zinromSupportPanel{position:fixed;top:68px;right:12px;width:min(360px,calc(100vw - 24px));height:min(570px,calc(100dvh - 90px));max-height:min(570px,calc(100dvh - 90px));display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #c9dce0;border-radius:17px;box-shadow:0 14px 42px rgba(24,59,86,.2);z-index:10020;color:#183b56}
 #zinromSupportPanel.open{display:flex}
-#zinromSupportPanel .zs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;background:linear-gradient(120deg,#183b56,#245b70 58%,#287d82);color:#fff}
+#zinromSupportPanel .zs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;background:linear-gradient(120deg,#183b56,#245b70 58%,#287d82);color:#fff}flex:0 0 auto;
 #zinromSupportPanel .zs-head strong{font-size:15px}
 #zinromSupportPanel .zs-head small{display:block;margin-top:3px;color:#e3f1f0;font-size:11px}
 #zinromSupportPanel .zs-head small[hidden]{display:none!important}
 #zinromSupportPanel .zs-close{width:32px;height:32px;border:1px solid #ffffff70;border-radius:8px;background:#ffffff18;color:#fff;font-size:22px;cursor:pointer}
-#zinromSupportPanel .zs-body{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;background:#f6faf9}
+#zinromSupportPanel .zs-body{flex:1 1 0%;min-height:0;padding:14px;overscroll-behavior:contain;overflow:auto;display:flex;flex-direction:column;gap:10px;background:#f6faf9}
 #zinromSupportPanel .zs-msg{max-width:94%;padding:10px 12px;border-radius:12px;background:#e7f1f2;color:#183b56;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 #zinromSupportPanel .zs-msg.user{align-self:flex-end;background:#dcefe5}
 #zinromSupportPanel .zs-quick{display:grid;grid-template-columns:1fr 1fr;gap:7px}.zs-quick[hidden]{display:none!important}
 #zinromSupportPanel .zs-quick button,#zinromSupportPanel .zs-actions button{min-width:0;padding:9px 8px;border:1px solid #c9dce0;border-radius:9px;background:#fff;color:#245b70;font-size:12px;font-weight:650;cursor:pointer}
 #zinromSupportPanel .zs-actions{display:flex;gap:8px;flex-wrap:wrap}
 #zinromSupportPanel .zs-actions .zs-wa{background:#287d62;border-color:#287d62;color:#fff}#zinromSupportPanel .zs-actions [hidden]{display:none!important}
-#zinromSupportPanel .zs-compose{display:flex;gap:7px;padding:10px;border-top:1px solid #e0e9e8;background:#fff}
+#zinromSupportPanel .zs-compose{display:flex;gap:7px;padding:10px;border-top:1px solid #e0e9e8;background:#fff}flex:0 0 auto;
 #zinromSupportPanel .zs-compose input{flex:1;min-width:0;padding:10px;border:1px solid #d4e1e1;border-radius:9px;color:#183b56;font-size:13px}
 #zinromSupportPanel .zs-compose button{padding:0 13px;border:0;border-radius:9px;background:#245b70;color:#fff;font-weight:700}
 body.rtl #zinromSupportPanel{right:auto;left:12px;direction:rtl;text-align:right}
 body.rtl #zinromSupportToggle{right:auto;left:85px}
-@media(max-width:700px){#zinromSupportPanel{top:64px;right:8px;max-height:calc(100dvh - 78px)}body.rtl #zinromSupportPanel{left:8px}}
+@media(max-width:700px){#zinromSupportPanel{top:64px;right:8px;height:min(570px,calc(100dvh - 140px));max-height:min(570px,calc(100dvh - 140px))}body.rtl #zinromSupportPanel{left:8px}}
 </style>
 <section id="zinromSupportPanel" aria-label="Atención al cliente" aria-live="polite">
  <div class="zs-head"><div><strong id="zsTitle">Asistente Zinrom</strong><small id="zsSubtitle" hidden></small></div><button type="button" class="zs-close" onclick="zinromSupportToggle(false)" aria-label="Cerrar">×</button></div>
