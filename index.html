@@ -1344,31 +1344,25 @@ async function openCustomerSection(section){toggleMenu();await openAccount();if(
 function showPromotions(){toggleMenu();const section=document.getElementById('promotions');section.classList.add('promo-open');history.replaceState(null,'','#promotions');section.scrollIntoView({behavior:'smooth',block:'start'});renderPromotions()}
 function showCategoryFilters(){const shop=document.getElementById('shop');if(shop)shop.classList.add('shop-filters-open')}function focusShopSearch(){const el=document.getElementById('productSearch');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus(),250)}}
 let accountReturnScrollY=0;
-async function openAccount(){
+function openAccount(){
   const overlay=document.getElementById('accountOverlay');
   if(!overlay) return;
   if(!overlay.classList.contains('open')) accountReturnScrollY=window.scrollY||window.pageYOffset||0;
   overlay.classList.add('open');
-  if(currentCustomerEmail){
-    const root=document.getElementById('accountContent');
-    if(root) root.innerHTML='<div class="auth-feedback" role="status">Verificando tu cuenta…</div>';
-  } else {
-    renderAccount();
-  }
-  try {
-    if(window.bellaAuthReady) await Promise.race([
-      window.bellaAuthReady,
-      new Promise(resolve=>setTimeout(resolve,8000))
-    ]);
-  } catch(error) {
-    console.warn("ZENROM: no se pudo restaurar la sesión al abrir el perfil:",error);
-  }
-  if(currentCustomerEmail && (window.bellaIsAdmin===true || window.bellaIsCollaborator===true)){
-    closeAccount();
-    openAdmin();
-    return;
-  }
+  // Mostrar la pantalla al instante; la restauración de sesión continúa en segundo plano.
   renderAccount();
+  const pending=window.bellaAuthReady;
+  if(pending&&typeof pending.then==="function"){
+    pending.then(()=>{
+      if(!overlay.classList.contains('open')) return;
+      if(currentCustomerEmail&&(window.bellaIsAdmin===true||window.bellaIsCollaborator===true)){
+        closeAccount();
+        openAdmin();
+        return;
+      }
+      renderAccount();
+    }).catch(error=>console.warn("ZENROM: no se pudo restaurar la sesión en segundo plano:",error));
+  }
 }
 function closeAccount(){const overlay=document.getElementById('accountOverlay');if(!overlay)return;overlay.classList.remove('open');window.scrollTo(0,accountReturnScrollY);requestAnimationFrame(()=>window.scrollTo(0,accountReturnScrollY))}
 async function submitCustomerEmail(){
