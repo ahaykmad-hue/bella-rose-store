@@ -1604,7 +1604,6 @@ function renderAccount(detail=''){accountCurrentDetail='home';accountDetailStack
 
  <div class="account-sections">
  <details class="account-section" id="accountPanelBalance" hidden><summary><span>◉ ${lang==='fr'?'Détails du solde':lang==='ar'?'تفاصيل الرصيد':lang==='en'?'Balance details':'Detalles del saldo'}</span><span class="account-section-count">MAD</span></summary><div id="accountDetail-balance" class="account-detail"></div></details>
- <details class="account-section" id="accountPanelProfile"><summary><span>♙ ${ct('profile')}</span><span class="account-section-count">${escapeText(currentCustomerName||currentCustomerEmail)}</span></summary><div id="accountDetail-profile" class="account-detail"></div></details>
  <details class="account-section" id="accountPanelOrders"><summary><span>▤ ${ct('orders')}</span><span class="account-section-count">${orders.length}</span></summary><div id="accountDetail-orders" class="account-detail"></div></details>
  <details class="account-section" id="accountPanelFavorites"><summary><span>♡ ${ct('favorites')}</span><span class="account-section-count">${favs.length}</span></summary><div id="accountDetail-favorites" class="account-detail"></div></details>
  <details class="account-section" id="accountPanelHelp"><summary><span>♡ ${ct('help')}</span></summary><div id="accountDetail-help" class="account-detail"></div></details>
