@@ -2955,9 +2955,7 @@ async function saveMethod(event,method){
  event.preventDefault();if(window.bellaIsAdmin!==true||!defs[method])return;
  const c=L(),get=k=>document.getElementById("zp_"+method+"_"+k),val=k=>(get(k)?.value||"").trim();
  const row={holder_name:val("holder_name"),phone_number:val("phone_number"),reference_number:val("reference_number"),bank_name:val("bank_name"),iban:val("iban").replace(/\s+/g,"").toUpperCase(),swift_bic:val("swift_bic").replace(/\s+/g,"").toUpperCase(),instructions:val("instructions"),is_enabled:!!get("enabled")?.checked,is_visible:!!get("visible")?.checked};
- const status=document.getElementById("zp_"+method+"_status");
- if(row.is_enabled&&defs[method].required.some(k=>!row[k])){status.textContent=c.required;return}
- status.textContent=window.lang==="en"?"Saving…":window.lang==="fr"?"Enregistrement…":window.lang==="ar"?"جارٍ الحفظ…":"Guardando…";
+ if(row.is_enabled&&defs[method].required.some(k=>!row[k])){alert(c.required);return}
  try{
   const result=await bellaDataRequest("/payment_settings?method=eq."+encodeURIComponent(method),{method:"PATCH",auth:true,headers:{Prefer:"return=representation"},body:{...row,updated_at:new Date().toISOString()}});
   if(!Array.isArray(result)||!result.length)throw new Error("No se confirmó el guardado.");
