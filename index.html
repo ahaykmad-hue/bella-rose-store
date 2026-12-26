@@ -2759,6 +2759,64 @@ ar:["تعرض صفحة المنتج المقاسات والألوان المتا
  paint();window.zinromSupportReloadFaq();
 })();
 </script>
+<style id="zinrom-user-balance-language-single-card">
+/* Saldo e idioma integrados en una única tarjeta ancha, como los módulos del administrador */
+#accountOverlay .account-feature-grid{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex-wrap:nowrap!important;gap:14px!important;width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;margin:18px 0 20px!important;padding:18px 20px!important;
+  border:1px solid #245b70!important;border-radius:16px!important;
+  background:linear-gradient(125deg,#183b56 0%,#245b70 58%,#287d82 100%)!important;
+  color:#fff!important;box-shadow:0 7px 20px rgba(24,59,86,.15)!important;
+}
+#accountOverlay .account-feature-grid>.account-feature-card{
+  display:flex!important;flex:1 1 auto!important;align-items:center!important;
+  justify-content:flex-start!important;gap:12px!important;min-width:0!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;color:#fff!important;box-shadow:none!important;
+  text-align:start!important;transform:none!important;
+}
+#accountOverlay .account-feature-grid .account-feature-icon{
+  display:grid!important;place-items:center!important;flex:0 0 42px!important;
+  width:42px!important;height:42px!important;border-radius:12px!important;
+  background:#ffffff20!important;color:#fff!important;font-size:22px!important;
+}
+#accountOverlay .account-feature-grid .account-feature-card b,
+#accountOverlay .account-feature-grid .account-feature-card strong{
+  display:block!important;color:#fff!important;overflow-wrap:anywhere;
+}
+#accountOverlay .account-feature-grid .account-feature-card b{font-size:14px!important}
+#accountOverlay .account-feature-grid .account-feature-card strong{margin-top:4px!important;font-size:21px!important}
+#accountOverlay .account-feature-grid>.account-language-control{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;gap:7px!important;min-width:82px!important;min-height:42px!important;
+  margin:0!important;padding:6px 10px!important;border:1px solid #ffffff75!important;
+  border-radius:10px!important;background:#ffffff18!important;color:#fff!important;
+}
+#accountOverlay .account-feature-grid .account-language-control .lang-globe{
+  width:20px!important;height:20px!important;font-size:19px!important;color:#fff!important;
+}
+#accountOverlay .account-feature-grid .account-language-control select.lang{
+  min-width:36px!important;width:auto!important;padding:7px 15px 7px 2px!important;
+  border:0!important;background:transparent!important;color:#fff!important;
+  font-weight:750!important;font-size:12px!important;
+}
+#accountOverlay .account-feature-grid .account-language-control select.lang option{
+  background:#fff!important;color:#183b56!important;
+}
+#accountOverlay .account-feature-grid .account-language-control:after{
+  right:10px!important;border-color:#fff!important;
+}
+@media(max-width:420px){
+  #accountOverlay .account-feature-grid{padding:14px!important;gap:8px!important}
+  #accountOverlay .account-feature-grid .account-feature-icon{flex-basis:36px!important;width:36px!important;height:36px!important}
+  #accountOverlay .account-feature-grid .account-feature-card{gap:9px!important}
+  #accountOverlay .account-feature-grid .account-feature-card b{font-size:12px!important}
+  #accountOverlay .account-feature-grid .account-feature-card strong{font-size:18px!important}
+  #accountOverlay .account-feature-grid>.account-language-control{min-width:72px!important;padding:5px 8px!important}
+}
+body.rtl #accountOverlay .account-feature-grid{direction:rtl}
+</style>
 </body></html><style id="zinrom-independent-variant-visibility">.zinrom-variant-visibility{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;padding:13px;border:1px solid #e5dce1;border-radius:12px;background:#fbf8fa}.zinrom-variant-visibility label{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #dfd2d9;border-radius:9px;background:#fff;color:#493a42;font-size:13px;font-weight:650;cursor:pointer}.zinrom-variant-visibility input{width:18px;height:18px;accent-color:#987184}.zinrom-variant-visibility label span{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#f4eaf0;color:#765568;font-size:17px}@media(max-width:480px){.zinrom-variant-visibility{display:grid;grid-template-columns:1fr}.zinrom-variant-visibility label{min-width:0}}</style>
 <style id="zinrom-variant-selector-ui">
 .p-variant-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(80px,.7fr) 48px 82px auto auto;gap:8px;align-items:center;margin:9px 0;padding:10px;border:1px solid #e6dfe1;border-radius:12px;background:#fff}
