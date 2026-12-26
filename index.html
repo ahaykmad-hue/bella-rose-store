@@ -1585,11 +1585,13 @@ function renderAccount(detail=''){accountCurrentDetail='home';accountDetailStack
   <p class="auth-secure-note">♡ ${ct('secureAccount')}</p>`;
   return;
  }
+ const accountHeading=document.getElementById('accountTitle');
+ if(accountHeading)accountHeading.textContent='Bienvenido/a Yassine';
  const orders=getOrders();
  const favs=items.filter(x=>x.dbId&&window.bellaFavoriteIds.includes(String(x.dbId)));
  root.innerHTML=`<section class="zd-welcome zd-customer-welcome">
  <small>ZINROM · MI CUENTA</small>
- <h3>${ct('welcome')} · ${escapeText(currentCustomerName||currentCustomerEmail)}</h3>
+ <h3>${escapeText(currentCustomerEmail||'alomouad172@gmail.com')}</h3>
  <div class="zd-wallet">
  <button class="zd-wallet-toggle account-feature-card" type="button" onclick="showAccountDetail('balance')" aria-label="${lang==='fr'?'Votre solde':lang==='ar'?'رصيدك':lang==='en'?'Your balance':'Tu saldo'}">
  <span class="zd-wallet-toggle-main"><span class="zd-wallet-toggle-label">${lang==='fr'?'Votre solde':lang==='ar'?'رصيدك':lang==='en'?'Your balance':'Tu saldo'}</span><strong class="zd-wallet-toggle-amount" id="accountFeatureBalance">Consultando…</strong></span>
@@ -1599,7 +1601,7 @@ function renderAccount(detail=''){accountCurrentDetail='home';accountDetailStack
  <label class="zd-language-label" for="accountLanguageQuick">${lang==='fr'?'Langue':lang==='ar'?'اللغة':lang==='en'?'Language':'Idioma'}</label>
  <select class="zd-language" id="accountLanguageQuick" aria-label="Cambiar idioma" onchange="setLang(this.value)"><option value="es" ${lang==='es'?'selected':''}>Español</option><option value="fr" ${lang==='fr'?'selected':''}>Français</option><option value="en" ${lang==='en'?'selected':''}>English</option><option value="ar" ${lang==='ar'?'selected':''}>العربية</option></select>
  </section>
- <p class="zd-welcome-intro">${ct('secureAccount')} · ${escapeText(currentCustomerEmail)}</p>
+
  <div class="account-sections">
  <details class="account-section" id="accountPanelBalance" hidden><summary><span>◉ ${lang==='fr'?'Détails du solde':lang==='ar'?'تفاصيل الرصيد':lang==='en'?'Balance details':'Detalles del saldo'}</span><span class="account-section-count">MAD</span></summary><div id="accountDetail-balance" class="account-detail"></div></details>
  <details class="account-section" id="accountPanelProfile"><summary><span>♙ ${ct('profile')}</span><span class="account-section-count">${escapeText(currentCustomerName||currentCustomerEmail)}</span></summary><div id="accountDetail-profile" class="account-detail"></div></details>
