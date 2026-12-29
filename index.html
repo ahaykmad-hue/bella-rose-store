@@ -1699,6 +1699,42 @@ header nav>.zinrom-benefits-inline .zinrom-free-truck{
 }
 
 </style>
+
+<style id="zinrom-header-benefits-warm-shift">
+/* Beneficios ligeramente desplazados a la derecha y recuperan su paleta cálida */
+header nav>.zinrom-benefits-inline>.zinrom-free-shipping,
+header nav>.zinrom-benefits-inline>.zinrom-shipping-vertical-ticker{
+  transform:translate(7px,6px)!important;
+}
+header nav>.zinrom-benefits-inline>.zinrom-free-shipping{
+  color:#d97706!important;
+  font-weight:750!important;
+}
+header nav>.zinrom-benefits-inline .zinrom-free-truck,
+header nav>.zinrom-benefits-inline .zinrom-free-check{
+  color:#ea8a00!important;
+  filter:saturate(1.15)!important;
+}
+header nav>.zinrom-benefits-inline .zinrom-ticker-icon{
+  background:linear-gradient(135deg,#fff0b3 0%,#ffd166 55%,#f6a23a 100%)!important;
+  color:#9a4d08!important;
+  border:1px solid rgba(226,139,24,.35)!important;
+  border-radius:50%!important;
+  box-shadow:0 1px 4px rgba(194,119,18,.14)!important;
+}
+header nav>.zinrom-benefits-inline .zinrom-ticker-slide strong{
+  color:#bd650b!important;
+}
+header nav>.zinrom-benefits-inline .zinrom-ticker-slide small{
+  color:#8c6a42!important;
+}
+@media(max-width:700px){
+  header nav>.zinrom-benefits-inline>.zinrom-free-shipping,
+  header nav>.zinrom-benefits-inline>.zinrom-shipping-vertical-ticker{
+    transform:translate(5px,5px)!important;
+  }
+}
+</style>
 </head>
 <body>
 <header><nav><button class="icon-btn menu-toggle" type="button" onclick="toggleMenu()" aria-label="Menu" title="Menu">☰</button><label class="zinrom-header-language zinrom-header-language-side" aria-label="Cambiar idioma"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg><select id="headerLanguage" aria-label="Cambiar idioma" onchange="setLang(this.value)"><option value="es">ES</option><option value="fr">FR</option><option value="ar">AR</option><option value="en">EN</option></select></label><div class="navlinks"><a href="#home" data-i="navHome">INICIO</a><a href="#shop" data-i="navShop">TIENDA</a><a href="#story" data-i="navStory">LA MARCA</a><a href="#contact" data-i="navContact">CONTACTO</a></div><div class="actions"></div><div class="zinrom-benefits-inline"><button type="button" class="zinrom-free-shipping" id="zinromFreeShipping" onclick="zinromOpenBenefit('shipping')" aria-label="Información sobre envío gratis"><span class="zinrom-free-truck" aria-hidden="true">🚚</span><span id="zinromFreeShippingText">Envío gratis</span></button><div class="zinrom-shipping-vertical-ticker" id="zinromShippingTicker" aria-live="polite"><div class="zinrom-ticker-window"><div class="zinrom-ticker-track" id="zinromTickerTrack"><div class="zinrom-ticker-slide" role="button" tabindex="0" onclick="zinromOpenBenefit('delivery')"><span class="zinrom-ticker-icon">🚚</span><span><strong data-ticker-title="delivery">Garantía de entrega</strong><small data-ticker-sub="delivery">Fácil reembolso</small></span></div><div class="zinrom-ticker-slide" role="button" tabindex="0" onclick="zinromOpenBenefit('support')"><span class="zinrom-ticker-icon">♡</span><span><strong data-ticker-title="support">Atención al cliente</strong><small data-ticker-sub="support">Estamos aquí para ayudarte</small></span></div><div class="zinrom-ticker-slide" role="button" tabindex="0" onclick="zinromOpenBenefit('trust')"><span class="zinrom-ticker-icon">✓</span><span><strong data-ticker-title="quality">Compra con confianza</strong><small data-ticker-sub="quality">Te acompañamos en tu compra</small></span></div></div></div></div></div></nav><div class="zinrom-header-search"><div class="shop-search"><input id="productSearch" type="search" placeholder="Buscar productos…" onfocus="showCategoryFilters()" oninput="searchProducts(this.value)" aria-label="Buscar productos"><button type="button" onclick="showCategoryFilters();focusShopSearch()" aria-label="Buscar productos" title="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button></div><button type="button" class="zinrom-filter-toggle" id="zinromFilterToggle" onclick="toggleAdvancedFilters()">⚙ Filtros</button></div><div id="zinromAdvancedFilters" class="zinrom-advanced-filters" hidden><label><span id="zinromFilterCategoryLabel">Categoría</span><select id="zinromFilterCategory" onchange="applyAdvancedFilters()"><option value="all">Todas las categorías</option></select></label><label><span id="zinromMinPriceLabel">Precio mínimo (MAD)</span><input id="zinromMinPrice" type="number" min="0" step="0.01" oninput="applyAdvancedFilters()" placeholder="0"></label><label><span id="zinromMaxPriceLabel">Precio máximo (MAD)</span><input id="zinromMaxPrice" type="number" min="0" step="0.01" oninput="applyAdvancedFilters()" placeholder="Sin límite"></label><label><span id="zinromAvailabilityLabel">Disponibilidad</span><select id="zinromAvailability" onchange="applyAdvancedFilters()"><option value="all">Todos</option><option value="available">Disponibles</option><option value="unavailable">Agotados</option></select></label><label class="zinrom-offers-filter"><input id="zinromOffersOnly" type="checkbox" onchange="applyAdvancedFilters()"><span id="zinromOffersOnlyLabel">Solo ofertas</span></label><button type="button" class="admin-action" id="zinromClearFilters" onclick="clearAdvancedFilters()">Limpiar filtros</button></div></header>
