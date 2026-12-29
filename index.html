@@ -1736,7 +1736,8 @@ header nav>.zinrom-benefits-inline>.zinrom-shipping-vertical-ticker{
 /* Ajuste fino solicitado: botón ligeramente mayor y pequeño margen blanco superior. */
 @media(max-width:700px){
   header nav{
-    background:linear-gradient(to bottom,#fff 0 3px,#f8e9e8 3px 100%)!important;
+    box-sizing:border-box!important;
+    background:linear-gradient(to bottom,#fff 0 3px,#f8e9e8 3px calc(100% - 3px),#fff calc(100% - 3px) 100%)!important;
   }
   header nav>.menu-toggle{
     width:43px!important;min-width:43px!important;
