@@ -1716,6 +1716,19 @@ header nav>.zinrom-benefits-inline>.zinrom-shipping-vertical-ticker{
     transform:translate(5px,5px)!important;
   }
 }
+/* En móvil el contenedor usa display:contents; aplicar el fondo a sus dos piezas visibles. */
+@media(max-width:700px){
+  header nav>.zinrom-benefits-inline>.zinrom-free-shipping,
+  header nav>.zinrom-benefits-inline>.zinrom-shipping-vertical-ticker{
+    background:#f8e9e8!important;
+  }
+  header nav>.zinrom-benefits-inline>.zinrom-free-shipping{
+    border-radius:10px 0 0 10px!important;
+  }
+  header nav>.zinrom-benefits-inline>.zinrom-shipping-vertical-ticker{
+    border-radius:0 10px 10px 0!important;
+  }
+}
 </style>
 </head>
 <body>
