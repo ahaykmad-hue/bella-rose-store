@@ -3590,16 +3590,18 @@ window.zinromLoadShippingConfig();
   ar:[['ضمان التوصيل','استرداد سهل'],['خدمة العملاء','نحن هنا لمساعدتك'],['تسوّق بثقة','نرافقك خلال عملية الشراء']]
  };
  let index=0;
- function applyLanguage(){
-  const lang=document.documentElement.lang||document.getElementById('headerLanguage')?.value||'es';
+ function applyLanguage(selectedLanguage){
+  const lang=selectedLanguage||document.getElementById('headerLanguage')?.value||document.documentElement.lang||'es';
   const pack=messages[lang]||messages.es;
   track.querySelectorAll('.zinrom-ticker-slide').forEach((slide,i)=>{
-   slide.querySelector('strong').textContent=pack[i][0];
-   slide.querySelector('small').textContent=pack[i][1];
+   const title=slide.querySelector('strong'),subtitle=slide.querySelector('small');
+   if(title)title.textContent=pack[i][0];
+   if(subtitle)subtitle.textContent=pack[i][1];
   });
   const free=document.getElementById('zinromFreeShippingText');
   if(free)free.textContent=({es:'Envío gratis',fr:'Livraison gratuite',en:'Free shipping',ar:'توصيل مجاني'})[lang]||'Envío gratis';
-  document.getElementById('zinromShippingTicker').dir=lang==='ar'?'rtl':'ltr';
+  const ticker=document.getElementById('zinromShippingTicker');
+  if(ticker)ticker.dir=lang==='ar'?'rtl':'ltr';
  }
  window.zinromRefreshHeaderBenefitsLanguage=applyLanguage;
  applyLanguage();
