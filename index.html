@@ -4121,3 +4121,33 @@ body.rtl #adminOverlay.collaborator-mode #adminBackBtn{left:10px!important;right
 /* Los filtros se abren desde la lupa; no mostrar un botón de texto separado. */
 .zinrom-header-search .zinrom-filter-toggle{display:none!important}
 </style>
+
+
+<style id="zinrom-search-icon-round">
+/* Lupa circular, integrada en el interior de la barra */
+.zinrom-header-search .shop-search #zinromFilterToggle{
+  display:grid!important;
+  place-items:center!important;
+  width:42px!important;
+  min-width:42px!important;
+  height:42px!important;
+  min-height:42px!important;
+  flex:0 0 42px!important;
+  padding:0!important;
+  margin:0 2px!important;
+  border:1px solid #c5dfdf!important;
+  border-radius:50%!important;
+  background:linear-gradient(145deg,#e2f1ef,#dcecf1)!important;
+  color:#236b76!important;
+  box-shadow:0 1px 4px rgba(35,91,112,.08)!important;
+}
+.zinrom-header-search .shop-search #zinromFilterToggle:hover{
+  background:#d4e9e7!important;
+  border-color:#a9cecf!important;
+}
+@media(max-width:760px){
+  .zinrom-header-search .shop-search #zinromFilterToggle{
+    width:39px!important;min-width:39px!important;height:39px!important;min-height:39px!important;flex-basis:39px!important;
+  }
+}
+</style>
