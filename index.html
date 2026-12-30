@@ -4180,3 +4180,35 @@ body.rtl #adminOverlay.collaborator-mode #adminBackBtn{left:10px!important;right
   #zinromCampaignCarousel{width:calc(100% - 40px)!important;margin:20px auto 22px!important}
 }
 </style>
+
+<style id="zinrom-campaign-text-safe-zone">
+/* Mantener todos los textos dentro de la zona izquierda, sin invadir la foto */
+#zinromCampaignCarousel .zinrom-campaign-slide>*{
+  position:relative!important;
+  z-index:1!important;
+  width:54%!important;
+  max-width:54%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+#zinromCampaignCarousel .zinrom-campaign-slide strong{
+  line-height:1.12!important;
+}
+#zinromCampaignCarousel .zinrom-campaign-slide .zinrom-campaign-cta{
+  width:auto!important;
+  max-width:54%!important;
+  white-space:normal!important;
+}
+@media(max-width:700px){
+  #zinromCampaignCarousel .zinrom-campaign-slide>*{
+    width:56%!important;
+    max-width:56%!important;
+  }
+  #zinromCampaignCarousel .zinrom-campaign-slide .zinrom-campaign-cta{
+    width:auto!important;
+    max-width:56%!important;
+  }
+}
+</style>
