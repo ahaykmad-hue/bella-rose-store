@@ -989,6 +989,12 @@ header{display:flex;flex-direction:column}header nav{width:100%}header .actions{
 #accountOverlay .account-setting-select{color:#241d21!important;border-color:#9f858e!important;background:#fff!important;font-size:15px;min-height:44px}
 @media(max-width:760px){header nav{padding:10px 14px;gap:8px}.zinrom-header-search{padding:0 14px 10px;gap:7px}.zinrom-header-search .shop-search input{padding:11px 10px;font-size:13px}.zinrom-header-search .shop-search button,.zinrom-header-search .zinrom-filter-toggle{min-height:42px;padding:0 10px;font-size:12px}}
 @media(max-width:360px){.zinrom-header-search{gap:5px}.zinrom-header-search .zinrom-filter-toggle{padding:0 7px}}
+.zinrom-header-search .shop-search{border:1px solid #b9a5ab;border-radius:10px;overflow:hidden;background:#fff;gap:0;align-items:stretch}
+.zinrom-header-search .shop-search input{border:0!important;border-radius:0;box-shadow:none;outline-offset:-2px}
+.zinrom-header-search .shop-search>button:not(.zinrom-filter-toggle){border:0!important;border-radius:0;background:transparent;padding:0 13px;min-width:46px;flex:0 0 46px}
+.zinrom-header-search .shop-search .zinrom-filter-toggle{border:0!important;border-left:1px solid #e1d5d9!important;border-radius:0;background:#fff;padding:0 13px}
+.zinrom-header-search .shop-search>button:not(.zinrom-filter-toggle):hover,.zinrom-header-search .shop-search .zinrom-filter-toggle:hover{background:#f7f3f4}
+@media(max-width:760px){.zinrom-header-search .shop-search>button:not(.zinrom-filter-toggle){min-width:40px;flex-basis:40px;padding:0 9px}.zinrom-header-search .shop-search .zinrom-filter-toggle{padding:0 10px}}
 </style><style id="zinrom-checkout-contrast-fix">
 #checkoutOverlay .drawer{color:#30272c}
 #checkoutOverlay .drawer-head h2{color:#30272c!important;opacity:1}
