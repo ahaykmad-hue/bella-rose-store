@@ -4294,3 +4294,45 @@ body.rtl #adminOverlay.collaborator-mode #adminBackBtn{left:10px!important;right
   border-color:rgba(255,255,255,.35)!important;
 }
 </style>
+
+<style id="zinrom-campaign-text-block-layout">
+/* Convertir cada texto del carrusel en un bloque real para que nunca invada la zona de la foto */
+#zinromCampaignCarousel .zinrom-campaign-slide>.zinrom-campaign-kicker,
+#zinromCampaignCarousel .zinrom-campaign-slide>strong,
+#zinromCampaignCarousel .zinrom-campaign-slide>.zinrom-campaign-count{
+  display:block!important;
+  width:44%!important;
+  max-width:44%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow-wrap:anywhere!important;
+  white-space:normal!important;
+}
+#zinromCampaignCarousel .zinrom-campaign-slide>strong{
+  font-size:clamp(21px,3.2vw,34px)!important;
+  line-height:1.08!important;
+}
+#zinromCampaignCarousel .zinrom-campaign-slide>.zinrom-campaign-count{
+  font-size:clamp(11px,1.5vw,14px)!important;
+  line-height:1.25!important;
+}
+#zinromCampaignCarousel .zinrom-campaign-slide>.zinrom-campaign-cta{
+  display:inline-flex!important;
+  align-items:center!important;
+  width:auto!important;
+  max-width:44%!important;
+  white-space:normal!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:700px){
+  #zinromCampaignCarousel .zinrom-campaign-slide>.zinrom-campaign-kicker,
+  #zinromCampaignCarousel .zinrom-campaign-slide>strong,
+  #zinromCampaignCarousel .zinrom-campaign-slide>.zinrom-campaign-count{
+    width:43%!important;
+    max-width:43%!important;
+  }
+  #zinromCampaignCarousel .zinrom-campaign-slide>strong{font-size:22px!important}
+  #zinromCampaignCarousel .zinrom-campaign-slide>.zinrom-campaign-count{font-size:11px!important}
+  #zinromCampaignCarousel .zinrom-campaign-slide>.zinrom-campaign-cta{max-width:43%!important}
+}
+</style>
