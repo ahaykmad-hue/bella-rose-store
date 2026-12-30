@@ -2376,7 +2376,7 @@ function getInitialAvailableVariant(product){return (product.variants||[]).find(
 function renderVariantPicker(product){
  zinromShowColors=product.showColors!==false;zinromShowSizes=product.showSizes!==false;zinromVariantGroups=[];const map=new Map();
  (product.variants||[]).forEach(v=>{const key=String(v.color||"").toLowerCase();if(!map.has(key))map.set(key,{color:v.color,colorHex:v.colorHex||"#777777",variants:[]});map.get(key).variants.push(v)});
- zinromVariantGroups=[...map.values()].map(g=>({...g,gallery:Array.isArray(g.variants[0]?.colorGallery)?g.variants[0].colorGallery:[]}));
+ zinromVariantGroups=[...map.values()].map(g=>({...g,gallery:[...new Set(g.variants.flatMap(v=>Array.isArray(v.colorGallery)?v.colorGallery:[]).filter(x=>typeof x==="string"&&x.trim()))]}));
  zinromSelectedColorIndex=Math.max(0,zinromVariantGroups.findIndex(g=>g.variants.some(v=>v.available!==false&&Number(v.stock)>0)));
  const first=zinromVariantGroups[zinromSelectedColorIndex]?.variants.find(v=>v.available!==false&&Number(v.stock)>0);
  zinromSelectedVariantId=first?.id||null;window.__zinromSelectedVariantId=zinromSelectedVariantId;
