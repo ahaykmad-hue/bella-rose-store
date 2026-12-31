@@ -4665,3 +4665,16 @@ body.rtl #zinrom-trust-section .benefit{text-align:center!important}
 /* El carrusel de novedades solo se muestra en la página principal. */
 body:has(#zinromCategoryOverlay.open) #zinromCampaignCarousel{display:none!important}
 </style>
+
+
+<style id="zinrom-home-only-fixed-header">
+/* La cabecera fija solo se muestra en la página principal.
+   Al abrir una categoría, se oculta y se elimina su espacio reservado. */
+body:has(.zinrom-category-overlay.open) > header,
+body:has(.zinrom-category-overlay.open) header{
+  display:none!important;
+}
+body:has(.zinrom-category-overlay.open){
+  padding-top:0!important;
+}
+</style>
