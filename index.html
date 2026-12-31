@@ -4571,3 +4571,94 @@ body.rtl #zinrom-trust-section .benefit{text-align:center!important}
   }
 }
 </style>
+
+
+<style id="zinrom-product-card-refinement-2026">
+/* Pulido visual de las tarjetas del catálogo: solo presentación, sin alterar datos ni acciones */
+#shop .products>.product{
+  border:1px solid #dce8ec!important;
+  border-radius:14px!important;
+  background:#fff!important;
+  box-shadow:0 4px 16px rgba(24,59,86,.055)!important;
+  transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease!important;
+}
+#shop .products>.product:hover{
+  border-color:#bfd8dc!important;
+  box-shadow:0 10px 25px rgba(24,59,86,.105)!important;
+  transform:translateY(-2px)!important;
+}
+#shop .products>.product>.product-art,
+#shop .products>.product>.product-image-link{
+  background:linear-gradient(145deg,#f0f6f8 0%,#eaf3f5 58%,#edf5f0 100%)!important;
+}
+#shop .products>.product>.product-info{
+  padding:14px 14px 15px!important;
+  gap:2px!important;
+}
+#shop .products>.product .product-info .category{
+  color:#287d82!important;
+  font-size:10px!important;
+  font-weight:750!important;
+  letter-spacing:1px!important;
+}
+#shop .products>.product .product-info h3{
+  color:#183b56!important;
+  font-weight:650!important;
+  line-height:1.32!important;
+}
+#shop .products>.product .product-info .desc{
+  color:#607783!important;
+  line-height:1.5!important;
+}
+#shop .products>.product .product-info .price{
+  color:#183b56!important;
+  font-weight:800!important;
+}
+#shop .products>.product .product-info .price del{
+  color:#82939a!important;
+}
+#shop .products>.product .product-top-actions .product-card-add{
+  background:#183b56!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 3px 10px rgba(24,59,86,.2)!important;
+}
+#shop .products>.product .product-top-actions .favorite-btn{
+  background:rgba(255,255,255,.97)!important;
+  color:#245b70!important;
+  border:1px solid #dce8ec!important;
+  box-shadow:0 3px 10px rgba(24,59,86,.12)!important;
+}
+#shop .products>.product .product-top-actions .favorite-btn.is-favorite{
+  color:#d34e68!important;
+}
+#shop .products>.product .product-info .add{
+  min-height:42px!important;
+  border:1px solid #287d82!important;
+  border-radius:9px!important;
+  background:#287d82!important;
+  color:#fff!important;
+  font-size:11px!important;
+  font-weight:750!important;
+  letter-spacing:.65px!important;
+  box-shadow:0 3px 9px rgba(40,125,130,.12)!important;
+}
+#shop .products>.product .product-info .add:hover{
+  background:#206b70!important;
+  border-color:#206b70!important;
+}
+@media(max-width:760px){
+  #shop .products{gap:12px!important}
+  #shop .products>.product{border-radius:12px!important}
+  #shop .products>.product>.product-info{padding:11px 10px 12px!important}
+  #shop .products>.product .product-info h3{font-size:15px!important}
+  #shop .products>.product .product-info .add{min-height:39px!important;font-size:10px!important}
+}
+@media(max-width:380px){
+  #shop .products{gap:9px!important}
+  #shop .products>.product>.product-info{padding:10px 9px 11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #shop .products>.product{transition:none!important}
+}
+</style>
