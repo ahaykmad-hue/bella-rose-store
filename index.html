@@ -3683,6 +3683,21 @@ header{
   box-sizing:border-box!important;
 }
 </style>
+<style id="zinrom-unfix-header-in-panels">
+/* En paneles y perfiles, devolver la cabecera al flujo normal para no tapar su navegación */
+body:has(#adminOverlay.open) > header,
+body:has(#accountOverlay.open) > header{
+  position:relative!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  z-index:1!important;
+}
+body:has(#adminOverlay.open),
+body:has(#accountOverlay.open){
+  padding-top:0!important;
+}
+</style>
 <script id="zinrom-fixed-header-space">
 (function(){
   function syncZinromHeaderSpace(){
