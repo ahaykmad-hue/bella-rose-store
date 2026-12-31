@@ -4661,4 +4661,7 @@ body.rtl #zinrom-trust-section .benefit{text-align:center!important}
 @media(prefers-reduced-motion:reduce){
   #shop .products>.product{transition:none!important}
 }
+
+/* El carrusel de novedades solo se muestra en la página principal. */
+body:has(#zinromCategoryOverlay.open) #zinromCampaignCarousel{display:none!important}
 </style>
