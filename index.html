@@ -4976,3 +4976,15 @@ footer p{color:#d5e0e4!important}
   .hero-image{border-radius:0 0 13px 13px!important}
 }
 </style>
+
+
+<style id="zinrom-home-only-benefits-bar">
+/* La franja de envío y mensajes solo se muestra en la página principal. */
+body:has(.zinrom-category-overlay.open) header nav>.zinrom-benefits-inline,
+body:has(.collection-overlay.open) header nav>.zinrom-benefits-inline,
+body:has(.account-overlay.open) header nav>.zinrom-benefits-inline,
+body:has(.admin-overlay.open) header nav>.zinrom-benefits-inline,
+body:has(.overlay.open) header nav>.zinrom-benefits-inline{
+  display:none!important;
+}
+</style>
